@@ -588,6 +588,7 @@ model asset {
   additionalDataJson       Json?
   sourceRow                Int?
   hiddenInSource           Boolean                 @default(false)
+  rowOrder                 Decimal?                @db.Decimal(38, 18)
   location1Id              String?                 @db.Uuid
   condition1StatusId       String?                 @db.Uuid
   assetCategoryType        assetCategoryType?      @relation(fields: [assetcategorytypeid], references: [assetcategorytypeid], onDelete: NoAction, onUpdate: NoAction, map: "fk_asset_assetcategorytype_c_assetcategorytypeid")
@@ -636,6 +637,7 @@ model asset {
   @@index([organizationId, reviewDate1])
   @@index([organizationId, location1])
   @@index([organizationId, location1Id])
+  @@index([organizationId, rowOrder])
   @@schema("public")
 }
 

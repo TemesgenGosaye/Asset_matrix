@@ -306,6 +306,15 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
         icon: Boxes,
       },
       {
+        key: "overview.asset-metrics",
+        label: "Asset Metrics",
+        labelKey: "nav.assetMetrics",
+        href: "/assets/metrics",
+        icon: BarChart3,
+        permission: "asset:view",
+        exact: true,
+      },
+      {
         key: "overview.general-asset",
         label: "General Asset",
         href: "/general-asset",

@@ -448,22 +448,24 @@ export function buildFixedAssetOrderBy(
   const direction = params.sortOrder === "desc" ? "desc" : "asc";
   const field = params.sortBy ?? "department";
   const primary: Prisma.assetOrderByWithRelationInput =
-    field === "description"
-      ? { assetname: direction }
-      : field === "categoryCode"
-        ? { categoryCode: direction }
-        : field === "propertyNo"
-          ? { serialnumber: direction }
-          : field === "financeNo"
-            ? { financeNo: direction }
-            : field === "condition1"
-              ? { condition1: direction }
-              : field === "reviewDate1"
-                ? { reviewDate1: direction }
-                : field === "reviewDate2"
-                  ? { reviewsDate: direction }
-                  : field === "created"
-                    ? { creation_date: direction }
-                    : { sourceDepartment: direction };
+    field === "sheet" || field === "rowOrder"
+      ? { rowOrder: { sort: direction, nulls: "last" } }
+      : field === "description"
+        ? { assetname: direction }
+        : field === "categoryCode"
+          ? { categoryCode: direction }
+          : field === "propertyNo"
+            ? { serialnumber: direction }
+            : field === "financeNo"
+              ? { financeNo: direction }
+              : field === "condition1"
+                ? { condition1: direction }
+                : field === "reviewDate1"
+                  ? { reviewDate1: direction }
+                  : field === "reviewDate2"
+                    ? { reviewsDate: direction }
+                    : field === "created"
+                      ? { creation_date: direction }
+                      : { sourceDepartment: direction };
   return [primary, { assetid: "asc" }];
 }

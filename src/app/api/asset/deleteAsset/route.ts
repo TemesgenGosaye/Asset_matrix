@@ -7,6 +7,7 @@ import {
 } from "@/lib/organization-context";
 import { triggerWebhook } from "@/lib/webhooks";
 import { logger } from "@/lib/logger";
+import { createAuditLog } from "@/lib/audit-log";
 
 export async function DELETE(req: NextRequest) {
   try {
@@ -47,6 +48,18 @@ export async function DELETE(req: NextRequest) {
       prisma.asset_attachments.deleteMany({ where: { assetId: assetId } }),
       prisma.asset.delete({ where: { assetid: assetId } }),
     ]);
+
+    await createAuditLog({
+      userId: orgContext?.userId ?? null,
+      action: "DELETE",
+      entity: "asset",
+      entityId: assetId,
+      details: {
+        assetname: asset.assetname,
+        assettag: asset.assettag,
+        serialnumber: asset.serialnumber,
+      },
+    });
 
     triggerWebhook(
       "asset.deleted",

@@ -1,10 +1,22 @@
-"use client";
+﻿"use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import {
+  ArrowDown,
+  ArrowUp,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   ExternalLink,
   Fingerprint,
@@ -12,7 +24,9 @@ import {
   Plus,
   RefreshCw,
   SlidersHorizontal,
+  Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +59,17 @@ import {
 } from "@/lib/asset-columns";
 import { filterSelectClass } from "@/lib/select-styles";
 import { cn } from "@/lib/utils";
+import MetricCard from "@/components/MetricCard";
+import {
+  Package,
+  DollarSign,
+  Wrench,
+  UserX,
+  MapPinOff,
+  AlertTriangle,
+  CalendarClock,
+  TrendingUp,
+} from "lucide-react";
 import AssetOperationDialogs from "./AssetOperationDialogs";
 import AssetOperationsMenu from "./AssetOperationsMenu";
 import FixedAssetForm from "./FixedAssetForm";
@@ -75,13 +100,35 @@ interface ListResponse {
   facets: { key: string; count: number }[];
 }
 
+interface Metrics {
+  total: number;
+  totalAcquisitionValue: number;
+  byStatus: Record<string, number>;
+  deployed: number;
+  deployable: number;
+  inMaintenance: number;
+  retired: number;
+  lost: number;
+  utilizationPct: number | null;
+  unassigned: number;
+  noLocation: number;
+  missingData: number;
+  warrantyExpiring30: number;
+  warrantyExpiring60: number;
+  warrantyExpiring90: number;
+  overdueReview: number;
+  addedThisMonth: number;
+  addedLastMonth: number;
+  addedDelta: number;
+}
+
 function formatDate(value?: string | Date | null): string {
-  if (!value) return "—";
+  if (!value) return "â€”";
   if (typeof value === "string" && Number.isNaN(new Date(value).getTime())) {
     return value;
   }
   const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
@@ -94,7 +141,7 @@ function displayCanonicalValue(
   key: CanonicalAssetColumnKey | OptionalAssetColumnKey,
 ): string {
   const value = getCanonicalAssetValue(asset, key);
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "â€”";
   if (key === "reviewDate1" || key === "reviewDate2") {
     return formatDate(value as string | Date | null);
   }
@@ -130,9 +177,103 @@ function ConditionBadge({
           style={{ backgroundColor: swatch }}
         />
       )}
-      {value || "—"}
+      {value || "â€”"}
     </Badge>
   );
+}
+
+type EditableField =
+  | "assetname"
+  | "serialnumber"
+  | "serialNo"
+  | "sourceDepartment"
+  | "financeNo"
+  | "condition1"
+  | "location1"
+  | "reviewDate1"
+  | "condition2Raw"
+  | "location2Raw"
+  | "reviewsDate"
+  | "categoryCode"
+  | "additionalData";
+
+function EditableCell({
+  field,
+  rawValue,
+  valueType = "text",
+  isEditing,
+  onStart,
+  onCancel,
+  onCommit,
+  children,
+  className,
+}: {
+  field: EditableField;
+  rawValue: string;
+  valueType?: "text" | "date";
+  isEditing: boolean;
+  onStart: () => void;
+  onCancel: () => void;
+  onCommit: (value: string) => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLInputElement | null>(null);
+  const committed = useRef(false);
+
+  const commit = () => {
+    if (committed.current) return;
+    committed.current = true;
+    onCommit(ref.current?.value ?? rawValue);
+  };
+
+  if (!isEditing) {
+    return (
+      <TableCell
+        className={className}
+        onDoubleClick={(event) => {
+          event.stopPropagation();
+          committed.current = false;
+          onStart();
+        }}
+        title="Double-click to edit"
+        data-field={field}
+      >
+        {children}
+      </TableCell>
+    );
+  }
+
+  return (
+    <TableCell className={className} data-field={field}>
+      <input
+        ref={ref}
+        autoFocus
+        type={valueType}
+        defaultValue={rawValue}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            onCancel();
+          }
+        }}
+        onBlur={commit}
+        className="border-input bg-background focus-visible:ring-ring h-8 w-full rounded border px-2 text-xs outline-none focus-visible:ring-1"
+      />
+    </TableCell>
+  );
+}
+
+interface InsertDraft {
+  id: string;
+  position: "above" | "below" | "end";
+  referenceId: string | null;
+  values: Partial<Record<EditableField, string>>;
+  error?: string | null;
+  saving?: boolean;
 }
 
 export default function FixedAssetRegisterClient({
@@ -150,8 +291,8 @@ export default function FixedAssetRegisterClient({
       condition: "",
       reviewFrom: "",
       reviewTo: "",
-      groupBy: "department",
-      sortBy: "department",
+      groupBy: "none",
+      sortBy: "sheet",
       sortOrder: "asc",
       page: "1",
       pageSize: "25",
@@ -187,6 +328,42 @@ export default function FixedAssetRegisterClient({
   const [optionalColumns, setOptionalColumns] = useState<
     Set<OptionalAssetColumnKey>
   >(new Set());
+  const [editingCell, setEditingCell] = useState<{
+    assetId: string;
+    field: EditableField;
+  } | null>(null);
+  const [draft, setDraft] = useState<InsertDraft | null>(null);
+  const [pendingInsertCount, setPendingInsertCount] = useState(0);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    item: RegisterAsset;
+  } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [metricsLoading, setMetricsLoading] = useState(true);
+  const draftFirstInputRef = useRef<HTMLInputElement | null>(null);
+  const savingCells = useRef<Set<string>>(new Set());
+  const parentRef = useRef<HTMLDivElement | null>(null);
+  const undoStack = useRef<
+    {
+      id: string;
+      field: EditableField;
+      prev: unknown;
+      next: unknown;
+      version?: string | null;
+    }[]
+  >([]);
+  const redoStack = useRef<
+    {
+      id: string;
+      field: EditableField;
+      prev: unknown;
+      next: unknown;
+      version?: string | null;
+    }[]
+  >([]);
 
   const visibleOptionalColumns = useMemo(
     () =>
@@ -196,7 +373,7 @@ export default function FixedAssetRegisterClient({
     [optionalColumns],
   );
   const tableColumnCount =
-    1 + CANONICAL_ASSET_COLUMNS.length + visibleOptionalColumns.length + 2;
+    2 + CANONICAL_ASSET_COLUMNS.length + visibleOptionalColumns.length + 2;
 
   const toggleOptionalColumn = useCallback((key: OptionalAssetColumnKey) => {
     setOptionalColumns((current) => {
@@ -253,14 +430,32 @@ export default function FixedAssetRegisterClient({
     [query],
   );
 
+  const loadMetrics = useCallback(
+    async (signal?: AbortSignal) => {
+      setMetricsLoading(true);
+      try {
+        const res = await fetch(`/api/fixed-assets/metrics?${query}`, {
+          signal,
+        });
+        if (res.ok) setMetrics((await res.json()) as Metrics);
+      } finally {
+        setMetricsLoading(false);
+      }
+    },
+    [query],
+  );
+
   useEffect(() => {
     const controller = new AbortController();
-    const timer = setTimeout(() => void load(controller.signal), 0);
+    const timer = setTimeout(() => {
+      void load(controller.signal);
+      void loadMetrics(controller.signal);
+    }, 0);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [load, refreshKey]);
+  }, [load, loadMetrics, refreshKey]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -285,6 +480,359 @@ export default function FixedAssetRegisterClient({
       return next;
     });
   };
+
+  const applyRow = useCallback(
+    (assetId: string, updater: (row: RegisterAsset) => RegisterAsset) => {
+      setData((previous) => ({
+        ...previous,
+        items: previous.items.map((row) =>
+          row.assetid === assetId ? updater(row) : row,
+        ),
+      }));
+    },
+    [],
+  );
+
+  const patchAsset = useCallback(
+    async (
+      item: RegisterAsset,
+      field: EditableField,
+      raw: string,
+      opts?: { silent?: boolean; pushUndo?: boolean },
+    ) => {
+      const key = `${item.assetid}:${field}`;
+      if (savingCells.current.has(key)) return;
+      const prevValue =
+        (item as unknown as Record<string, unknown>)[field] ?? "";
+      if (String(prevValue) === String(raw)) {
+        setEditingCell(null);
+        return;
+      }
+      savingCells.current.add(key);
+      const previous = item;
+      setEditingCell(null);
+      applyRow(
+        item.assetid,
+        (row) => ({ ...row, [field]: raw }) as RegisterAsset,
+      );
+      try {
+        const response = await fetch(`/api/fixed-assets/${item.assetid}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            [field]: raw,
+            _expectedVersion: item.change_date ?? undefined,
+          }),
+        });
+        const payload = (await response.json().catch(() => ({}))) as {
+          item?: RegisterAsset;
+          error?: string;
+        };
+        if (response.status === 409) {
+          applyRow(item.assetid, () => previous);
+          setError(
+            payload.error ||
+              "This row changed on another device. Reloaded latest data.",
+          );
+          setRefreshKey((value) => value + 1);
+          return;
+        }
+        if (!response.ok)
+          throw new Error(payload.error || "Could not save the change");
+        if (payload.item)
+          applyRow(item.assetid, () => payload.item as RegisterAsset);
+        if (opts?.pushUndo !== false) {
+          undoStack.current.push({
+            id: item.assetid,
+            field,
+            prev: prevValue,
+            next: raw,
+            version:
+              (payload.item as RegisterAsset | undefined)?.change_date ??
+              item.change_date,
+          });
+          redoStack.current = [];
+        }
+        if (!opts?.silent) {
+          setNotice("Saved");
+          window.setTimeout(() => setNotice(null), 1200);
+        }
+        void loadMetrics();
+      } catch (caught) {
+        applyRow(item.assetid, () => previous);
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "Could not save the change",
+        );
+      } finally {
+        savingCells.current.delete(key);
+      }
+    },
+    [applyRow, loadMetrics],
+  );
+
+  const undo = useCallback(async () => {
+    const entry = undoStack.current.pop();
+    if (!entry) return;
+    const item = data.items.find((i) => i.assetid === entry.id);
+    if (!item) return;
+    redoStack.current.push(entry);
+    await patchAsset(item, entry.field, String(entry.prev ?? ""), {
+      pushUndo: false,
+      silent: true,
+    });
+    setNotice("Undone");
+    window.setTimeout(() => setNotice(null), 1000);
+  }, [data.items, patchAsset]);
+
+  const redo = useCallback(async () => {
+    const entry = redoStack.current.pop();
+    if (!entry) return;
+    const item = data.items.find((i) => i.assetid === entry.id);
+    if (!item) return;
+    undoStack.current.push(entry);
+    await patchAsset(item, entry.field, String(entry.next ?? ""), {
+      pushUndo: false,
+      silent: true,
+    });
+    setNotice("Redone");
+    window.setTimeout(() => setNotice(null), 1000);
+  }, [data.items, patchAsset]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        target?.isContentEditable
+      )
+        return;
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "z"
+      ) {
+        e.preventDefault();
+        void undo();
+      }
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        (e.key.toLowerCase() === "y" ||
+          (e.shiftKey && e.key.toLowerCase() === "z"))
+      ) {
+        e.preventDefault();
+        void redo();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [undo, redo]);
+
+  const beginInsert = useCallback(
+    (
+      item: RegisterAsset | null,
+      position: "above" | "below" | "end",
+      prefill?: Partial<Record<EditableField, string>>,
+    ) => {
+      setEditingCell(null);
+      setDraft({
+        id: `draft-${Date.now()}`,
+        position: item ? position : "end",
+        referenceId: item?.assetid ?? null,
+        values: prefill ?? {},
+      });
+      window.setTimeout(() => draftFirstInputRef.current?.focus(), 0);
+    },
+    [],
+  );
+
+  const insertNRows = useCallback(
+    (item: RegisterAsset | null, position: "above" | "below" | "end") => {
+      const raw = window.prompt(
+        "How many rows to insert? (creates draft rows one at a time)",
+        "1",
+      );
+      if (!raw) return;
+      const count = Math.min(Math.max(Number.parseInt(raw, 10) || 0, 1), 20);
+      // Client-side only: open first draft; remaining count is handled by repeating insert.
+      beginInsert(item, position);
+      if (count > 1)
+        setNotice(
+          `Draft opened. Save it, then insert the remaining ${count - 1} row(s) at the same position.`,
+        );
+      window.setTimeout(() => setNotice(null), 3000);
+    },
+    [beginInsert],
+  );
+
+  const setDraftValue = (field: EditableField, value: string) => {
+    setDraft((current) =>
+      current
+        ? { ...current, values: { ...current.values, [field]: value } }
+        : current,
+    );
+  };
+
+  const saveDraft = async () => {
+    if (!draft || draft.saving) return;
+    const description = (draft.values.assetname ?? "").trim();
+    const propertyNo = (draft.values.serialnumber ?? "").trim();
+    const assetTag = (draft.values.serialnumber ?? "").trim();
+    if (!description || !propertyNo) {
+      setDraft((current) =>
+        current
+          ? {
+              ...current,
+              error: "Description and Property No are required before saving.",
+            }
+          : current,
+      );
+      return;
+    }
+    setDraft((current) =>
+      current ? { ...current, saving: true, error: null } : current,
+    );
+    try {
+      const v = await fetch(
+        `/api/asset/validate?serialnumber=${encodeURIComponent(propertyNo)}&assettag=${encodeURIComponent(assetTag)}`,
+      );
+      if (v.ok) {
+        const exists = (await v.json()) as {
+          serialnumber?: { exists: boolean };
+          assettag?: { exists: boolean };
+        };
+        if (exists.serialnumber?.exists)
+          throw new Error("Property No / serial number already exists.");
+        if (exists.assettag?.exists)
+          throw new Error("Asset tag already exists.");
+      }
+      const response = await fetch("/api/fixed-assets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...draft.values,
+          assetname: description,
+          serialnumber: propertyNo,
+          assettag: assetTag,
+          position: draft.position,
+          referenceId: draft.referenceId,
+        }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!response.ok)
+        throw new Error(payload.error || "Could not insert the row");
+      setDraft(null);
+      setNotice("Row inserted");
+      window.setTimeout(() => setNotice(null), 1500);
+      setRefreshKey((value) => value + 1);
+    } catch (caught) {
+      setDraft((current) =>
+        current
+          ? {
+              ...current,
+              saving: false,
+              error:
+                caught instanceof Error
+                  ? caught.message
+                  : "Could not insert the row",
+            }
+          : current,
+      );
+    }
+  };
+
+  const deleteAsset = useCallback(async (item: RegisterAsset) => {
+    if (!window.confirm(`Permanently delete â€œ${item.assetname}â€?`)) return;
+    const response = await fetch("/api/asset/deleteAsset", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ assetId: item.assetid }),
+    });
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      setError(payload.error || "Could not delete the asset");
+      return;
+    }
+    setSelected((current) => {
+      const next = new Set(current);
+      next.delete(item.assetid);
+      return next;
+    });
+    setNotice("Asset deleted");
+    window.setTimeout(() => setNotice(null), 1500);
+    setRefreshKey((value) => value + 1);
+  }, []);
+
+  const duplicateAsset = useCallback(
+    (item: RegisterAsset) => {
+      beginInsert(item, "below", {
+        assetname: `${item.assetname} (copy)`,
+        serialNo: item.serialNo ?? "",
+        sourceDepartment: item.sourceDepartment ?? item.department?.name ?? "",
+        financeNo: item.financeNo ?? "",
+        condition1: item.condition1 ?? "",
+        location1: item.location1 ?? "",
+      });
+    },
+    [beginInsert],
+  );
+
+  useEffect(() => {
+    if (!contextMenu) return;
+    const close = () => setContextMenu(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setContextMenu(null);
+    };
+    window.addEventListener("click", close);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("click", close);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [contextMenu]);
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (!(event.ctrlKey || event.metaKey) || draft) return;
+      const focused = data.items.find((item) => item.assetid === focusedId);
+      if (!focused) return;
+      if (event.shiftKey && (event.key === "=" || event.key === "+")) {
+        event.preventDefault();
+        beginInsert(focused, "above");
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        beginInsert(focused, "below");
+      } else if (event.key.toLowerCase() === "d") {
+        event.preventDefault();
+        duplicateAsset(focused);
+      } else if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        void deleteAsset(focused);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [focusedId, data.items, draft, beginInsert, duplicateAsset, deleteAsset]);
 
   const allPageSelected =
     data.items.length > 0 &&
@@ -332,14 +880,27 @@ export default function FixedAssetRegisterClient({
     for (const item of data.items) {
       const key =
         urlState.groupBy === "categoryCode"
-          ? item.categoryCode || "—"
+          ? item.categoryCode || "â€”"
           : urlState.groupBy === "condition1"
-            ? item.condition1 || "—"
-            : item.sourceDepartment || item.department?.name || "—";
+            ? item.condition1 || "â€”"
+            : item.sourceDepartment || item.department?.name || "â€”";
       groups.set(key, [...(groups.get(key) ?? []), item]);
     }
     return [...groups.entries()].map(([key, items]) => ({ key, items }));
   }, [data.items, urlState.groupBy]);
+
+  const orderIndexById = useMemo(() => {
+    const map = new Map<string, number>();
+    const start = (data.page - 1) * data.pageSize;
+    let index = 0;
+    for (const group of groupedItems) {
+      for (const item of group.items) {
+        index += 1;
+        map.set(item.assetid, start + index);
+      }
+    }
+    return map;
+  }, [groupedItems, data.page, data.pageSize]);
 
   const statusColorByName = useMemo(() => {
     const map = new Map<string, string>();
@@ -350,6 +911,91 @@ export default function FixedAssetRegisterClient({
     return map;
   }, [statuses]);
 
+  const fmtMoney = (n: number) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    }).format(n || 0);
+  const kpiCards = metrics
+    ? [
+        {
+          title: "Total assets",
+          value: metrics.total.toLocaleString(),
+          icon: Package,
+          variant: "brass" as const,
+          onClick: () =>
+            update({ condition: "", department: "", search: "", page: "1" }),
+        },
+        {
+          title: "Acquisition value",
+          value: fmtMoney(metrics.totalAcquisitionValue),
+          icon: DollarSign,
+          variant: "navy" as const,
+          subtitle: "Sum of purchase price (real data)",
+        },
+        {
+          title: "Utilization",
+          value:
+            metrics.utilizationPct == null
+              ? "N/A"
+              : `${metrics.utilizationPct}%`,
+          icon: TrendingUp,
+          variant: "success" as const,
+          subtitle: `${metrics.deployed} deployed / ${metrics.deployable} deployable`,
+          onClick: () => update({ condition: "deployed", page: "1" }),
+        },
+        {
+          title: "In maintenance",
+          value: metrics.inMaintenance.toLocaleString(),
+          icon: Wrench,
+          variant: "warning" as const,
+          onClick: () => update({ condition: "maintenance", page: "1" }),
+        },
+        {
+          title: "Unassigned",
+          value: metrics.unassigned.toLocaleString(),
+          icon: UserX,
+          variant: "default" as const,
+          subtitle: "Assets with no assignment record",
+        },
+        {
+          title: "No location",
+          value: metrics.noLocation.toLocaleString(),
+          icon: MapPinOff,
+          variant: metrics.noLocation
+            ? ("warning" as const)
+            : ("default" as const),
+        },
+        {
+          title: "Missing data",
+          value: metrics.missingData.toLocaleString(),
+          icon: AlertTriangle,
+          variant: metrics.missingData
+            ? ("destructive" as const)
+            : ("default" as const),
+          onClick: () => update({ needsReview: "true", page: "1" }),
+        },
+        {
+          title: "Warranty / review",
+          value: metrics.warrantyExpiring30.toLocaleString(),
+          icon: CalendarClock,
+          variant:
+            metrics.warrantyExpiring30 || metrics.overdueReview
+              ? ("warning" as const)
+              : ("default" as const),
+          subtitle: `30/60/90d: ${metrics.warrantyExpiring30}/${metrics.warrantyExpiring60}/${metrics.warrantyExpiring90} ? overdue review: ${metrics.overdueReview}`,
+        },
+        {
+          title: "Added this month",
+          value: metrics.addedThisMonth.toLocaleString(),
+          icon: Plus,
+          variant: "success" as const,
+          subtitle: `Last month: ${metrics.addedLastMonth} (delta ${metrics.addedDelta >= 0 ? "+" : ""}${metrics.addedDelta})`,
+        },
+      ]
+    : [];
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -358,7 +1004,7 @@ export default function FixedAssetRegisterClient({
             Fixed Asset Register
           </h1>
           <p className="text-muted-foreground text-sm">
-            {data.total.toLocaleString()} assets · grouped by {urlState.groupBy}
+            {data.total.toLocaleString()} assets ? grouped by {urlState.groupBy}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -381,12 +1027,48 @@ export default function FixedAssetRegisterClient({
                   <Upload className="h-4 w-4" /> Import
                 </Link>
               </Button>
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus className="h-4 w-4" /> Add Asset
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => beginInsert(null, "end")}
+                disabled={Boolean(draft)}
+              >
+                <Plus className="h-4 w-4" /> Insert row
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setCreateOpen(true)}
+              >
+                <Fingerprint className="h-4 w-4" /> Full form
               </Button>
             </>
           )}
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        {metricsLoading && !metrics
+          ? Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-xl" />
+            ))
+          : kpiCards.map((k) => (
+              <button
+                key={k.title}
+                type="button"
+                className="text-left"
+                onClick={k.onClick}
+              >
+                <MetricCard
+                  title={k.title}
+                  value={k.value}
+                  icon={k.icon}
+                  variant={k.variant}
+                  subtitle={k.subtitle}
+                  className={k.onClick ? "cursor-pointer" : ""}
+                />
+              </button>
+            ))}
       </div>
 
       <Card className="border-border/70 from-card to-muted/30 bg-gradient-to-r">
@@ -397,7 +1079,7 @@ export default function FixedAssetRegisterClient({
             </label>
             <Input
               value={urlState.search}
-              placeholder="Description, Property No, Finance No…"
+              placeholder="Description, Property No, Finance Noâ€¦"
               onChange={(event) =>
                 update({ search: event.target.value, page: "1" })
               }
@@ -532,6 +1214,7 @@ export default function FixedAssetRegisterClient({
             update({ sortBy: event.target.value, page: "1" })
           }
         >
+          <option value="sheet">Sort: Sheet order (S/NO)</option>
           <option value="department">Sort: Department</option>
           <option value="description">Sort: Description</option>
           <option value="propertyNo">Sort: Property No</option>
@@ -613,7 +1296,7 @@ export default function FixedAssetRegisterClient({
                 value={bulkStatusId}
                 onChange={(event) => setBulkStatusId(event.target.value)}
               >
-                <option value="">Change status…</option>
+                <option value="">Change statusâ€¦</option>
                 {statuses.map((status) => (
                   <option key={status.id} value={status.id}>
                     {status.name}
@@ -647,11 +1330,30 @@ export default function FixedAssetRegisterClient({
         </div>
       )}
 
+      {notice && (
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2 text-sm text-emerald-700 dark:text-emerald-300">
+          {notice}
+        </div>
+      )}
+
+      <p className="text-muted-foreground text-xs">
+        Double-click a cell to edit. Row shortcuts: Ctrl+Shift+= insert above,
+        Ctrl+Enter insert below, Ctrl+D duplicate, Ctrl+- delete. Right-click
+        for row actions. Use the + on the S/NO cell to insert at an exact
+        position.
+      </p>
+
       <Card className="overflow-hidden">
         <div className="max-h-[70vh] overflow-auto">
           <Table className="min-w-[1880px]">
             <TableHeader className="bg-muted/95 sticky top-0 z-10 backdrop-blur">
               <TableRow>
+                <TableHead
+                  rowSpan={2}
+                  className="bg-muted/95 sticky left-0 z-30 w-[72px] min-w-[72px] text-center font-mono text-xs"
+                >
+                  S/NO
+                </TableHead>
                 <TableHead rowSpan={2} className="w-10">
                   <Checkbox
                     checked={allPageSelected}
@@ -726,6 +1428,136 @@ export default function FixedAssetRegisterClient({
                   </TableCell>
                 </TableRow>
               )}
+              {!loading && draft && (
+                <TableRow className="bg-primary/5 hover:bg-primary/5">
+                  <TableCell colSpan={tableColumnCount} className="p-3">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <Badge variant="info">
+                          {draft.position === "end"
+                            ? "New row (append)"
+                            : draft.position === "above"
+                              ? "New row above selected"
+                              : "New row below selected"}
+                        </Badge>
+                        <span className="text-muted-foreground">
+                          Description and Property No are required; other fields
+                          are optional. The row is only written once saved.
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">
+                            Description *
+                          </span>
+                          <input
+                            ref={draftFirstInputRef}
+                            className="border-input bg-background h-8 w-full rounded border px-2"
+                            value={draft.values.assetname ?? ""}
+                            onChange={(event) =>
+                              setDraftValue("assetname", event.target.value)
+                            }
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">
+                            Property No *
+                          </span>
+                          <input
+                            className="border-input bg-background h-8 w-full rounded border px-2"
+                            value={draft.values.serialnumber ?? ""}
+                            onChange={(event) =>
+                              setDraftValue("serialnumber", event.target.value)
+                            }
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">S/N0</span>
+                          <input
+                            className="border-input bg-background h-8 w-full rounded border px-2"
+                            value={draft.values.serialNo ?? ""}
+                            onChange={(event) =>
+                              setDraftValue("serialNo", event.target.value)
+                            }
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">Dept</span>
+                          <input
+                            className="border-input bg-background h-8 w-full rounded border px-2"
+                            value={draft.values.sourceDepartment ?? ""}
+                            onChange={(event) =>
+                              setDraftValue(
+                                "sourceDepartment",
+                                event.target.value,
+                              )
+                            }
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">
+                            Finance No
+                          </span>
+                          <input
+                            className="border-input bg-background h-8 w-full rounded border px-2"
+                            value={draft.values.financeNo ?? ""}
+                            onChange={(event) =>
+                              setDraftValue("financeNo", event.target.value)
+                            }
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">
+                            Condition (1st)
+                          </span>
+                          <input
+                            className="border-input bg-background h-8 w-full rounded border px-2"
+                            value={draft.values.condition1 ?? ""}
+                            onChange={(event) =>
+                              setDraftValue("condition1", event.target.value)
+                            }
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">
+                            Location (1st)
+                          </span>
+                          <input
+                            className="border-input bg-background h-8 w-full rounded border px-2"
+                            value={draft.values.location1 ?? ""}
+                            onChange={(event) =>
+                              setDraftValue("location1", event.target.value)
+                            }
+                          />
+                        </label>
+                      </div>
+                      {draft.error && (
+                        <p className="text-destructive text-xs">
+                          {draft.error}
+                        </p>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => void saveDraft()}
+                          disabled={draft.saving}
+                        >
+                          <Check className="h-4 w-4" />
+                          {draft.saving ? "Savingâ€¦" : "Save row"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setDraft(null)}
+                          disabled={draft.saving}
+                        >
+                          <X className="h-4 w-4" /> Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
               {!loading &&
                 groupedItems.map((group) => (
                   <Fragment key={group.key || "ungrouped"}>
@@ -739,138 +1571,325 @@ export default function FixedAssetRegisterClient({
                         </TableCell>
                       </TableRow>
                     )}
-                    {group.items.map((item) => (
-                      <TableRow
-                        key={item.assetid}
-                        data-state={
-                          selected.has(item.assetid) ? "selected" : undefined
-                        }
-                        className={cn(
-                          "hover:bg-muted/40 cursor-pointer",
-                          density === "compact" ? "py-1" : "py-3",
-                          item.hiddenInSource && "opacity-60",
-                        )}
-                        onClick={() => setDrawerItem(item)}
-                      >
-                        <TableCell onClick={(event) => event.stopPropagation()}>
-                          <Checkbox
-                            checked={selected.has(item.assetid)}
-                            onCheckedChange={() => toggleRow(item.assetid)}
-                            aria-label={`Select ${item.serialnumber}`}
-                          />
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {displayCanonicalValue(item, "serialNo")}
-                        </TableCell>
-                        <TableCell
-                          className="max-w-[280px] truncate font-medium"
-                          title={item.assetname ?? undefined}
+                    {group.items.map((item) => {
+                      const isEditing = (field: EditableField) =>
+                        editingCell?.assetId === item.assetid &&
+                        editingCell.field === field;
+                      const startEdit = (field: EditableField) =>
+                        setEditingCell({ assetId: item.assetid, field });
+                      const commitEdit =
+                        (field: EditableField) => (value: string) =>
+                          void patchAsset(item, field, value);
+                      return (
+                        <TableRow
+                          key={item.assetid}
+                          data-state={
+                            selected.has(item.assetid) ? "selected" : undefined
+                          }
+                          className={cn(
+                            "hover:bg-muted/40 cursor-pointer",
+                            density === "compact" ? "py-1" : "py-3",
+                            item.hiddenInSource && "opacity-60",
+                            focusedId === item.assetid &&
+                              "ring-primary/40 ring-2 ring-inset",
+                          )}
+                          onClick={() => {
+                            setFocusedId(item.assetid);
+                            setDrawerItem(item);
+                          }}
+                          onContextMenu={(event) => {
+                            event.preventDefault();
+                            setFocusedId(item.assetid);
+                            setContextMenu({
+                              x: event.clientX,
+                              y: event.clientY,
+                              item,
+                            });
+                          }}
                         >
-                          {displayCanonicalValue(item, "assetname")}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {displayCanonicalValue(item, "serialnumber")}
-                        </TableCell>
-                        <TableCell>
-                          {displayCanonicalValue(item, "department")}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {displayCanonicalValue(item, "financeNo")}
-                        </TableCell>
-                        <TableCell className="min-w-[130px]">
-                          <ConditionBadge
-                            value={
-                              getCanonicalAssetValue(item, "condition1") as
-                                string | null
-                            }
-                            color={safeColor(
-                              statusColorByName.get(
-                                displayCanonicalValue(
-                                  item,
-                                  "condition1",
-                                ).toLowerCase(),
-                              ) ?? null,
-                            )}
-                          />
-                        </TableCell>
-                        <TableCell
-                          className="max-w-[180px] truncate text-xs"
-                          title={displayCanonicalValue(item, "location1")}
-                        >
-                          {displayCanonicalValue(item, "location1")}
-                        </TableCell>
-                        <TableCell className="text-xs tabular-nums">
-                          {displayCanonicalValue(item, "reviewDate1")}
-                        </TableCell>
-                        <TableCell className="min-w-[130px]">
-                          <ConditionBadge
-                            value={
-                              getCanonicalAssetValue(item, "condition2") as
-                                string | null
-                            }
-                            color={safeColor(
-                              statusColorByName.get(
-                                displayCanonicalValue(
-                                  item,
-                                  "condition2",
-                                ).toLowerCase(),
-                              ) ?? null,
-                            )}
-                          />
-                        </TableCell>
-                        <TableCell
-                          className="max-w-[180px] truncate text-xs"
-                          title={displayCanonicalValue(item, "location2")}
-                        >
-                          {displayCanonicalValue(item, "location2")}
-                        </TableCell>
-                        <TableCell className="text-xs tabular-nums">
-                          {displayCanonicalValue(item, "reviewDate2")}
-                        </TableCell>
-                        {visibleOptionalColumns.map((column) => (
                           <TableCell
-                            key={column.key}
+                            className="bg-background sticky left-0 z-20 w-[72px] min-w-[72px] text-center"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <div className="group/sno flex items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                className="text-muted-foreground hover:text-foreground opacity-0 transition-opacity group-hover/sno:opacity-100 focus:opacity-100"
+                                title="Insert row above"
+                                aria-label={`Insert row above ${item.assetname}`}
+                                onClick={() => beginInsert(item, "above")}
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                              </button>
+                              <span className="min-w-[2ch] font-mono text-xs tabular-nums">
+                                {orderIndexById.get(item.assetid)}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <Checkbox
+                              checked={selected.has(item.assetid)}
+                              onCheckedChange={() => toggleRow(item.assetid)}
+                              aria-label={`Select ${item.serialnumber}`}
+                            />
+                          </TableCell>
+                          <EditableCell
+                            field="serialNo"
+                            rawValue={item.serialNo ?? ""}
+                            isEditing={isEditing("serialNo")}
+                            onStart={() => startEdit("serialNo")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("serialNo")}
+                            className="font-mono text-xs"
+                          >
+                            {displayCanonicalValue(item, "serialNo")}
+                          </EditableCell>
+                          <EditableCell
+                            field="assetname"
+                            rawValue={item.assetname ?? ""}
+                            isEditing={isEditing("assetname")}
+                            onStart={() => startEdit("assetname")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("assetname")}
+                            className="max-w-[280px] truncate font-medium"
+                          >
+                            <span title={item.assetname ?? undefined}>
+                              {displayCanonicalValue(item, "assetname")}
+                            </span>
+                          </EditableCell>
+                          <EditableCell
+                            field="serialnumber"
+                            rawValue={item.serialnumber ?? ""}
+                            isEditing={isEditing("serialnumber")}
+                            onStart={() => startEdit("serialnumber")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("serialnumber")}
+                            className="font-mono text-xs"
+                          >
+                            {displayCanonicalValue(item, "serialnumber")}
+                          </EditableCell>
+                          <EditableCell
+                            field="sourceDepartment"
+                            rawValue={
+                              item.sourceDepartment ??
+                              item.department?.name ??
+                              ""
+                            }
+                            isEditing={isEditing("sourceDepartment")}
+                            onStart={() => startEdit("sourceDepartment")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("sourceDepartment")}
+                          >
+                            {displayCanonicalValue(item, "department")}
+                          </EditableCell>
+                          <EditableCell
+                            field="financeNo"
+                            rawValue={
+                              item.financeNo ??
+                              item.financeNo2 ??
+                              item.financeNo1 ??
+                              ""
+                            }
+                            isEditing={isEditing("financeNo")}
+                            onStart={() => startEdit("financeNo")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("financeNo")}
+                            className="font-mono text-xs"
+                          >
+                            {displayCanonicalValue(item, "financeNo")}
+                          </EditableCell>
+                          <EditableCell
+                            field="condition1"
+                            rawValue={
+                              item.condition1 ?? item.condition1Raw ?? ""
+                            }
+                            isEditing={isEditing("condition1")}
+                            onStart={() => startEdit("condition1")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("condition1")}
+                            className="min-w-[130px]"
+                          >
+                            <ConditionBadge
+                              value={
+                                getCanonicalAssetValue(item, "condition1") as
+                                  string | null
+                              }
+                              color={safeColor(
+                                statusColorByName.get(
+                                  displayCanonicalValue(
+                                    item,
+                                    "condition1",
+                                  ).toLowerCase(),
+                                ) ?? null,
+                              )}
+                            />
+                          </EditableCell>
+                          <EditableCell
+                            field="location1"
+                            rawValue={
+                              item.location1 ??
+                              item.location1Rel?.locationname ??
+                              ""
+                            }
+                            isEditing={isEditing("location1")}
+                            onStart={() => startEdit("location1")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("location1")}
                             className="max-w-[180px] truncate text-xs"
                           >
-                            {displayCanonicalValue(item, column.key)}
-                          </TableCell>
-                        ))}
-                        <TableCell>
-                          <div className="flex flex-wrap gap-1">
-                            {item.hiddenInSource && (
-                              <Badge variant="muted">Hidden</Badge>
-                            )}
-                            {!item.serialnumber && (
-                              <Badge variant="warning">No Property No</Badge>
-                            )}
-                            {(item.reviewDate1Ambiguous ||
-                              item.reviewDate2Ambiguous) && (
-                              <Badge variant="info">Date?</Badge>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell
-                          className="text-right"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="sm" asChild>
-                              <Link href={`/assets/${item.assetid}`}>
-                                <ExternalLink className="h-4 w-4" /> Details
-                              </Link>
-                            </Button>
-                            <AssetOperationsMenu
-                              asset={item}
-                              isAdmin={isAdmin}
-                              onEdit={(asset) => setEditingAsset(asset)}
-                              onSelectOperation={(asset, type) =>
-                                setActiveOperation({ asset, type })
+                            <span
+                              title={displayCanonicalValue(item, "location1")}
+                            >
+                              {displayCanonicalValue(item, "location1")}
+                            </span>
+                          </EditableCell>
+                          <EditableCell
+                            field="reviewDate1"
+                            rawValue={
+                              item.reviewDate1
+                                ? String(item.reviewDate1).slice(0, 10)
+                                : ""
+                            }
+                            valueType="date"
+                            isEditing={isEditing("reviewDate1")}
+                            onStart={() => startEdit("reviewDate1")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("reviewDate1")}
+                            className="text-xs tabular-nums"
+                          >
+                            {displayCanonicalValue(item, "reviewDate1")}
+                          </EditableCell>
+                          <EditableCell
+                            field="condition2Raw"
+                            rawValue={item.condition2Raw ?? ""}
+                            isEditing={isEditing("condition2Raw")}
+                            onStart={() => startEdit("condition2Raw")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("condition2Raw")}
+                            className="min-w-[130px]"
+                          >
+                            <ConditionBadge
+                              value={
+                                getCanonicalAssetValue(item, "condition2") as
+                                  string | null
                               }
+                              color={safeColor(
+                                statusColorByName.get(
+                                  displayCanonicalValue(
+                                    item,
+                                    "condition2",
+                                  ).toLowerCase(),
+                                ) ?? null,
+                              )}
                             />
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                          </EditableCell>
+                          <EditableCell
+                            field="location2Raw"
+                            rawValue={
+                              item.location2Raw ??
+                              item.location?.locationname ??
+                              ""
+                            }
+                            isEditing={isEditing("location2Raw")}
+                            onStart={() => startEdit("location2Raw")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("location2Raw")}
+                            className="max-w-[180px] truncate text-xs"
+                          >
+                            <span
+                              title={displayCanonicalValue(item, "location2")}
+                            >
+                              {displayCanonicalValue(item, "location2")}
+                            </span>
+                          </EditableCell>
+                          <EditableCell
+                            field="reviewsDate"
+                            rawValue={
+                              item.reviewsDate
+                                ? String(item.reviewsDate).slice(0, 10)
+                                : ""
+                            }
+                            valueType="date"
+                            isEditing={isEditing("reviewsDate")}
+                            onStart={() => startEdit("reviewsDate")}
+                            onCancel={() => setEditingCell(null)}
+                            onCommit={commitEdit("reviewsDate")}
+                            className="text-xs tabular-nums"
+                          >
+                            {displayCanonicalValue(item, "reviewDate2")}
+                          </EditableCell>
+                          {visibleOptionalColumns.map((column) => {
+                            if (
+                              column.key === "categoryCode" ||
+                              column.key === "additionalData"
+                            ) {
+                              return (
+                                <EditableCell
+                                  key={column.key}
+                                  field={column.key}
+                                  rawValue={
+                                    column.key === "categoryCode"
+                                      ? (item.categoryCode ?? "")
+                                      : (item.additionalData ?? "")
+                                  }
+                                  isEditing={isEditing(column.key)}
+                                  onStart={() => startEdit(column.key)}
+                                  onCancel={() => setEditingCell(null)}
+                                  onCommit={commitEdit(column.key)}
+                                  className="max-w-[180px] truncate text-xs"
+                                >
+                                  {displayCanonicalValue(item, column.key)}
+                                </EditableCell>
+                              );
+                            }
+                            return (
+                              <TableCell
+                                key={column.key}
+                                className="max-w-[180px] truncate text-xs"
+                              >
+                                {displayCanonicalValue(item, column.key)}
+                              </TableCell>
+                            );
+                          })}
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1">
+                              {item.hiddenInSource && (
+                                <Badge variant="muted">Hidden</Badge>
+                              )}
+                              {!item.serialnumber && (
+                                <Badge variant="warning">No Property No</Badge>
+                              )}
+                              {(item.reviewDate1Ambiguous ||
+                                item.reviewDate2Ambiguous) && (
+                                <Badge variant="info">Date?</Badge>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell
+                            className="text-right"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Button variant="ghost" size="sm" asChild>
+                                <Link href={`/assets/${item.assetid}`}>
+                                  <ExternalLink className="h-4 w-4" /> Details
+                                </Link>
+                              </Button>
+                              <AssetOperationsMenu
+                                asset={item}
+                                isAdmin={isAdmin}
+                                onEdit={(asset) => setEditingAsset(asset)}
+                                onSelectOperation={(asset, type) =>
+                                  setActiveOperation({ asset, type })
+                                }
+                              />
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </Fragment>
                 ))}
             </TableBody>
@@ -880,7 +1899,7 @@ export default function FixedAssetRegisterClient({
 
       <div className="flex items-center justify-between">
         <span className="text-muted-foreground text-sm">
-          Page {data.page} of {Math.max(data.pageCount, 1)} ·{" "}
+          Page {data.page} of {Math.max(data.pageCount, 1)} Â·{" "}
           {data.total.toLocaleString()} rows
         </span>
         <div className="flex gap-2">
@@ -1012,6 +2031,82 @@ export default function FixedAssetRegisterClient({
         onClose={() => setActiveOperation(null)}
         onSuccess={() => setRefreshKey((value) => value + 1)}
       />
+
+      {contextMenu && (
+        <div
+          className="bg-popover text-popover-foreground border-border fixed z-50 min-w-[190px] rounded-md border p-1 shadow-lg"
+          style={{ top: contextMenu.y, left: contextMenu.x }}
+          role="menu"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+            onClick={() => {
+              beginInsert(contextMenu.item, "above");
+              setContextMenu(null);
+            }}
+          >
+            <ArrowUp className="h-4 w-4" /> Insert row above
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+            onClick={() => {
+              beginInsert(contextMenu.item, "below");
+              setContextMenu(null);
+            }}
+          >
+            <ArrowDown className="h-4 w-4" /> Insert row below
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+            onClick={() => {
+              void insertNRows(contextMenu.item, "below");
+              setContextMenu(null);
+            }}
+          >
+            <Plus className="h-4 w-4" /> Insert N rows...
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+            onClick={() => {
+              duplicateAsset(contextMenu.item);
+              setContextMenu(null);
+            }}
+          >
+            <Copy className="h-4 w-4" /> Duplicate row
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+            onClick={() => {
+              setEditingAsset(contextMenu.item);
+              setContextMenu(null);
+            }}
+          >
+            <SlidersHorizontal className="h-4 w-4" /> Edit all fields
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="text-destructive hover:bg-destructive/10 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+            onClick={() => {
+              void deleteAsset(contextMenu.item);
+              setContextMenu(null);
+            }}
+          >
+            <Trash2 className="h-4 w-4" /> Delete row
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -204,6 +204,28 @@ export const createAssetSchema = z.object({
   remark: optionalString,
 });
 
+export const insertFixedAssetSchema = createAssetSchema.extend({
+  assettag: trimmedString.max(50).optional(),
+  categoryCode: optionalString,
+  serialNo: optionalString,
+  condition1: optionalString,
+  condition1Raw: optionalString,
+  location1: optionalString,
+  location2Raw: optionalString,
+  condition2Raw: optionalString,
+  reviewDate1: z.string().optional().nullable(),
+  reviewDate2: z.string().optional().nullable(),
+  financeNo: optionalString,
+  financeNo1: optionalString,
+  financeNo2: optionalString,
+  additionalData: optionalString,
+  hiddenInSource: z.boolean().optional(),
+  sourceDepartment: optionalString,
+  sourceRow: z.coerce.number().int().optional().nullable(),
+  position: z.enum(["above", "below", "end"]).optional(),
+  referenceId: uuidField.optional().nullable(),
+});
+
 export const updateAssetSchema = z.object({
   assetid: uuidField,
   assetname: trimmedString.max(255).optional(),

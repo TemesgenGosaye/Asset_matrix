@@ -91,7 +91,10 @@ export function serializeFixedAsset(asset: unknown): Record<string, unknown> {
   const source = asset as Record<string, unknown>;
   const output: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(source)) {
-    if (
+    if (key === "rowOrder" && value !== null && value !== undefined) {
+      // Keep full NUMERIC precision; a JS number would lose it and break inserts.
+      output[key] = (value as { toString: () => string }).toString();
+    } else if (
       value &&
       typeof value === "object" &&
       typeof (value as { toNumber?: () => number }).toNumber === "function"

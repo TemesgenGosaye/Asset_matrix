@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+import { randomUUID } from "crypto";
 import prisma from "@/lib/prisma";
-import { requirePermission } from "@/lib/api-auth";
+import { requirePermission, requireNotDemoMode } from "@/lib/api-auth";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import {
   buildFixedAssetWhere,
@@ -11,9 +13,28 @@ import {
   parseFixedAssetParams,
   serializeFixedAsset,
 } from "@/lib/fixed-asset-api";
+import { validateBody, insertFixedAssetSchema } from "@/lib/validation";
+import { generateNextPidAtomic } from "@/lib/asset-pid";
+import { validateMasterReferences } from "@/lib/master-validation";
+import { createAuditLog, AUDIT_ACTIONS, AUDIT_ENTITIES } from "@/lib/audit-log";
+import { invalidateFixedAssetAnalytics } from "@/lib/fixed-asset-analytics/service";
+import { invalidateCache } from "@/lib/cache";
+import { computeRowOrderWithRebalance } from "@/lib/fixed-asset-write";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
+
+const ASSET_INCLUDE = {
+  department: true,
+  statusType: true,
+  condition1Status: true,
+  location: true,
+  location1Rel: true,
+  assetCategoryType: true,
+  manufacturer: true,
+  model: true,
+  supplier: true,
+} as const;
 
 export async function GET(request: NextRequest) {
   if (!isFeatureEnabled("fixedAssetRegister")) {
@@ -120,5 +141,182 @@ export async function GET(request: NextRequest) {
           ? 403
           : 500;
     return NextResponse.json({ error: message }, { status });
+  }
+}
+
+function toDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
+ * Create a single register row, optionally positioned relative to an existing
+ * row (`position` + `referenceId`). Position is persisted via `rowOrder` so the
+ * sheet keeps its Excel-like order across reloads.
+ */
+export async function POST(request: NextRequest) {
+  if (!isFeatureEnabled("fixedAssetRegister")) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  const demoBlock = requireNotDemoMode();
+  if (demoBlock) return demoBlock;
+  try {
+    const user = await requirePermission("asset:create");
+    const context = await getFixedAssetContext(user);
+    const orgId = context.organizationId;
+
+    const body = (await request.json()) as Record<string, unknown>;
+    const d = validateBody(insertFixedAssetSchema, body);
+    if (d instanceof NextResponse) return d;
+
+    let department: {
+      id: string;
+      code: string | null;
+      name: string;
+      isActive: boolean;
+    } | null = null;
+    if (d.departmentId) {
+      department = await prisma.department.findFirst({
+        where: { id: d.departmentId, organizationId: orgId },
+        select: { id: true, code: true, name: true, isActive: true },
+      });
+      if (!department) {
+        return NextResponse.json(
+          { error: "Department not found in this organization" },
+          { status: 400 },
+        );
+      }
+      if (!department.isActive) {
+        return NextResponse.json(
+          {
+            error: "Department is inactive; please select an active department",
+          },
+          { status: 400 },
+        );
+      }
+    }
+
+    const masterError = await validateMasterReferences(d, orgId);
+    if (masterError) return masterError;
+
+    const created = await prisma.$transaction(
+      async (tx) => {
+        const rowOrder = await computeRowOrderWithRebalance(
+          tx,
+          orgId,
+          d.position,
+          d.referenceId,
+        );
+
+        let serialNumber = d.serialnumber;
+        let departmentCode = department?.code ?? d.departmentCode ?? null;
+        if (d.assetcategorytypeid && department?.id) {
+          const pid = await generateNextPidAtomic(tx, {
+            categoryId: d.assetcategorytypeid,
+            departmentId: department.id,
+            orgId,
+          });
+          serialNumber = pid.pid;
+          departmentCode = pid.departmentCode;
+        }
+
+        const assettag =
+          d.assettag?.trim() || `AT-${randomUUID().slice(0, 8).toUpperCase()}`;
+
+        return tx.asset.create({
+          data: {
+            assetname: d.assetname,
+            assettag,
+            serialnumber: serialNumber,
+            modelid: d.modelid ?? null,
+            specs: d.specs ?? null,
+            notes: d.notes ?? null,
+            purchaseprice: d.purchaseprice ?? null,
+            purchasedate: toDate(d.purchasedate),
+            mobile: d.mobile ?? null,
+            requestable: d.requestable ?? null,
+            assetcategorytypeid: d.assetcategorytypeid ?? null,
+            statustypeid: d.statustypeid ?? null,
+            condition1StatusId: d.condition1StatusId ?? null,
+            supplierid: d.supplierid ?? null,
+            locationid: d.locationid ?? null,
+            location1Id: d.location1Id ?? null,
+            manufacturerid: d.manufacturerid ?? null,
+            departmentId: department?.id ?? null,
+            departmentCode,
+            warrantyMonths: d.warrantyMonths ?? null,
+            warrantyExpires: toDate(d.warrantyExpires),
+            reviewsDate: toDate(d.reviewsDate),
+            remark: d.remark ?? null,
+            organizationId: orgId || null,
+            creation_date: new Date(),
+            rowOrder,
+            categoryCode: d.categoryCode ?? null,
+            serialNo: d.serialNo ?? null,
+            condition1: d.condition1 ?? null,
+            condition1Raw: d.condition1Raw ?? null,
+            location1: d.location1 ?? null,
+            location2Raw: d.location2Raw ?? null,
+            condition2Raw: d.condition2Raw ?? null,
+            financeNo: d.financeNo ?? null,
+            financeNo1: d.financeNo1 ?? null,
+            financeNo2: d.financeNo2 ?? null,
+            additionalData: d.additionalData ?? null,
+            hiddenInSource: d.hiddenInSource ?? false,
+            sourceDepartment: d.sourceDepartment ?? department?.name ?? null,
+            sourceRow: d.sourceRow ?? null,
+            reviewDate1: toDate(d.reviewDate1),
+            reviewDate2Raw: d.reviewDate2 ?? null,
+          } as Prisma.assetUncheckedCreateInput,
+          include: ASSET_INCLUDE,
+        });
+      },
+      { timeout: 30_000 },
+    );
+
+    invalidateCache("assets_all").catch(() => {});
+    invalidateCache("asset_count").catch(() => {});
+    createAuditLog({
+      userId: user.id ?? null,
+      action: AUDIT_ACTIONS.CREATE,
+      entity: AUDIT_ENTITIES.ASSET,
+      entityId: created.assetid,
+      details: { assetname: created.assetname, assettag: created.assettag },
+    }).catch(() => {});
+    invalidateFixedAssetAnalytics().catch(() => {});
+
+    return NextResponse.json(
+      { item: serializeFixedAsset(created) },
+      { status: 201 },
+    );
+  } catch (error) {
+    logger.error("Failed to insert fixed asset", { error });
+    if (error instanceof Error && error.message === "Unauthorized") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (error instanceof Error && error.message.startsWith("Forbidden")) {
+      return NextResponse.json({ error: error.message }, { status: 403 });
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        const target = (error.meta?.target as string[] | undefined)?.join(", ");
+        return NextResponse.json(
+          {
+            error: `An asset with this ${target || "unique value"} already exists`,
+          },
+          { status: 409 },
+        );
+      }
+      if (error.code === "P2003") {
+        return NextResponse.json(
+          { error: "Referenced record does not exist" },
+          { status: 400 },
+        );
+      }
+    }
+    const message =
+      error instanceof Error ? error.message : "Failed to insert asset";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

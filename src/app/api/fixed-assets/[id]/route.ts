@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requirePermission, requireNotDemoMode } from "@/lib/api-auth";
 import { isFeatureEnabled } from "@/lib/feature-flags";
@@ -7,6 +8,8 @@ import {
   serializeFixedAsset,
 } from "@/lib/fixed-asset-api";
 import { createAuditLog } from "@/lib/audit-log";
+import { conflictResponse } from "@/lib/concurrency";
+import { computeRowOrderWithRebalance } from "@/lib/fixed-asset-write";
 import { invalidateFixedAssetAnalytics } from "@/lib/fixed-asset-analytics/service";
 import { validateMasterReferences } from "@/lib/master-validation";
 import { logger } from "@/lib/logger";
@@ -76,8 +79,20 @@ export async function PATCH(
       return NextResponse.json({ error: "Asset not found" }, { status: 404 });
 
     const body = (await request.json()) as Record<string, unknown>;
+    const conflict = conflictResponse(
+      body._expectedVersion as string | undefined,
+      existing.change_date,
+    );
+    if (conflict) return conflict;
+
     const data: Record<string, unknown> = {};
     const textFields = [
+      "assetname",
+      "serialnumber",
+      "assettag",
+      "notes",
+      "specs",
+      "sourceDepartment",
       "categoryCode",
       "serialNo",
       "condition1",
@@ -136,12 +151,29 @@ export async function PATCH(
     if (typeof body.hiddenInSource === "boolean")
       data.hiddenInSource = body.hiddenInSource;
 
+    const position = body.position;
+    if (position === "above" || position === "below" || position === "end") {
+      const referenceId =
+        typeof body.referenceId === "string" ? body.referenceId : null;
+      data.rowOrder = await prisma.$transaction(
+        (tx) =>
+          computeRowOrderWithRebalance(
+            tx,
+            context.organizationId,
+            position,
+            referenceId,
+          ),
+        { timeout: 30_000 },
+      );
+    }
+
     if (!Object.keys(data).length) {
       return NextResponse.json(
         { error: "No editable fields provided" },
         { status: 400 },
       );
     }
+    data.change_date = new Date();
 
     const updated = await prisma.asset.update({
       where: { assetid: id },
@@ -159,6 +191,23 @@ export async function PATCH(
     return NextResponse.json({ item: serializeFixedAsset(updated) });
   } catch (error) {
     logger.error("Failed to update fixed asset", { error });
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        const target = (error.meta?.target as string[] | undefined)?.join(", ");
+        return NextResponse.json(
+          {
+            error: `An asset with this ${target || "unique value"} already exists`,
+          },
+          { status: 409 },
+        );
+      }
+      if (error.code === "P2003") {
+        return NextResponse.json(
+          { error: "Referenced record does not exist" },
+          { status: 400 },
+        );
+      }
+    }
     const message = error instanceof Error ? error.message : "Unknown error";
     const status =
       message === "Unauthorized"
