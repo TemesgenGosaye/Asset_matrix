@@ -1231,13 +1231,13 @@ export default function FixedAssetRegisterClient({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {metricsLoading && !metrics
           ? Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-xl" />
+              <Skeleton key={i} className="h-32 w-full rounded-xl" />
             ))
           : kpiCards.map((k) => (
               <button
                 key={k.title}
                 type="button"
-                className="h-full text-left"
+                className="h-full text-left transition-transform duration-200 active:scale-[0.98]"
                 onClick={k.onClick}
                 disabled={!k.onClick}
               >
