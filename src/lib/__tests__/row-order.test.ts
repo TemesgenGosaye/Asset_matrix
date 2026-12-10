@@ -3,6 +3,7 @@ import {
   compareRowOrder,
   formatRowOrder,
   generateRowOrderBetween,
+  generateRowOrderSequence,
   parseRowOrder,
   RowOrderGapError,
   ROW_ORDER_STEP,
@@ -86,5 +87,28 @@ describe("row order", () => {
   it("spaces rebalanced indices by the step constant", () => {
     expect(parseRowOrder(rowOrderForIndex(0))).toBe(ROW_ORDER_STEP);
     expect(compareRowOrder(rowOrderForIndex(0), rowOrderForIndex(1))).toBe(-1);
+  });
+
+  it("generates a strictly increasing block between two neighbours", () => {
+    const block = generateRowOrderSequence("1.000000000000000000", null, 5);
+    expect(block).toHaveLength(5);
+    let previous = "1.000000000000000000";
+    for (const value of block) {
+      expect(compareRowOrder(previous, value)).toBe(-1);
+      previous = value;
+    }
+  });
+
+  it("keeps a block strictly inside a bounded gap", () => {
+    const block = generateRowOrderSequence(
+      "1.000000000000000000",
+      "2.000000000000000000",
+      10,
+    );
+    for (const value of block) {
+      expect(compareRowOrder("1", value)).toBe(-1);
+      expect(compareRowOrder(value, "2")).toBe(-1);
+    }
+    expect(block).toHaveLength(10);
   });
 });

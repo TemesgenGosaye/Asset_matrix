@@ -205,7 +205,10 @@ export const createAssetSchema = z.object({
 });
 
 export const insertFixedAssetSchema = createAssetSchema.extend({
+  serialnumber: trimmedString.max(100).optional(),
   assettag: trimmedString.max(50).optional(),
+  propertyMode: z.enum(["auto", "manual"]).default("manual"),
+  count: z.coerce.number().int().min(1).max(50).default(1),
   categoryCode: optionalString,
   serialNo: optionalString,
   condition1: optionalString,

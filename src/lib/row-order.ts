@@ -116,6 +116,34 @@ export function generateRowOrderBetween(
   return formatRowOrder(a + gap / BIG_TWO);
 }
 
+/**
+ * Generate `count` increasing order values strictly between `previous` and
+ * `next`. Each value is placed after the one before it, so the returned list
+ * is already sorted and fits in the opening between the two neighbours.
+ *
+ * Throws {@link RowOrderGapError} if the space is exhausted before `count`
+ * values have been produced; callers should rebalance and retry.
+ */
+export function generateRowOrderSequence(
+  previous: string | null | undefined,
+  next: string | null | undefined,
+  count: number,
+): string[] {
+  if (!Number.isInteger(count) || count < 0) {
+    throw new Error(
+      `generateRowOrderSequence expects a non-negative integer, received ${count}`,
+    );
+  }
+  const sequence: string[] = [];
+  let cursor = previous ?? null;
+  for (let index = 0; index < count; index += 1) {
+    const value = generateRowOrderBetween(cursor, next);
+    sequence.push(value);
+    cursor = value;
+  }
+  return sequence;
+}
+
 /** Spaced order value for the nth (0-based) position; used when rebalancing. */
 export function rowOrderForIndex(index: number): string {
   if (!Number.isInteger(index) || index < 0) {

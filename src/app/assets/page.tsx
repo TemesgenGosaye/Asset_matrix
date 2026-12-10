@@ -36,6 +36,10 @@ export default async function Page(props: {
     redirect("/login");
   }
   const isAdmin = ctx?.isAdmin ?? false;
+  const permissions = ctx?.permissions ?? new Set<string>();
+  const canCreate = isAdmin || permissions.has("asset:create");
+  const canEdit = isAdmin || permissions.has("asset:edit");
+  const canDelete = isAdmin || permissions.has("asset:delete");
 
   if (isFeatureEnabled("fixedAssetRegister")) {
     const [departmentsRaw, statusesRaw, categoriesRaw] = await Promise.all([
@@ -60,6 +64,9 @@ export default async function Page(props: {
         >
           <FixedAssetRegisterClient
             isAdmin={isAdmin}
+            canCreate={canCreate}
+            canEdit={canEdit}
+            canDelete={canDelete}
             initialEditId={searchParams.edit ?? null}
             departments={departmentsRaw.map((department) => ({
               id: department.id,

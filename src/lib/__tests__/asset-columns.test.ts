@@ -84,6 +84,67 @@ describe("canonical asset columns", () => {
         },
         "condition1",
       ),
+    ).toBe("Legacy");
+  });
+
+  it("prefers raw register values over joined relations for inline edits", () => {
+    expect(
+      getCanonicalAssetValue(
+        {
+          condition1: "Scrap",
+          condition1Raw: "ScrapRaw",
+          condition1Status: { statustypename: "Good" },
+        },
+        "condition1",
+      ),
+    ).toBe("Scrap");
+    expect(
+      getCanonicalAssetValue(
+        {
+          location1: "Store A",
+          location1Rel: { locationname: "Warehouse" },
+        },
+        "location1",
+      ),
+    ).toBe("Store A");
+    expect(
+      getCanonicalAssetValue(
+        {
+          condition2Raw: "N/F",
+          statusType: { statustypename: "Good" },
+        },
+        "condition2",
+      ),
+    ).toBe("N/F");
+    expect(
+      getCanonicalAssetValue(
+        {
+          location2Raw: "Room 12",
+          location: { locationname: "Warehouse" },
+        },
+        "location2",
+      ),
+    ).toBe("Room 12");
+  });
+
+  it("falls back to joined relations when raw values are blank", () => {
+    expect(
+      getCanonicalAssetValue(
+        {
+          condition1: null,
+          condition1Status: { statustypename: "Good" },
+        },
+        "condition1",
+      ),
     ).toBe("Good");
+    expect(
+      getCanonicalAssetValue(
+        {
+          location1: null,
+          location1Rel: { locationname: "Warehouse" },
+        },
+        "location1",
+      ),
+    ).toBe("Warehouse");
   });
 });

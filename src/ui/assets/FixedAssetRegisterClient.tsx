@@ -60,6 +60,7 @@ import {
 } from "@/lib/asset-columns";
 import { filterSelectClass } from "@/lib/select-styles";
 import { cn } from "@/lib/utils";
+import { stepPropertyNumber } from "@/lib/property-number";
 import MetricCard from "@/components/MetricCard";
 import { Package, DollarSign, Wrench, UserX, TrendingUp } from "lucide-react";
 import AssetOperationDialogs from "./AssetOperationDialogs";
@@ -77,6 +78,9 @@ function safeColor(color?: string | null): string | null {
 
 interface Props {
   isAdmin: boolean;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
   departments: ReferenceItem[];
   statuses: ReferenceItem[];
   categories: ReferenceItem[];
@@ -247,6 +251,9 @@ function EditableCell({
           if (event.key === "Enter") {
             event.preventDefault();
             commit();
+          } else if (event.key === "Tab") {
+            event.preventDefault();
+            commit();
           } else if (event.key === "Escape") {
             event.preventDefault();
             onCancel();
@@ -264,6 +271,10 @@ interface InsertDraft {
   position: "above" | "below" | "end";
   referenceId: string | null;
   values: Partial<Record<EditableField, string>>;
+  /** How many rows to insert in one go (1–50). */
+  count: number;
+  /** When true the server derives the Property No from the neighbour. */
+  autoProperty: boolean;
   error?: string | null;
   saving?: boolean;
 }
@@ -293,11 +304,17 @@ const draftInputClass =
 
 export default function FixedAssetRegisterClient({
   isAdmin,
+  canCreate,
+  canEdit,
+  canDelete,
   departments,
   statuses,
   categories,
   initialEditId,
 }: Props) {
+  const allowCreate = canCreate ?? isAdmin;
+  const allowEdit = canEdit ?? isAdmin;
+  const allowDelete = canDelete ?? isAdmin;
   const defaults = useMemo(
     () => ({
       search: "",
@@ -652,34 +669,57 @@ export default function FixedAssetRegisterClient({
       item: RegisterAsset | null,
       position: "above" | "below" | "end",
       prefill?: Partial<Record<EditableField, string>>,
+      count = 1,
     ) => {
+      const effectivePosition = item ? position : "end";
+      const safeCount = Math.max(1, Math.min(50, Math.floor(count)));
+      const values: Partial<Record<EditableField, string>> = {
+        ...(prefill ?? {}),
+      };
+      let autoProperty = true;
+
+      if (
+        typeof values.serialnumber === "string" &&
+        values.serialnumber.trim()
+      ) {
+        autoProperty = false;
+      } else {
+        let baseSerial: string | null = null;
+        if (effectivePosition === "above" || effectivePosition === "below") {
+          baseSerial = item?.serialnumber ?? null;
+        } else {
+          const onLastPage = data.page >= data.pageCount;
+          const lastItem = data.items[data.items.length - 1];
+          baseSerial = onLastPage ? (lastItem?.serialnumber ?? null) : null;
+        }
+        if (baseSerial && baseSerial.trim()) {
+          const delta = effectivePosition === "above" ? -safeCount : 1;
+          const stepped = stepPropertyNumber(baseSerial, delta);
+          if (stepped.ok) values.serialnumber = stepped.value;
+        }
+      }
+
       setEditingCell(null);
       setDraft({
         id: `draft-${Date.now()}`,
-        position: item ? position : "end",
+        position: effectivePosition,
         referenceId: item?.assetid ?? null,
-        values: prefill ?? {},
+        values,
+        count: safeCount,
+        autoProperty,
       });
       window.setTimeout(() => draftFirstInputRef.current?.focus(), 0);
     },
-    [],
+    [data.items, data.page, data.pageCount],
   );
 
   const insertNRows = useCallback(
     (item: RegisterAsset | null, position: "above" | "below" | "end") => {
-      const raw = window.prompt(
-        "How many rows to insert? (creates draft rows one at a time)",
-        "1",
-      );
+      const raw = window.prompt("How many rows to insert? (1–50)", "1");
       if (!raw) return;
-      const count = Math.min(Math.max(Number.parseInt(raw, 10) || 0, 1), 20);
-      // Client-side only: open first draft; remaining count is handled by repeating insert.
-      beginInsert(item, position);
-      if (count > 1)
-        setNotice(
-          `Draft opened. Save it, then insert the remaining ${count - 1} row(s) at the same position.`,
-        );
-      window.setTimeout(() => setNotice(null), 3000);
+      const parsed = Number.parseInt(raw, 10);
+      if (!Number.isFinite(parsed) || parsed < 1) return;
+      beginInsert(item, position, undefined, parsed);
     },
     [beginInsert],
   );
@@ -687,7 +727,12 @@ export default function FixedAssetRegisterClient({
   const setDraftValue = (field: EditableField, value: string) => {
     setDraft((current) =>
       current
-        ? { ...current, values: { ...current.values, [field]: value } }
+        ? {
+            ...current,
+            autoProperty:
+              field === "serialnumber" ? false : current.autoProperty,
+            values: { ...current.values, [field]: value },
+          }
         : current,
     );
   };
@@ -696,13 +741,14 @@ export default function FixedAssetRegisterClient({
     if (!draft || draft.saving) return;
     const description = (draft.values.assetname ?? "").trim();
     const propertyNo = (draft.values.serialnumber ?? "").trim();
-    const assetTag = (draft.values.serialnumber ?? "").trim();
-    if (!description || !propertyNo) {
+    if (!description || (!draft.autoProperty && !propertyNo)) {
       setDraft((current) =>
         current
           ? {
               ...current,
-              error: "Description and Property No are required before saving.",
+              error: draft.autoProperty
+                ? "Description is required before saving."
+                : "Description and Property No are required before saving.",
             }
           : current,
       );
@@ -712,30 +758,25 @@ export default function FixedAssetRegisterClient({
       current ? { ...current, saving: true, error: null } : current,
     );
     try {
-      const v = await fetch(
-        `/api/asset/validate?serialnumber=${encodeURIComponent(propertyNo)}&assettag=${encodeURIComponent(assetTag)}`,
-      );
-      if (v.ok) {
-        const exists = (await v.json()) as {
-          serialnumber?: { exists: boolean };
-          assettag?: { exists: boolean };
-        };
-        if (exists.serialnumber?.exists)
-          throw new Error("Property No / serial number already exists.");
-        if (exists.assettag?.exists)
-          throw new Error("Asset tag already exists.");
+      const body: Record<string, unknown> = {
+        ...draft.values,
+        assetname: description,
+        position: draft.position,
+        referenceId: draft.referenceId,
+        propertyMode: draft.autoProperty ? "auto" : "manual",
+        count: draft.count,
+      };
+      if (draft.autoProperty) {
+        delete body.serialnumber;
+        delete body.assettag;
+      } else {
+        body.serialnumber = propertyNo;
+        body.assettag = propertyNo;
       }
       const response = await fetch("/api/fixed-assets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...draft.values,
-          assetname: description,
-          serialnumber: propertyNo,
-          assettag: assetTag,
-          position: draft.position,
-          referenceId: draft.referenceId,
-        }),
+        body: JSON.stringify(body),
       });
       const payload = (await response.json().catch(() => ({}))) as {
         error?: string;
@@ -743,7 +784,9 @@ export default function FixedAssetRegisterClient({
       if (!response.ok)
         throw new Error(payload.error || "Could not insert the row");
       setDraft(null);
-      setNotice("Row inserted");
+      setNotice(
+        draft.count > 1 ? `${draft.count} rows inserted` : "Row inserted",
+      );
       window.setTimeout(() => setNotice(null), 1500);
       setRefreshKey((value) => value + 1);
     } catch (caught) {
@@ -828,26 +871,47 @@ export default function FixedAssetRegisterClient({
       ) {
         return;
       }
-      if (!(event.ctrlKey || event.metaKey) || draft) return;
+      if (draft) return;
       const focused = data.items.find((item) => item.assetid === focusedId);
       if (!focused) return;
+      const withModifier = event.ctrlKey || event.metaKey;
+      if (!withModifier) {
+        if (event.key === "Delete" && allowDelete) {
+          event.preventDefault();
+          void deleteAsset(focused);
+        }
+        return;
+      }
       if (event.shiftKey && (event.key === "=" || event.key === "+")) {
+        if (!allowCreate) return;
         event.preventDefault();
         beginInsert(focused, "above");
       } else if (event.key === "Enter") {
+        if (!allowCreate) return;
         event.preventDefault();
         beginInsert(focused, "below");
       } else if (event.key.toLowerCase() === "d") {
+        if (!allowCreate) return;
         event.preventDefault();
         duplicateAsset(focused);
       } else if (event.key === "-" || event.key === "_") {
+        if (!allowDelete) return;
         event.preventDefault();
         void deleteAsset(focused);
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [focusedId, data.items, draft, beginInsert, duplicateAsset, deleteAsset]);
+  }, [
+    focusedId,
+    data.items,
+    draft,
+    beginInsert,
+    duplicateAsset,
+    deleteAsset,
+    allowCreate,
+    allowDelete,
+  ]);
 
   const allPageSelected =
     data.items.length > 0 &&
@@ -1042,7 +1106,9 @@ export default function FixedAssetRegisterClient({
                     column.key === "assetname"
                       ? "Description *"
                       : column.key === "serialnumber"
-                        ? "Property No *"
+                        ? draft.autoProperty
+                          ? "Auto-generated"
+                          : "Property No *"
                         : undefined
                   }
                   onChange={(event) => setDraftValue(field, event.target.value)}
@@ -1074,7 +1140,9 @@ export default function FixedAssetRegisterClient({
             return <TableCell key={column.key} />;
           })}
           <TableCell>
-            <Badge variant="info">New</Badge>
+            <Badge variant="info">
+              {draft.count > 1 ? `New ×${draft.count}` : "New"}
+            </Badge>
           </TableCell>
           <TableCell
             className="text-right"
@@ -1141,7 +1209,7 @@ export default function FixedAssetRegisterClient({
               <Download className="h-4 w-4" /> Export
             </a>
           </Button>
-          {isAdmin && (
+          {allowCreate && (
             <>
               <Button variant="outline" size="sm" asChild>
                 <Link href="/assets/register/import">
@@ -1406,30 +1474,36 @@ export default function FixedAssetRegisterClient({
       {selected.size > 0 && (
         <div className="border-border/70 bg-muted/60 flex flex-wrap items-center gap-2 rounded-xl border p-2 text-sm">
           <span className="font-medium">{selected.size} selected</span>
-          {isAdmin && (
+          {(allowEdit || allowDelete) && (
             <>
-              <select
-                className={filterSelectClass}
-                value={bulkStatusId}
-                onChange={(event) => setBulkStatusId(event.target.value)}
-              >
-                <option value="">Change statusâ€¦</option>
-                {statuses.map((status) => (
-                  <option key={status.id} value={status.id}>
-                    {status.name}
-                  </option>
-                ))}
-              </select>
-              <Button size="sm" onClick={() => void runBulk("status")}>
-                Apply
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => void runBulk("delete")}
-              >
-                Delete
-              </Button>
+              {allowEdit && (
+                <>
+                  <select
+                    className={filterSelectClass}
+                    value={bulkStatusId}
+                    onChange={(event) => setBulkStatusId(event.target.value)}
+                  >
+                    <option value="">Change status…</option>
+                    {statuses.map((status) => (
+                      <option key={status.id} value={status.id}>
+                        {status.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Button size="sm" onClick={() => void runBulk("status")}>
+                    Apply
+                  </Button>
+                </>
+              )}
+              {allowDelete && (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => void runBulk("delete")}
+                >
+                  Delete
+                </Button>
+              )}
             </>
           )}
           <a
@@ -1454,10 +1528,12 @@ export default function FixedAssetRegisterClient({
       )}
 
       <p className="text-muted-foreground text-xs">
-        Double-click a cell to edit. Use the + beside a row number or the Add
-        row bar to insert inline — the new row opens in place and renumbers the
-        sheet. Shortcuts: Ctrl+Shift+= insert above, Ctrl+Enter insert below,
-        Ctrl+D duplicate, Ctrl+- delete. Right-click for row actions.
+        Double-click a cell to edit, then Enter or Tab to save and Esc to
+        cancel. Use the + beside a row number or the Add row bar to insert
+        inline — Property Nos are numbered automatically (type your own to
+        override). Shortcuts: Ctrl+Shift+= insert above, Ctrl+Enter insert
+        below, Ctrl+D duplicate, Ctrl+- or Delete delete the focused row.
+        Right-click for row actions.
       </p>
 
       <Card className="overflow-hidden">
@@ -1562,8 +1638,10 @@ export default function FixedAssetRegisterClient({
                       const isEditing = (field: EditableField) =>
                         editingCell?.assetId === item.assetid &&
                         editingCell.field === field;
-                      const startEdit = (field: EditableField) =>
+                      const startEdit = (field: EditableField) => {
+                        if (!allowEdit) return;
                         setEditingCell({ assetId: item.assetid, field });
+                      };
                       const commitEdit =
                         (field: EditableField) => (value: string) =>
                           void patchAsset(item, field, value);
@@ -1604,15 +1682,17 @@ export default function FixedAssetRegisterClient({
                               onClick={(event) => event.stopPropagation()}
                             >
                               <div className="group/sno flex items-center justify-center gap-1">
-                                <button
-                                  type="button"
-                                  className="text-muted-foreground hover:bg-primary hover:text-primary-foreground rounded-full p-0.5 opacity-0 transition-all group-hover/sno:opacity-100 focus:opacity-100"
-                                  title="Insert row below"
-                                  aria-label={`Insert row below ${item.assetname}`}
-                                  onClick={() => beginInsert(item, "below")}
-                                >
-                                  <Plus className="h-3 w-3" />
-                                </button>
+                                {allowCreate && (
+                                  <button
+                                    type="button"
+                                    className="text-muted-foreground hover:bg-primary hover:text-primary-foreground rounded-full p-0.5 opacity-0 transition-all group-hover/sno:opacity-100 focus:opacity-100"
+                                    title="Insert row below"
+                                    aria-label={`Insert row below ${item.assetname}`}
+                                    onClick={() => beginInsert(item, "below")}
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                  </button>
+                                )}
                                 <span className="min-w-[2ch] font-mono text-xs tabular-nums">
                                   {orderIndexById.get(item.assetid)}
                                 </span>
@@ -1893,7 +1973,7 @@ export default function FixedAssetRegisterClient({
                       renderDraftRow()}
                   </Fragment>
                 ))}
-              {!loading && !draft && isAdmin && (
+              {!loading && !draft && allowCreate && (
                 <TableRow className="hover:bg-muted/40">
                   <TableCell colSpan={tableColumnCount} className="p-0">
                     <button
@@ -2057,72 +2137,80 @@ export default function FixedAssetRegisterClient({
           role="menu"
           onClick={(event) => event.stopPropagation()}
         >
-          <button
-            type="button"
-            role="menuitem"
-            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
-            onClick={() => {
-              beginInsert(contextMenu.item, "above");
-              setContextMenu(null);
-            }}
-          >
-            <ArrowUp className="h-4 w-4" /> Insert row above
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
-            onClick={() => {
-              beginInsert(contextMenu.item, "below");
-              setContextMenu(null);
-            }}
-          >
-            <ArrowDown className="h-4 w-4" /> Insert row below
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
-            onClick={() => {
-              void insertNRows(contextMenu.item, "below");
-              setContextMenu(null);
-            }}
-          >
-            <Plus className="h-4 w-4" /> Insert N rows...
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
-            onClick={() => {
-              duplicateAsset(contextMenu.item);
-              setContextMenu(null);
-            }}
-          >
-            <Copy className="h-4 w-4" /> Duplicate row
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
-            onClick={() => {
-              setEditingAsset(contextMenu.item);
-              setContextMenu(null);
-            }}
-          >
-            <SlidersHorizontal className="h-4 w-4" /> Edit all fields
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="text-destructive hover:bg-destructive/10 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
-            onClick={() => {
-              void deleteAsset(contextMenu.item);
-              setContextMenu(null);
-            }}
-          >
-            <Trash2 className="h-4 w-4" /> Delete row
-          </button>
+          {allowCreate && (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+                onClick={() => {
+                  beginInsert(contextMenu.item, "above");
+                  setContextMenu(null);
+                }}
+              >
+                <ArrowUp className="h-4 w-4" /> Insert row above
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+                onClick={() => {
+                  beginInsert(contextMenu.item, "below");
+                  setContextMenu(null);
+                }}
+              >
+                <ArrowDown className="h-4 w-4" /> Insert row below
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+                onClick={() => {
+                  void insertNRows(contextMenu.item, "below");
+                  setContextMenu(null);
+                }}
+              >
+                <Plus className="h-4 w-4" /> Insert N rows...
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+                onClick={() => {
+                  duplicateAsset(contextMenu.item);
+                  setContextMenu(null);
+                }}
+              >
+                <Copy className="h-4 w-4" /> Duplicate row
+              </button>
+            </>
+          )}
+          {allowEdit && (
+            <button
+              type="button"
+              role="menuitem"
+              className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+              onClick={() => {
+                setEditingAsset(contextMenu.item);
+                setContextMenu(null);
+              }}
+            >
+              <SlidersHorizontal className="h-4 w-4" /> Edit all fields
+            </button>
+          )}
+          {allowDelete && (
+            <button
+              type="button"
+              role="menuitem"
+              className="text-destructive hover:bg-destructive/10 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm"
+              onClick={() => {
+                void deleteAsset(contextMenu.item);
+                setContextMenu(null);
+              }}
+            >
+              <Trash2 className="h-4 w-4" /> Delete row
+            </button>
+          )}
         </div>
       )}
     </div>

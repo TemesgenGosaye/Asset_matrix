@@ -7,6 +7,7 @@ import {
   getFixedAssetContext,
   serializeFixedAsset,
 } from "@/lib/fixed-asset-api";
+import { normalizePropertyKey } from "@/lib/fixed-asset-register";
 import { createAuditLog } from "@/lib/audit-log";
 import { conflictResponse } from "@/lib/concurrency";
 import { computeRowOrderWithRebalance } from "@/lib/fixed-asset-write";
@@ -106,6 +107,13 @@ export async function PATCH(
     ] as const;
     for (const field of textFields) {
       if (typeof body[field] === "string") data[field] = body[field];
+    }
+    // Keep the searchable/normalized columns in step with the edited values.
+    if (typeof body.serialnumber === "string") {
+      data.propertyKey = normalizePropertyKey(body.serialnumber);
+    }
+    if (typeof body.assetname === "string") {
+      data.assetnameRaw = body.assetname;
     }
     const fkFields = [
       "location1Id",

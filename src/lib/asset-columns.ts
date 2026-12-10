@@ -113,16 +113,16 @@ export function getCanonicalAssetValue(
     case "condition1":
       return (
         firstNonBlank(
-          asset.condition1Status?.statustypename ?? null,
           asset.condition1,
           asset.condition1Raw,
+          asset.condition1Status?.statustypename ?? null,
         ) ?? null
       );
     case "location1":
       return (
         firstNonBlank(
-          asset.location1Rel?.locationname ?? null,
           asset.location1,
+          asset.location1Rel?.locationname ?? null,
         ) ?? null
       );
     case "reviewDate1":
@@ -130,15 +130,15 @@ export function getCanonicalAssetValue(
     case "condition2":
       return (
         firstNonBlank(
-          asset.statusType?.statustypename ?? null,
           asset.condition2Raw,
+          asset.statusType?.statustypename ?? null,
         ) ?? null
       );
     case "location2":
       return (
         firstNonBlank(
-          asset.location?.locationname ?? null,
           asset.location2Raw,
+          asset.location?.locationname ?? null,
         ) ?? null
       );
     case "reviewDate2":
