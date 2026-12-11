@@ -10,6 +10,7 @@ import EmployeeVerificationError from "./EmployeeVerificationError";
 import RequestComposer from "./RequestComposer";
 import RequestReceipt from "./RequestReceipt";
 import { useHouseRequestFlow } from "./useHouseRequestFlow";
+import { useT } from "@/lib/i18n/react";
 
 export interface HouseRequestCapabilities {
   create: boolean;
@@ -25,6 +26,7 @@ export default function HouseRequestClient({
   organizationName = "Metahara Sugar Factory",
 }: HouseRequestClientProps) {
   const flow = useHouseRequestFlow({ canCreate: capabilities.create });
+  const t = useT();
   const {
     stage,
     employeeNumber,
@@ -82,11 +84,10 @@ export default function HouseRequestClient({
           {displayOrg} · HAMS Portal
         </p>
         <h1 className="text-foreground mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-          House Request: Employee Verification
+          {t("housing.request.title")}
         </h1>
         <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
-          Look up an employee by their exact ID to verify active employment and
-          housing eligibility.
+          {t("housing.request.subtitle")}
         </p>
 
         <form

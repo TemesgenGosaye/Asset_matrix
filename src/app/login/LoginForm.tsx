@@ -30,6 +30,8 @@ import {
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { isAndroidApp } from "@/lib/native-app";
 import SiteFooterLinks from "@/components/SiteFooterLinks";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { useT } from "@/lib/i18n/react";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -133,6 +135,7 @@ export default function LoginPage(_props: LoginPageProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
+  const t = useT();
 
   const [rememberMe, setRememberMe] = useState(() => {
     if (typeof window === "undefined") return true;
@@ -330,14 +333,17 @@ export default function LoginPage(_props: LoginPageProps) {
         }}
       />
 
-      <button
-        type="button"
-        onClick={() => setTheme(isDark ? "light" : "dark")}
-        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        className="absolute top-4 right-4 z-20 flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-white/25 text-white backdrop-blur-sm transition hover:bg-white/35 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none dark:bg-white/10 dark:hover:bg-white/20"
-      >
-        {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-      </button>
+      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <LanguageSwitcher className="h-[34px] border-0 bg-white/25 text-white backdrop-blur-sm hover:bg-white/35 hover:text-white dark:bg-white/10 dark:hover:bg-white/20" />
+        <button
+          type="button"
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          className="flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-white/25 text-white backdrop-blur-sm transition hover:bg-white/35 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none dark:bg-white/10 dark:hover:bg-white/20"
+        >
+          {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </button>
+      </div>
 
       <div
         className={`relative z-10 w-full max-w-[436px] rounded-[28px] border-2 border-[#1B7DB8] bg-white px-8 py-8 shadow-[0_20px_50px_-20px_rgba(10,50,90,0.45)] sm:px-9 dark:border-[#1B7DB8]/70 dark:bg-slate-900 dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)] ${isAndroid ? "android-login-card" : ""}`}
@@ -376,9 +382,9 @@ export default function LoginPage(_props: LoginPageProps) {
             <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
               <div className="flex-1">
-                <p className="font-medium">You&apos;re offline</p>
+                <p className="font-medium">{t("login.offline")}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Reconnect to continue.
+                  {t("login.offlineDesc")}
                 </p>
               </div>
               <button
@@ -386,7 +392,7 @@ export default function LoginPage(_props: LoginPageProps) {
                 onClick={() => window.location.reload()}
                 className="text-xs font-semibold text-[#2563EB] hover:underline"
               >
-                Retry
+                {t("login.retry")}
               </button>
             </div>
           )}
@@ -410,7 +416,7 @@ export default function LoginPage(_props: LoginPageProps) {
                 htmlFor="username"
                 className="block text-[14px] font-semibold text-slate-700 dark:text-slate-200"
               >
-                Email or username
+                {t("login.username")}
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -436,7 +442,7 @@ export default function LoginPage(_props: LoginPageProps) {
                 htmlFor="password"
                 className="block text-[14px] font-semibold text-slate-700 dark:text-slate-200"
               >
-                Password
+                {t("login.password")}
               </label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -483,13 +489,13 @@ export default function LoginPage(_props: LoginPageProps) {
                 disabled={isLoading}
                 className="h-[18px] w-[18px] cursor-pointer rounded-[4px] border border-slate-300 accent-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:outline-none dark:border-slate-500"
               />
-              <span>Remember me</span>
+              <span>{t("login.rememberMe")}</span>
             </label>
             <Link
               href="/forgot-password"
               className="rounded text-[14px] font-semibold text-[#2563EB] hover:underline focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:outline-none"
             >
-              Forgot password?
+              {t("login.forgotPassword")}
             </Link>
           </div>
 
@@ -501,11 +507,11 @@ export default function LoginPage(_props: LoginPageProps) {
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Signing in...
+                {t("login.signingIn")}
               </>
             ) : (
               <>
-                Sign in
+                {t("login.signIn")}
                 <ArrowRight className="h-4 w-4" />
               </>
             )}

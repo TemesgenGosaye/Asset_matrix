@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { useT } from "@/lib/i18n/react";
 import {
   ArrowDown,
   ArrowUp,
@@ -310,6 +311,7 @@ export default function FixedAssetRegisterClient({
   categories,
   initialEditId,
 }: Props) {
+  const t = useT();
   const allowCreate = canCreate ?? isAdmin;
   const allowEdit = canEdit ?? isAdmin;
   const allowDelete = canDelete ?? isAdmin;
@@ -1187,10 +1189,13 @@ export default function FixedAssetRegisterClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-foreground text-2xl font-bold tracking-tight">
-            Fixed Asset Register
+            {t("assets.register.title")}
           </h1>
           <p className="text-muted-foreground text-sm">
-            {data.total.toLocaleString()} assets · grouped by {urlState.groupBy}
+            {t("assets.register.subtitle", {
+              count: data.total.toLocaleString(),
+              group: urlState.groupBy,
+            })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -1199,11 +1204,11 @@ export default function FixedAssetRegisterClient({
             size="sm"
             onClick={() => setRefreshKey((value) => value + 1)}
           >
-            <RefreshCw className="h-4 w-4" /> Refresh
+            <RefreshCw className="h-4 w-4" /> {t("action.refresh")}
           </Button>
           <Button variant="outline" size="sm" asChild>
             <a href={`/api/fixed-assets/export?${query}`}>
-              <Download className="h-4 w-4" /> Export
+              <Download className="h-4 w-4" /> {t("action.export")}
             </a>
           </Button>
           {allowCreate && (

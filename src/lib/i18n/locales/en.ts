@@ -362,6 +362,8 @@ const en: Record<string, string> = {
 
   // Language switcher & App Chrome
   "nav.language.switch": "Switch language",
+  "nav.language.toAmharic": "Switch to Amharic (አማርኛ)",
+  "nav.language.toEnglish": "Switch to English",
   "nav.language.english": "English",
   "nav.language.amharic": "Amharic",
   "chrome.workspace": "Workspace",
@@ -413,10 +415,83 @@ const en: Record<string, string> = {
     "Choose which links appear in your sidebar and mobile menu. Turning an item off hides it from your view without changing your permissions.",
   "login.title": "Sign in to your account",
   "login.subtitle": "Enter your credentials to continue",
-  "login.username": "Username or Email",
+  "login.username": "Email or username",
   "login.password": "Password",
+  "login.rememberMe": "Remember me",
+  "login.forgotPassword": "Forgot password?",
   "login.signIn": "Sign in",
   "login.signingIn": "Signing in...",
+  "login.offline": "You're offline",
+  "login.offlineDesc": "Reconnect to continue.",
+  "login.retry": "Retry",
+
+  // Breadcrumbs & Dashboard Welcome
+  "breadcrumb.home": "Home",
+  "dashboard.myDashboard": "My Dashboard",
+  "dashboard.mySubtitle": "Your assets, requests, and tickets at a glance",
+  "dashboard.fixedAssetAnalytics": "Fixed asset analytics",
+  "dashboard.fixedAssetSubtitle":
+    "Portfolio, condition, review, and data-quality intelligence",
+  "dashboard.houseAnalytics": "House analytics",
+  "dashboard.noOrgTitle": "No organization assigned",
+  "dashboard.noOrgDesc":
+    "Ask an administrator to assign your account to an organization before viewing house analytics.",
+  "welcome.badge": "Welcome back",
+  "welcome.today": "Today",
+  "welcome.morning": "Good morning",
+  "welcome.morningNote": "A focused start to today's operations.",
+  "welcome.afternoon": "Good afternoon",
+  "welcome.afternoonNote": "Keeping momentum across your portfolio.",
+  "welcome.evening": "Good evening",
+  "welcome.eveningNote": "A clear view as the day winds down.",
+  "welcome.late": "Working late",
+  "welcome.lateNote": "Your live overview is ready when you are.",
+
+  // House Allocation Dashboard (HAMS)
+  "hams.dashboard.title": "House Dashboard",
+  "hams.dashboard.subtitle":
+    "Central executive command console for residential housing capacity, priority queue decisions, and occupancy.",
+  "hams.dashboard.liveSynced": "Live Queue Synced",
+  "hams.quickActions.title": "Command & Quick Actions",
+  "hams.quickActions.subtitle":
+    "Direct operational shortcuts to review queues, process transfers, and conduct handbacks",
+  "hams.quickActions.needsInspection": "Needs Inspection",
+  "hams.quickActions.needsInspectionDesc":
+    "Vacated houses held in inspection wait-state",
+  "hams.quickActions.inspectNow": "Inspect Now",
+  "hams.quickActions.runQueue": "Run / Review Queue",
+  "hams.quickActions.runQueueDesc":
+    "Stage 1 cohort sorting & Stage 2 MCDA ranking",
+  "hams.quickActions.ready": "{{count}} ready",
+
+  // Housing Pages
+  "housing.request.title": "House Request: Employee Verification",
+  "housing.request.subtitle":
+    "Look up an employee by their exact ID to verify active employment and housing eligibility.",
+  "housing.register.title": "House Register",
+  "housing.register.subtitle":
+    "Register, inspect, and maintain organization houses, staff quarters, and facilities.",
+  "housing.register.totalHouses": "Total Houses",
+  "housing.queue.title": "House Queue",
+  "housing.queue.lastRefreshed": "Last refreshed {{time}}",
+  "housing.allocated.title": "Allocated Houses",
+  "housing.allocated.subtitle":
+    "Live allocation records — every row is a decision made once by the House Queue and instantly visible here.",
+  "housing.terminated.title": "Terminated Houses",
+  "housing.terminated.subtitle":
+    "Archived, reason-coded releases. Every termination records who, when and why the allocation ended.",
+  "housing.inspections.title": "Inspections",
+  "housing.inspections.subtitle":
+    "Handback inspections raised by the Release Workflow. Completing an inspection resolves the house back to the Active pool or into maintenance.",
+
+  // Assets, Employees, Notifications & Navigation Settings
+  "assets.register.title": "Fixed Asset Register",
+  "assets.register.subtitle": "{{count}} assets · grouped by {{group}}",
+  "employees.register.title": "Employee Register",
+  "notifications.title": "Notifications",
+  "settings.nav.menusVisible": "Menus visible",
+  "settings.nav.hidden": "Hidden",
+  "settings.nav.alwaysShown": "Always shown",
 };
 
 export default en;

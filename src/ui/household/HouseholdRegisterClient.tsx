@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useCallback } from "react";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
+import { useT } from "@/lib/i18n/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -138,6 +139,7 @@ export default function HouseholdRegisterClient({
 }: HouseholdRegisterClientProps) {
   const [households, setHouseholds] =
     useState<HouseholdItem[]>(initialHouseholds);
+  const t = useT();
   const [summary, setSummary] = useState<SummaryStats>(initialSummary);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -715,11 +717,10 @@ export default function HouseholdRegisterClient({
         <div>
           <h1 className="text-foreground flex items-center gap-2 text-2xl font-bold tracking-tight">
             <Home className="text-primary h-7 w-7" />
-            House Register: የቤት መዝገብ
+            {t("housing.register.title")}
           </h1>
           <p className="text-muted-foreground text-sm">
-            Register, inspect, and maintain organization houses, staff quarters,
-            and facilities.
+            {t("housing.register.subtitle")}
           </p>
         </div>
       </div>
@@ -729,7 +730,7 @@ export default function HouseholdRegisterClient({
         <div className="bg-card rounded-xl border p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground text-xs font-medium">
-              Total Houses
+              {t("housing.register.totalHouses")}
             </span>
             <Building2 className="text-primary h-4 w-4" />
           </div>

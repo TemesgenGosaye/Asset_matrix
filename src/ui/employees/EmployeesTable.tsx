@@ -11,6 +11,7 @@ import React, {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { notify } from "@/lib/feedback/notify";
+import { useT } from "@/lib/i18n/react";
 import {
   Archive,
   ArrowDown,
@@ -177,6 +178,7 @@ export default function EmployeesTable({
   initialEditEmployee = null,
 }: EmployeesTableProps) {
   const router = useRouter();
+  const t = useT();
   const [isPending, startTransition] = useTransition();
 
   const [query, setQuery] = useState<EmployeeQueryState>(
@@ -761,7 +763,7 @@ export default function EmployeesTable({
         <div>
           <h1 className="text-foreground flex items-center gap-2 text-2xl font-bold tracking-tight">
             <Users className="text-primary h-7 w-7" />
-            Employee Register: ሠራተኞች
+            {t("employees.register.title")}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Maintain staff records, department assignments, and housing

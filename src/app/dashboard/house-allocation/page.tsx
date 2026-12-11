@@ -17,6 +17,7 @@ import QuickActions from "@/components/hams/QuickActions";
 import AlertsStrip from "@/components/hams/AlertsStrip";
 import RecentActivity from "@/components/hams/RecentActivity";
 import { Badge } from "@/components/ui/badge";
+import { T } from "@/components/T";
 
 export const metadata = {
   title: "Asset Tracker - House Dashboard",
@@ -80,12 +81,11 @@ export default async function HamsDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            House Dashboard: የቤት ዳሽቦርድ
+            <T k="hams.dashboard.title" />
           </h1>
           <div className="from-brass-400 mt-1 h-0.5 w-16 rounded bg-gradient-to-r to-transparent" />
           <p className="text-muted-foreground mt-2 text-sm">
-            Central executive command console for residential housing capacity,
-            priority queue decisions, and occupancy.
+            <T k="hams.dashboard.subtitle" />
           </p>
         </div>
 
@@ -95,7 +95,7 @@ export default async function HamsDashboardPage() {
             className="gap-1.5 border-emerald-500/40 bg-emerald-50/60 px-2.5 py-1 font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
           >
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-            Live Queue Synced
+            <T k="hams.dashboard.liveSynced" />
           </Badge>
         </div>
       </div>

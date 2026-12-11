@@ -4,6 +4,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
+import { useT } from "@/lib/i18n/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -138,6 +139,7 @@ export default function AllocatedHousesClient({
   const [search, setSearch] = useState("");
   const [searchDraft, setSearchDraft] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const t = useT();
   const [exporting, setExporting] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
 
@@ -324,19 +326,18 @@ export default function AllocatedHousesClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Allocated Houses: የተመደቡ ቤቶች
+            {t("housing.allocated.title")}
           </h1>
           <div className="from-brass-400 mt-1 h-0.5 w-16 rounded bg-gradient-to-r to-transparent" />
           <p className="text-muted-foreground mt-2 text-sm">
-            Live allocation records — every row is a decision made once by the
-            House Queue and instantly visible here.
+            {t("housing.allocated.subtitle")}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void refresh()}>
           <RefreshCw
             className={refreshing ? "h-4 w-4 animate-spin" : "h-4 w-4"}
           />
-          Refresh
+          {t("action.refresh")}
         </Button>
       </div>
 

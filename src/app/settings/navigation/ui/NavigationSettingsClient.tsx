@@ -22,6 +22,7 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/react";
 import {
   ChevronDown,
   Eye,
@@ -103,6 +104,7 @@ export default function NavigationSettingsClient({
   isAdmin,
   permissions,
 }: NavigationSettingsClientProps) {
+  const t = useT();
   const {
     hiddenKeyList,
     savedHiddenKeys,
@@ -223,12 +225,10 @@ export default function NavigationSettingsClient({
             </span>
             <div className="min-w-0">
               <h1 className="text-chrome-foreground text-xl font-semibold tracking-tight">
-                Navigation
+                {t("settings.navigation.title")}
               </h1>
               <p className="text-chrome-muted mt-1 max-w-2xl text-sm leading-relaxed">
-                Choose which menu items appear in your sidebar, top bar and
-                mobile menu. This only changes what you see — it never changes
-                what your role is allowed to do.
+                {t("settings.navigation.subtitle")}
               </p>
             </div>
           </div>
@@ -236,18 +236,18 @@ export default function NavigationSettingsClient({
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Stat
               icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
-              label="Menus visible"
+              label={t("settings.nav.menusVisible")}
               value={`${visibleCount} of ${hideableItems.length}`}
             />
             <Stat
               icon={<EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
-              label="Hidden"
+              label={t("settings.nav.hidden")}
               value={String(hiddenCount)}
             />
             <Stat
               className="col-span-2 sm:col-span-1"
               icon={<Lock className="h-3.5 w-3.5" aria-hidden="true" />}
-              label="Always shown"
+              label={t("settings.nav.alwaysShown")}
               value={String(lockedCount)}
             />
           </dl>

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/react";
 
 interface DashboardAnalyticsTabsProps {
   house: ReactNode;
@@ -14,6 +15,7 @@ export default function DashboardAnalyticsTabs({
   fixedAssets,
 }: DashboardAnalyticsTabsProps) {
   const [tab, setTab] = useState<"house" | "fixed">("house");
+  const t = useT();
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -33,7 +35,7 @@ export default function DashboardAnalyticsTabs({
           onClick={() => setTab("house")}
           className={cn(tab === "house" && "text-foreground font-semibold")}
         >
-          House analytics
+          {t("dashboard.houseAnalytics")}
         </Button>
         {fixedAssets ? (
           <Button
@@ -47,7 +49,7 @@ export default function DashboardAnalyticsTabs({
             onClick={() => setTab("fixed")}
             className={cn(tab === "fixed" && "text-foreground font-semibold")}
           >
-            Fixed asset analytics
+            {t("dashboard.fixedAssetAnalytics")}
           </Button>
         ) : null}
       </div>

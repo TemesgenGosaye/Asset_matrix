@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
+import { useT } from "@/lib/i18n/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -530,6 +531,7 @@ export default function InspectionsWorklistClient({
   initialData,
   capabilities,
 }: InspectionsWorklistClientProps) {
+  const t = useT();
   const [rows, setRows] = useState<InspectionWorklistView[]>(initialData);
   /**
    * Which section is showing. There is no "all" view on purpose: a completed
@@ -880,13 +882,11 @@ export default function InspectionsWorklistClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Inspections: ፍተሻዎች
+            {t("housing.inspections.title")}
           </h1>
           <div className="from-brass-400 mt-1 h-0.5 w-16 rounded bg-gradient-to-r to-transparent" />
           <p className="text-muted-foreground mt-2 text-sm">
-            Handback inspections raised by the Release Workflow. Completing an
-            inspection resolves the house back to the Active pool or into
-            maintenance.
+            {t("housing.inspections.subtitle")}
           </p>
           <p className="text-muted-foreground mt-1 text-xs">
             Every completed inspection is kept permanently and listed under

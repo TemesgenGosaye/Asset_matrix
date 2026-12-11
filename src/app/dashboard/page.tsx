@@ -11,6 +11,7 @@ import { parseFixedAssetAnalyticsFilters } from "@/lib/fixed-asset-analytics/con
 import { getOrganizationContext } from "@/lib/organization-context";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { T } from "@/components/T";
 
 export const metadata = {
   title: "Analytics Dashboard",
@@ -56,10 +57,10 @@ export default async function DashboardPage({
         <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              My Dashboard
+              <T k="dashboard.myDashboard" />
             </h1>
             <p className="text-muted-foreground mt-1 text-sm">
-              Your assets, requests, and tickets at a glance
+              <T k="dashboard.mySubtitle" />
             </p>
           </div>
           <QuickActions canRequestHouse={canRequestHouse} />
@@ -76,10 +77,10 @@ export default async function DashboardPage({
               id="fixed-asset-analytics-heading"
               className="text-lg font-semibold tracking-tight"
             >
-              Fixed asset analytics
+              <T k="dashboard.fixedAssetAnalytics" />
             </h2>
             <p className="text-muted-foreground mt-1 mb-3 text-sm">
-              Portfolio, condition, review, and data-quality intelligence
+              <T k="dashboard.fixedAssetSubtitle" />
             </p>
             <FixedAssetAnalyticsDashboard initialFilters={fixedAssetFilters} />
           </section>
@@ -103,10 +104,11 @@ export default async function DashboardPage({
           headingLevel={2}
         />
         <div className="border-border bg-card mt-6 rounded-xl border p-6">
-          <h1 className="text-xl font-semibold">No organization assigned</h1>
+          <h1 className="text-xl font-semibold">
+            <T k="dashboard.noOrgTitle" />
+          </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Ask an administrator to assign your account to an organization
-            before viewing house analytics.
+            <T k="dashboard.noOrgDesc" />
           </p>
         </div>
       </main>

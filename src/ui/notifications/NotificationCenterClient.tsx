@@ -25,6 +25,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { notify } from "@/lib/feedback/notify";
+import { useT } from "@/lib/i18n/react";
 import { cn } from "@/lib/utils";
 import { CATEGORY_IDS, notificationCategoryStyle } from "./category-styles";
 
@@ -81,6 +82,7 @@ const feedCache = new Map<string, ApiResponse>();
 
 export default function NotificationCenterClient() {
   const router = useRouter();
+  const t = useT();
   const [status, setStatus] = useState<"unread" | "read" | "all">("all");
   const [category, setCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
@@ -308,7 +310,7 @@ export default function NotificationCenterClient() {
         <div>
           <h1 className="text-foreground flex items-center gap-2 text-xl font-bold">
             <BellRing className="h-5 w-5" />
-            Notifications: ማሳወቂያዎች
+            {t("notifications.title")}
           </h1>
           <p className="text-muted-foreground mt-0.5 text-sm">
             {unread > 0 ? (

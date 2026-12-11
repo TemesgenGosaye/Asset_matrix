@@ -250,6 +250,8 @@ const am: Record<string, string> = {
 
   // ── Language switcher & App Chrome ────────────────────────────────────────
   "nav.language.switch": "ቋንቋ ቀይር",
+  "nav.language.toAmharic": "ወደ አማርኛ ቀይር",
+  "nav.language.toEnglish": "ወደ እንግሊዝኛ ቀይር (Switch to English)",
   "nav.language.english": "English",
   "nav.language.amharic": "አማርኛ",
   "chrome.workspace": "የሥራ ቦታ",
@@ -301,10 +303,80 @@ const am: Record<string, string> = {
     "በጎን መምሪያውና በሞባይል ዝርዝር ውስጥ የሚታዩ አገናኞችን ይምረጡ። አንድን ንጥል መደበቅ ፈቃድዎን ሳይቀይር ከእይታዎ ብቻ ይደብቀዋል።",
   "login.title": "ወደ መለያዎ ይግቡ",
   "login.subtitle": "ለመቀጠል የተጠቃሚ መረጃዎን ያስገቡ",
-  "login.username": "የተጠቃሚ ስም ወይም ኢሜይል",
+  "login.username": "ኢሜይል ወይም የተጠቃሚ ስም",
   "login.password": "የይለፍ ቃል",
+  "login.rememberMe": "አስታውሰኝ",
+  "login.forgotPassword": "የይለፍ ቃል ረሱ?",
   "login.signIn": "ግባ",
   "login.signingIn": "በመግባት ላይ...",
+  "login.offline": "ከመስመር ውጭ ነዎት",
+  "login.offlineDesc": "ለመቀጠል የበይነመረብ ግንኙነትዎን ያረጋግጡ።",
+  "login.retry": "እንደገና ሞክር",
+
+  // ── Breadcrumbs & Dashboard Welcome ───────────────────────────────────────
+  "breadcrumb.home": "መነሻ",
+  "dashboard.myDashboard": "የእኔ ዳሽቦርድ",
+  "dashboard.mySubtitle": "ንብረቶችዎ፣ ጥያቄዎችዎና የድጋፍ መዝገቦችዎ በአጭሩ",
+  "dashboard.fixedAssetAnalytics": "የቋሚ ንብረት ትንተና",
+  "dashboard.fixedAssetSubtitle": "የንብረት ይዞታ፣ ሁኔታ፣ ግምገማና የመረጃ ጥራት ትንተና",
+  "dashboard.houseAnalytics": "የቤት አስተዳደር ትንተና",
+  "dashboard.noOrgTitle": "ድርጅት አልተመደበም",
+  "dashboard.noOrgDesc":
+    "የቤት ትንተናን ከመመልከትዎ በፊት አስተዳዳሪ መለያዎን ከድርጅት ጋር እንዲያገናኝ ይጠይቁ።",
+  "welcome.badge": "እንኳን ደህና መጡ",
+  "welcome.today": "ዛሬ",
+  "welcome.morning": "እንደምን አደሩ",
+  "welcome.morningNote": "የዛሬውን ሥራ በትኩረት እንጀምር።",
+  "welcome.afternoon": "እንደምን ዋሉ",
+  "welcome.afternoonNote": "የዕለት ተዕለት ሥራዎችዎን በብቃት ይከታተሉ።",
+  "welcome.evening": "እንደምን አመሹ",
+  "welcome.eveningNote": "የቀኑን አፈጻጸም በግልጽ ይመልከቱ።",
+  "welcome.late": "ምሽት ላይ በሥራ ላይ",
+  "welcome.lateNote": "ቀጥታ መረጃዎችዎ ለእይታ ዝግጁ ናቸው።",
+
+  // ── House Allocation Dashboard (HAMS) ─────────────────────────────────────
+  "hams.dashboard.title": "የቤት ዳሽቦርድ",
+  "hams.dashboard.subtitle":
+    "የመኖሪያ ቤቶች አቅም፣ የወረፋ ውሳኔዎችና የነዋሪነት ሁኔታ ማዕከላዊ መቆጣጠሪያ።",
+  "hams.dashboard.liveSynced": "ቀጥታ ወረፋ ተመሳስሏል",
+  "hams.quickActions.title": "ዋና ትእዛዞችና ፈጣን እርምጃዎች",
+  "hams.quickActions.subtitle":
+    "ወረፋዎችን ለመገምገም፣ ዝውውሮችን ለማስተናገድና ርክክብ ለማካሄድ ፈጣን አቋራጮች",
+  "hams.quickActions.needsInspection": "ምርመራ የሚያስፈልጋቸው",
+  "hams.quickActions.needsInspectionDesc": "ምርመራ በመጠባበቅ ላይ ያሉ የተለቀቁ ቤቶች",
+  "hams.quickActions.inspectNow": "አሁን መርምር",
+  "hams.quickActions.runQueue": "ወረፋ አስኪድ / ገምግም",
+  "hams.quickActions.runQueueDesc": "ደረጃ 1 የቡድን ምደባና ደረጃ 2 MCDA ደረጃ አሰጣጥ",
+  "hams.quickActions.ready": "{{count}} ዝግጁ",
+
+  // ── Housing Pages ─────────────────────────────────────────────────────────
+  "housing.request.title": "የቤት ጥያቄ፡ የሠራተኛ ማረጋገጫ",
+  "housing.request.subtitle":
+    "ንቁ የሥራ ሁኔታንና የቤት ብቁነትን ለማረጋገጥ ሠራተኛውን በትክክለኛ መለያ ቁጥር ይፈልጉ።",
+  "housing.register.title": "የቤት መዝገብ",
+  "housing.register.subtitle":
+    "የድርጅቱን ቤቶች፣ የሠራተኛ መኖሪያዎችንና ተቋማትን ይመዝግቡ፣ ይመርምሩና ያስተዳድሩ።",
+  "housing.register.totalHouses": "ጠቅላላ ቤቶች",
+  "housing.queue.title": "የቤት ወረፋ",
+  "housing.queue.lastRefreshed": "መጨረሻ የታደሰው {{time}}",
+  "housing.allocated.title": "የተመደቡ ቤቶች",
+  "housing.allocated.subtitle":
+    "ቀጥታ የቤት ምደባ መዝገቦች — በቤት ወረፋ የተወሰነ እያንዳንዱ ምደባ ወዲያውኑ እዚህ ይታያል።",
+  "housing.terminated.title": "የተቋረጡ ቤቶች",
+  "housing.terminated.subtitle":
+    "በምክንያት የተመዘገቡ የመልቀቂያ መዝገቦች። እያንዳንዱ መዝገብ ማን፣ መቼና ለምን ምደባው እንደተቋረጠ ይይዛል።",
+  "housing.inspections.title": "ፍተሻዎች",
+  "housing.inspections.subtitle":
+    "በመልቀቂያ ሂደት የተከፈቱ የርክክብ ፍተሻዎች። ፍተሻውን ማጠናቀቅ ቤቱን ወደ ንቁ ዝርዝር ወይም ጥገና ይመልሳል።",
+
+  // ── Assets, Employees, Notifications & Navigation Settings ────────────────
+  "assets.register.title": "የቋሚ ንብረት መዝገብ",
+  "assets.register.subtitle": "{{count}} ንብረቶች · በ{{group}} የተመደቡ",
+  "employees.register.title": "የሠራተኞች መዝገብ",
+  "notifications.title": "ማሳወቂያዎች",
+  "settings.nav.menusVisible": "የሚታዩ ምናሌዎች",
+  "settings.nav.hidden": "የተደበቁ",
+  "settings.nav.alwaysShown": "ሁልጊዜ የሚታዩ",
 };
 
 export default am;

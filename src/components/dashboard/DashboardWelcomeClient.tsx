@@ -9,6 +9,7 @@ import {
   Sunset,
   type LucideIcon,
 } from "lucide-react";
+import { useT } from "@/lib/i18n/react";
 
 interface DashboardWelcomeClientProps {
   fullName: string;
@@ -19,28 +20,28 @@ interface DashboardWelcomeClientProps {
 }
 
 const GREETINGS: ReadonlyArray<{
-  label: string;
-  note: string;
+  labelKey: string;
+  noteKey: string;
   Icon: LucideIcon;
 }> = [
   {
-    label: "Good morning",
-    note: "A focused start to today's operations.",
+    labelKey: "welcome.morning",
+    noteKey: "welcome.morningNote",
     Icon: Sunrise,
   },
   {
-    label: "Good afternoon",
-    note: "Keeping momentum across your portfolio.",
+    labelKey: "welcome.afternoon",
+    noteKey: "welcome.afternoonNote",
     Icon: Sun,
   },
   {
-    label: "Good evening",
-    note: "A clear view as the day winds down.",
+    labelKey: "welcome.evening",
+    noteKey: "welcome.eveningNote",
     Icon: Sunset,
   },
   {
-    label: "Working late",
-    note: "Your live overview is ready when you are.",
+    labelKey: "welcome.late",
+    noteKey: "welcome.lateNote",
     Icon: MoonStar,
   },
 ];
@@ -84,6 +85,7 @@ export default function DashboardWelcomeClient({
     return () => window.clearInterval(timer);
   }, []);
 
+  const t = useT();
   const greeting = GREETINGS[greetingIndex];
   const Heading = headingLevel === 1 ? "h1" : "h2";
   const GreetingIcon = greeting.Icon;
@@ -107,17 +109,17 @@ export default function DashboardWelcomeClient({
             <div className="flex items-center gap-2">
               <span className="bg-primary/70 h-1.5 w-1.5 shrink-0 rounded-full" />
               <p className="text-muted-foreground text-[10px] font-semibold tracking-[0.16em] uppercase">
-                Welcome back
+                {t("welcome.badge")}
               </p>
             </div>
             <Heading
               aria-live="polite"
               className="text-foreground mt-1 font-sans text-xl leading-tight font-semibold tracking-tight text-balance sm:text-2xl"
             >
-              {greeting.label}, {fullName}
+              {t(greeting.labelKey)}, {fullName}
             </Heading>
             <p className="text-muted-foreground mt-1 text-xs leading-relaxed sm:text-sm">
-              {greeting.note}
+              {t(greeting.noteKey)}
             </p>
           </div>
         </div>
@@ -126,7 +128,7 @@ export default function DashboardWelcomeClient({
           <CalendarDays className="text-muted-foreground h-4 w-4 shrink-0" />
           <div className="leading-tight">
             <p className="text-muted-foreground text-[9px] font-semibold tracking-[0.14em] uppercase">
-              Today
+              {t("welcome.today")}
             </p>
             <p className="text-foreground text-xs font-semibold tabular-nums">
               {dateLabel}

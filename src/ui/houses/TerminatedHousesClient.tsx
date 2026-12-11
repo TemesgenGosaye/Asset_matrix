@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
+import { useT } from "@/lib/i18n/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -174,6 +175,7 @@ export default function TerminatedHousesClient({
   canPrint,
 }: TerminatedHousesClientProps) {
   const router = useRouter();
+  const t = useT();
   const [search, setSearch] = useState("");
   const [searchDraft, setSearchDraft] = useState("");
   const [reasonFilter, setReasonFilter] = useState("all");
@@ -382,19 +384,18 @@ export default function TerminatedHousesClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Terminated Houses: የተቋረጡ ቤቶች
+            {t("housing.terminated.title")}
           </h1>
           <div className="from-brass-400 mt-1 h-0.5 w-16 rounded bg-gradient-to-r to-transparent" />
           <p className="text-muted-foreground mt-2 text-sm">
-            Archived, reason-coded releases. Every termination records who, when
-            and why the allocation ended.
+            {t("housing.terminated.subtitle")}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void refresh()}>
           <RefreshCw
             className={refreshing ? "h-4 w-4 animate-spin" : "h-4 w-4"}
           />
-          Refresh
+          {t("action.refresh")}
         </Button>
       </div>
 

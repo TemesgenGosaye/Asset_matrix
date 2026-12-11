@@ -830,14 +830,14 @@ export default function HouseQueueClient({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight">
-              House Queue: የቤት ወረፋ
+              {t("housing.queue.title")}
             </h1>
             <div className="from-brass-400 mt-1 h-0.5 w-16 rounded bg-gradient-to-r to-transparent" />
           </div>
           <div className="flex shrink-0 items-center gap-2 self-start sm:self-start">
             {mounted && lastRefreshed && (
               <span className="text-muted-foreground mr-1 hidden text-xs lg:inline">
-                Last refreshed {lastRefreshed}
+                {t("housing.queue.lastRefreshed", { time: lastRefreshed })}
               </span>
             )}
             <Button
