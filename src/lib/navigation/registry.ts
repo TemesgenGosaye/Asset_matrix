@@ -160,12 +160,14 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "overview.notifications",
         label: "Notifications",
+        labelKey: "nav.notifications",
         href: "/notifications",
         icon: Bell,
       },
       {
         key: "tools.search",
         label: "Advanced Search",
+        labelKey: "nav.advancedSearch",
         href: "/search",
         icon: Filter,
       },
@@ -174,17 +176,20 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
   {
     key: "housing",
     title: "Housing",
+    titleKey: "nav.section.housing",
     items: [
       {
         key: "house.hams-dashboard",
         label: "Dashboard",
         shortLabel: "Home",
+        labelKey: "nav.dashboard",
         href: "/dashboard/house-allocation",
         icon: LayoutDashboard,
       },
       {
         key: "house.employees",
         label: "Employees",
+        labelKey: "nav.employees",
         href: "/employees",
         icon: UsersRound,
         adminOnly: true,
@@ -192,6 +197,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "house.allocation",
         label: "Allocation",
+        labelKey: "nav.houseAllocation",
         href: "/house-request",
         icon: ClipboardList,
         children: [
@@ -199,6 +205,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
             key: "house.request",
             label: "House Request",
             shortLabel: "Request",
+            labelKey: "nav.houseRequest",
             href: "/house-request",
             icon: FileText,
           },
@@ -206,6 +213,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
             key: "house.register",
             label: "House Register",
             shortLabel: "Register",
+            labelKey: "nav.houseRegister",
             href: "/household/register",
             icon: Home,
           },
@@ -213,6 +221,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
             key: "house.queue",
             label: "House Queue",
             shortLabel: "Queue",
+            labelKey: "nav.houseQueue",
             href: "/house-queue",
             icon: ListOrdered,
           },
@@ -221,6 +230,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "house.tenancy",
         label: "Tenancy",
+        labelKey: "nav.houseTenancy",
         href: "/houses/allocated",
         icon: KeyRound,
         children: [
@@ -228,6 +238,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
             key: "house.allocated",
             label: "Allocated",
             shortLabel: "Active",
+            labelKey: "nav.houseAllocated",
             href: "/houses/allocated",
             icon: KeyRound,
           },
@@ -235,6 +246,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
             key: "house.terminated",
             label: "Terminated",
             shortLabel: "Ended",
+            labelKey: "nav.houseTerminated",
             href: "/houses/terminated",
             icon: Archive,
           },
@@ -242,6 +254,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
             key: "house.inspections",
             label: "Inspections",
             shortLabel: "Inspect",
+            labelKey: "nav.houseInspections",
             href: "/houses/inspections",
             icon: ClipboardCheck,
           },
@@ -249,6 +262,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
             key: "house.pay-rent",
             label: "Pay Rent",
             shortLabel: "Rent",
+            labelKey: "nav.payRent",
             href: "/houses/pay-rent",
             icon: Banknote,
             permission: "rent:view",
@@ -258,6 +272,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "house.setup",
         label: "Setup",
+        labelKey: "nav.houseSetup",
         href: "/house-queue/config",
         icon: SlidersHorizontal,
         adminOnly: true,
@@ -265,6 +280,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
           {
             key: "house.queue-config",
             label: "Queue Config",
+            labelKey: "nav.queueConfig",
             href: "/house-queue/config",
             icon: SlidersHorizontal,
             adminOnly: true,
@@ -276,6 +292,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
   {
     key: "people",
     title: "People",
+    titleKey: "nav.section.people",
     items: [
       {
         key: "overview.users",
@@ -288,6 +305,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "overview.employees",
         label: "Employees",
+        labelKey: "nav.employees",
         href: "/employee",
         icon: UsersRound,
         adminOnly: true,
@@ -297,6 +315,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
   {
     key: "inventory",
     title: "Asset and Inventory",
+    titleKey: "nav.section.assetInventory",
     items: [
       {
         key: "overview.assets",
@@ -317,6 +336,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "overview.general-asset",
         label: "General Asset",
+        labelKey: "nav.generalAsset",
         href: "/general-asset",
         icon: Warehouse,
         defaultVisible: false,
@@ -349,6 +369,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "tools.procurement",
         label: "Procurement",
+        labelKey: "nav.procurement",
         href: "/procurement",
         icon: ShoppingCart,
         adminOnly: true,
@@ -377,17 +398,20 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
   {
     key: "operations",
     title: "Operations",
+    titleKey: "nav.section.operations",
     defaultVisible: false,
     items: [
       {
         key: "tools.tickets",
         label: "Ticket",
+        labelKey: "nav.ticket",
         href: "/user/tickets",
         icon: Ticket,
       },
       {
         key: "tools.reservations",
         label: "Reservations",
+        labelKey: "nav.reservations",
         href: "/reservations",
         icon: CalendarDays,
       },
@@ -402,6 +426,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "tools.maintenance",
         label: "Maintenance",
+        labelKey: "nav.maintenance",
         href: "/maintenance",
         icon: Wrench,
         adminOnly: true,
@@ -427,6 +452,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
   {
     key: "master-data",
     title: "Master Data",
+    titleKey: "nav.section.masterData",
     collapsible: true,
     defaultVisible: false,
     items: [
@@ -464,6 +490,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "categories.group",
         label: "Categories",
+        labelKey: "nav.section.categories",
         href: "/assetCategories",
         icon: Layers,
         adminOnly: true,
@@ -529,6 +556,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "tools.import",
         label: "Import",
+        labelKey: "nav.import",
         href: "/import",
         icon: Upload,
         adminOnly: true,
@@ -537,6 +565,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "tools.duplicates",
         label: "Duplicates",
+        labelKey: "nav.duplicates",
         href: "/duplicates",
         icon: Copy,
         adminOnly: true,
@@ -545,6 +574,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "tools.help",
         label: "Help",
+        labelKey: "nav.help",
         href: "/help",
         icon: HelpCircle,
         defaultVisible: true,
@@ -554,6 +584,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
   {
     key: "insights",
     title: "Insights",
+    titleKey: "nav.section.insights",
     items: [
       {
         key: "administration.reports",
@@ -566,6 +597,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "administration.tco",
         label: "TCO Analysis",
+        labelKey: "nav.tco",
         href: "/tco",
         icon: BarChart3,
         adminOnly: true,
@@ -614,6 +646,7 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
       {
         key: "administration.team",
         label: "Team",
+        labelKey: "nav.team",
         href: "/admin/team",
         icon: UsersRound,
         adminOnly: true,
