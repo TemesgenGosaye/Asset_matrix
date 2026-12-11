@@ -41,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/react";
 
 /**
  * Event that opens the create menu from anywhere in the app.
@@ -59,43 +60,67 @@ export const OPEN_QUICK_CREATE_EVENT = "msf:open-quick-create";
  * list of items.
  */
 const CREATE_GROUPS: {
-  label: string;
-  items: { href: string; label: string; icon: typeof Boxes }[];
+  labelKey: string;
+  items: { href: string; labelKey: string; icon: typeof Boxes }[];
 }[] = [
   {
-    label: "Requests",
-    items: [{ href: "/house-request", label: "House Request", icon: Home }],
-  },
-  {
-    label: "Asset estate",
+    labelKey: "quickCreate.requests",
     items: [
-      { href: "/assets/create", label: "New Asset", icon: Boxes },
-      { href: "/accessories/create", label: "New Accessory", icon: Puzzle },
       {
-        href: "/consumables/create",
-        label: "New Consumable",
-        icon: ClipboardList,
+        href: "/house-request",
+        labelKey: "quickCreate.houseRequest",
+        icon: Home,
       },
-      { href: "/licences/create", label: "New Licence", icon: BadgeCheck },
     ],
   },
   {
-    label: "People & places",
+    labelKey: "quickCreate.assetEstate",
     items: [
-      { href: "/user/create", label: "New User", icon: User },
-      { href: "/locations/create", label: "New Location", icon: MapPin },
+      {
+        href: "/assets/create",
+        labelKey: "quickCreate.newAsset",
+        icon: Boxes,
+      },
+      {
+        href: "/accessories/create",
+        labelKey: "quickCreate.newAccessory",
+        icon: Puzzle,
+      },
+      {
+        href: "/consumables/create",
+        labelKey: "quickCreate.newConsumable",
+        icon: ClipboardList,
+      },
+      {
+        href: "/licences/create",
+        labelKey: "quickCreate.newLicence",
+        icon: BadgeCheck,
+      },
+    ],
+  },
+  {
+    labelKey: "quickCreate.peoplePlaces",
+    items: [
+      { href: "/user/create", labelKey: "quickCreate.newUser", icon: User },
+      {
+        href: "/locations/create",
+        labelKey: "quickCreate.newLocation",
+        icon: MapPin,
+      },
     ],
   },
 ];
 
 export default function QuickCreateMenu({
   className,
-  label = "Create",
+  label,
 }: {
   className?: string;
   label?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
+  const displayLabel = label ?? t("quickCreate.create");
 
   // The "C" shortcut opens the menu from wherever the user is.
   useEffect(() => {
@@ -115,24 +140,24 @@ export default function QuickCreateMenu({
           )}
         >
           <PackagePlus className="h-4 w-4" />
-          <span className="hidden sm:inline">{label}</span>
+          <span className="hidden sm:inline">{displayLabel}</span>
           <ChevronDown className="h-3.5 w-3.5 opacity-80" />
-          <span className="sr-only">Create a new record</span>
+          <span className="sr-only">{t("quickCreate.srLabel")}</span>
         </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-56">
         {CREATE_GROUPS.map((group, index) => (
-          <div key={group.label}>
+          <div key={group.labelKey}>
             {index > 0 && <DropdownMenuSeparator />}
             <DropdownMenuLabel className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
-              {group.label}
+              {t(group.labelKey)}
             </DropdownMenuLabel>
             {group.items.map((item) => (
               <DropdownMenuItem key={item.href} asChild>
                 <Link href={item.href} className="cursor-pointer">
                   <item.icon className="text-muted-foreground mr-2 h-4 w-4" />
-                  {item.label}
+                  {t(item.labelKey)}
                 </Link>
               </DropdownMenuItem>
             ))}

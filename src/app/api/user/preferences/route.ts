@@ -6,6 +6,7 @@ import {
   SYSTEM_THEME_ID,
   normalizeThemeId,
 } from "@/lib/themes";
+import { AVAILABLE_LOCALES, isSupportedLocale } from "@/lib/i18n";
 
 const DEFAULTS = {
   theme: SYSTEM_THEME_ID,
@@ -91,7 +92,19 @@ export async function PUT(request: NextRequest) {
       values.theme = theme;
     }
 
-    if (locale !== undefined) values.locale = locale;
+    if (locale !== undefined) {
+      if (!isSupportedLocale(String(locale))) {
+        return NextResponse.json(
+          {
+            error: "Unknown locale.",
+            code: "INVALID_LOCALE",
+            allowed: Object.keys(AVAILABLE_LOCALES),
+          },
+          { status: 422 },
+        );
+      }
+      values.locale = locale;
+    }
     if (timezone !== undefined) values.timezone = timezone;
     if (currency !== undefined) values.currency = currency;
     if (dateFormat !== undefined) values.dateFormat = dateFormat;

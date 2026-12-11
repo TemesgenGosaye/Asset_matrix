@@ -287,13 +287,13 @@ const Sidebar = React.memo(function Sidebar({
                   }
                 }}
                 className="border-chrome-border bg-chrome-hover hover:bg-chrome-hover focus-visible:ring-ring focus-visible:ring-offset-chrome flex h-8 w-8 items-center justify-center rounded-full border ring-1 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                aria-label="Expand sidebar"
+                aria-label={t("chrome.expandSidebar")}
               >
                 <BrandLogo className="h-8 w-8" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="right">
-              Expand sidebar — Workspace
+              {t("chrome.expandSidebar")} — {t("chrome.workspace")}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -302,7 +302,7 @@ const Sidebar = React.memo(function Sidebar({
           <div className="[&_.text-muted-foreground]:text-chrome-muted flex flex-1 items-center justify-between gap-2">
             <BrandLockup
               size="md"
-              subtitle="Workspace"
+              subtitle={t("chrome.workspace")}
               className="sidebar-brand-lockup"
             />
             <Button
@@ -321,7 +321,7 @@ const Sidebar = React.memo(function Sidebar({
                   return next;
                 });
               }}
-              aria-label="Collapse sidebar"
+              aria-label={t("chrome.collapseSidebar")}
               className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground h-7 w-7 p-0"
             >
               <PanelLeftClose className="h-4 w-4" />

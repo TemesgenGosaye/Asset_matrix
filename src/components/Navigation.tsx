@@ -38,6 +38,8 @@ import { Badge } from "@/components/ui/badge";
 // NotificationIcon replaced with lucide Bell
 import { cn } from "@/lib/utils";
 import ThemeSwitcher from "./ThemeSwitcher";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useT, type TranslateFn } from "@/lib/i18n/react";
 import { ASSISTANT_BRAND } from "@/lib/ai/brand";
 import { TOGGLE_ASSISTANT_EVENT } from "@/lib/ai/events";
 import { notify } from "@/lib/feedback/notify";
@@ -56,17 +58,17 @@ interface Notification {
   createdAt: string;
 }
 
-function formatTimeAgo(dateString: string): string {
+function formatTimeAgo(dateString: string, t: TranslateFn): string {
   const now = Date.now();
   const then = new Date(dateString).getTime();
   const diffMs = now - then;
   const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return "Just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 1) return t("chrome.justNow");
+  if (diffMin < 60) return t("chrome.minutesAgo", { count: String(diffMin) });
   const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffHours < 24) return t("chrome.hoursAgo", { count: String(diffHours) });
   const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffDays < 7) return t("chrome.daysAgo", { count: String(diffDays) });
   return new Date(dateString).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -74,6 +76,7 @@ function formatTimeAgo(dateString: string): string {
 }
 
 const Navigation = React.memo(function Navigation() {
+  const t = useT();
   const [searchOpen, setSearchOpen] = useState(false);
   const router = useRouter();
   const { data: session } = useSession();
@@ -412,7 +415,9 @@ const Navigation = React.memo(function Navigation() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-96">
               <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-sm font-semibold">Notifications</span>
+                <span className="text-sm font-semibold">
+                  {t("chrome.notifications")}
+                </span>
                 <div className="flex items-center gap-1">
                   {optimisticState.unreadCount > 0 && (
                     <Button
@@ -421,7 +426,7 @@ const Navigation = React.memo(function Navigation() {
                       className="text-muted-foreground h-7 text-xs"
                       onClick={markAllReadDisplayed}
                     >
-                      Mark all read
+                      {t("chrome.markAllRead")}
                     </Button>
                   )}
                   {notificationsLoading && (
@@ -434,13 +439,13 @@ const Navigation = React.memo(function Navigation() {
               {optimisticState.notifications.length === 0 ? (
                 <div className="text-muted-foreground py-8 text-center text-sm">
                   <Bell className="text-muted-foreground/30 mx-auto mb-2 h-8 w-8" />
-                  <p>All caught up</p>
+                  <p>{t("chrome.allCaughtUp")}</p>
                 </div>
               ) : (
                 <div className="max-h-96 overflow-y-auto">
                   {optimisticState.notifications.map((notification) => {
                     const isUnread = notification.readAt == null;
-                    const timeAgo = formatTimeAgo(notification.createdAt);
+                    const timeAgo = formatTimeAgo(notification.createdAt, t);
                     const style = notificationCategoryStyle(
                       notification.category,
                     );
@@ -495,7 +500,7 @@ const Navigation = React.memo(function Navigation() {
                               variant="ghost"
                               size="icon"
                               className="h-6 w-6"
-                              title="Mark as read"
+                              title={t("chrome.markAsRead")}
                               onClick={() => markAsRead(notification.id)}
                             >
                               <Check className="h-3 w-3" />
@@ -505,7 +510,7 @@ const Navigation = React.memo(function Navigation() {
                             variant="ghost"
                             size="icon"
                             className="text-muted-foreground hover:text-destructive h-6 w-6"
-                            title="Dismiss"
+                            title={t("chrome.dismiss")}
                             onClick={() => deleteNotification(notification.id)}
                           >
                             <X className="h-3 w-3" />
@@ -525,7 +530,7 @@ const Navigation = React.memo(function Navigation() {
                       href="/notifications"
                       className="text-muted-foreground cursor-pointer justify-center text-xs"
                     >
-                      View all notifications
+                      {t("chrome.viewAllNotifications")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -536,7 +541,7 @@ const Navigation = React.memo(function Navigation() {
                     {isPending ? (
                       <Loader2 className="mr-2 h-3 w-3 animate-spin" />
                     ) : null}
-                    Delete all notifications
+                    {t("chrome.deleteAllNotifications")}
                   </DropdownMenuItem>
                 </>
               )}
@@ -557,8 +562,11 @@ const Navigation = React.memo(function Navigation() {
             aria-label={`Open ${ASSISTANT_BRAND.latin}, the system assistant`}
           >
             <Sparkles className="text-primary h-4 w-4" />
-            <span className="hidden md:inline">Ask AI</span>
+            <span className="hidden md:inline">{t("chrome.askAi")}</span>
           </Button>
+
+          {/* ─── Language Switcher ─── */}
+          <LanguageSwitcher className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground" />
 
           {/* ─── Dark / Light Mode Toggle ─── */}
           <ThemeSwitcher className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground" />
@@ -570,7 +578,7 @@ const Navigation = React.memo(function Navigation() {
                 variant="ghost"
                 size="icon"
                 className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground focus-visible:ring-ring focus-visible:ring-offset-chrome relative h-9 w-9 rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                aria-label="Account menu"
+                aria-label={t("chrome.accountMenu")}
               >
                 <User className="h-5 w-5" strokeWidth={2} />
               </Button>
@@ -588,25 +596,25 @@ const Navigation = React.memo(function Navigation() {
               <DropdownMenuItem asChild>
                 <Link href="/settings/navigation">
                   <SlidersHorizontal className="mr-2 h-4 w-4" />
-                  Navigation
+                  {t("chrome.navigation")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href={`/user/${user?.id}/settings`}>
                   <Settings className="mr-2 h-4 w-4" />
-                  Settings
+                  {t("chrome.settings")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href={`/user/${user?.id}`}>
                   <User className="mr-2 h-4 w-4" />
-                  Profile
+                  {t("chrome.profile")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/user/tickets">
                   <Bell className="mr-2 h-4 w-4" />
-                  My Tickets
+                  {t("chrome.myTickets")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -615,7 +623,7 @@ const Navigation = React.memo(function Navigation() {
                 className="text-destructive focus:text-destructive"
               >
                 <LogOut className="mr-2 h-4 w-4" />
-                Log out
+                {t("chrome.logOut")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

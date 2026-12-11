@@ -32,6 +32,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocale as useAppLocale } from "@/lib/i18n/react";
 import { AssistantCard } from "./AssistantCard";
 import { ProviderStatus } from "./ProviderStatus";
 import {
@@ -119,6 +120,7 @@ export default function AiCopilotDrawer() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [isBusy, setIsBusy] = useState(false);
+  const appLocale = useAppLocale();
   const [locale, setLocale] = useState<Locale>("en");
   /** True until the first frame of a turn arrives, so we know the lane. */
   const [awaitingLane, setAwaitingLane] = useState(false);
@@ -159,6 +161,19 @@ export default function AiCopilotDrawer() {
     if (!hydrated) return;
     saveConversation(currentUserId(), turns);
   }, [turns, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (appLocale !== "am" && appLocale !== "en") return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setLocale((prev) => (prev === appLocale ? prev : appLocale));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [appLocale, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Search, Loader2, Boxes, Users, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/react";
 
 interface SearchResult {
   type: "asset" | "user" | "consumable";
@@ -21,15 +22,16 @@ interface SearchTypeaheadProps {
 
 const TYPE_CONFIG: Record<
   string,
-  { label: string; icon: React.ComponentType<{ className?: string }> }
+  { labelKey: string; icon: React.ComponentType<{ className?: string }> }
 > = {
-  asset: { label: "Assets", icon: Boxes },
-  user: { label: "Users", icon: Users },
-  consumable: { label: "Consumables", icon: Package },
+  asset: { labelKey: "nav.assets", icon: Boxes },
+  user: { labelKey: "nav.users", icon: Users },
+  consumable: { labelKey: "nav.consumables", icon: Package },
 };
 
 export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
   const router = useRouter();
+  const t = useT();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -49,7 +51,7 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
       acc[result.type].push(result);
       return acc;
     },
-    {}
+    {},
   );
 
   const search = useCallback(async (searchQuery: string) => {
@@ -62,7 +64,7 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
     setIsLoading(true);
     try {
       const response = await fetch(
-        `/api/search?q=${encodeURIComponent(searchQuery)}`
+        `/api/search?q=${encodeURIComponent(searchQuery)}`,
       );
       if (!response.ok) throw new Error("Search failed");
       const data = await response.json();
@@ -79,11 +81,7 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
 
   // Debounce input
   useEffect(() => {
-    if (query.length < 2) {
-      setResults([]);
-      if (query.length === 0) setIsOpen(false);
-      return;
-    }
+    if (query.length < 2) return;
 
     const timer = setTimeout(() => {
       search(query);
@@ -115,7 +113,7 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
       setResults([]);
       inputRef.current?.blur();
     },
-    [router]
+    [router],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -124,9 +122,7 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
-        setSelectedIndex((prev) =>
-          Math.min(prev + 1, flatResults.length - 1)
-        );
+        setSelectedIndex((prev) => Math.min(prev + 1, flatResults.length - 1));
         break;
       case "ArrowUp":
         e.preventDefault();
@@ -149,28 +145,35 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
         <Input
           ref={inputRef}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            const nextQuery = e.target.value;
+            setQuery(nextQuery);
+            if (nextQuery.length < 2) {
+              setResults([]);
+              if (nextQuery.length === 0) setIsOpen(false);
+            }
+          }}
           onFocus={() => {
             if (results.length > 0 && query.length >= 2) setIsOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Search..."
-          className="pl-9 pr-9 h-9 text-sm"
+          placeholder={`${t("action.search")}...`}
+          className="h-9 pr-9 pl-9 text-sm"
         />
         {isLoading && (
-          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+          <Loader2 className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin" />
         )}
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover shadow-lg">
+        <div className="bg-popover absolute z-50 mt-1 w-full rounded-md border shadow-lg">
           {query.length >= 2 && !isLoading && results.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-              No results found
+            <p className="text-muted-foreground px-3 py-6 text-center text-sm">
+              {t("common.noResults")}
             </p>
           )}
 
@@ -183,9 +186,9 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
 
                 return (
                   <div key={type}>
-                    <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <div className="text-muted-foreground flex items-center gap-2 px-3 py-1.5 text-xs font-semibold tracking-wide uppercase">
                       <Icon className="h-3.5 w-3.5" />
-                      {config.label}
+                      {t(config.labelKey)}
                     </div>
                     {items.map((result) => {
                       const flatIndex = flatResults.indexOf(result);
@@ -199,17 +202,17 @@ export default function SearchTypeahead({ className }: SearchTypeaheadProps) {
                           }}
                           onMouseEnter={() => setSelectedIndex(flatIndex)}
                           className={cn(
-                            "flex flex-col gap-0.5 px-3 py-2 text-sm cursor-pointer transition-colors",
+                            "flex cursor-pointer flex-col gap-0.5 px-3 py-2 text-sm transition-colors",
                             flatIndex === selectedIndex
                               ? "bg-accent text-accent-foreground"
-                              : "hover:bg-accent hover:text-accent-foreground"
+                              : "hover:bg-accent hover:text-accent-foreground",
                           )}
                         >
-                          <span className="font-medium truncate">
+                          <span className="truncate font-medium">
                             {result.label}
                           </span>
                           {result.sublabel && (
-                            <span className="text-xs text-muted-foreground truncate">
+                            <span className="text-muted-foreground truncate text-xs">
                               {result.sublabel}
                             </span>
                           )}

@@ -272,7 +272,7 @@ export default React.memo(function MobileNav({
                 <Separator className="bg-chrome-border mx-3" />
                 <div className="px-2 py-3">
                   <p className="text-chrome-muted px-3 pb-2 text-xs font-semibold tracking-wide uppercase">
-                    Account
+                    {t("chrome.account")}
                   </p>
                   <div className="mb-2 px-3">
                     <p className="text-sm font-medium">
@@ -289,7 +289,7 @@ export default React.memo(function MobileNav({
                       className="touch-target text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
                     >
                       <Settings className="h-5 w-5 shrink-0" />
-                      Navigation Settings
+                      {t("chrome.navigationSettings")}
                     </Link>
                     <Link
                       href={`/user/${user.id}/settings`}
@@ -297,7 +297,7 @@ export default React.memo(function MobileNav({
                       className="touch-target text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
                     >
                       <Settings className="h-5 w-5 shrink-0" />
-                      Settings
+                      {t("chrome.settings")}
                     </Link>
                     <Link
                       href={`/user/${user.id}/edit`}
@@ -305,7 +305,7 @@ export default React.memo(function MobileNav({
                       className="touch-target text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
                     >
                       <UserPen className="h-5 w-5 shrink-0" />
-                      Edit Profile
+                      {t("chrome.editProfile")}
                     </Link>
                     <button
                       onClick={() => {
@@ -315,7 +315,7 @@ export default React.memo(function MobileNav({
                       className="touch-target text-destructive hover:bg-destructive/10 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
                     >
                       <LogOut className="h-5 w-5 shrink-0" />
-                      Sign Out
+                      {t("chrome.signOut")}
                     </button>
                   </div>
                 </div>

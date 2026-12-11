@@ -74,6 +74,17 @@ export function UserPreferencesProvider({
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [preferencesError, setPreferencesError] = useState(false);
 
+  // Hydrate stored locale immediately from localStorage before the API resolves
+  // so returning users do not see an English-to-Amharic flash on load.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const stored = window.localStorage.getItem("app:locale");
+    if (stored && isSupportedLocale(stored)) {
+      setLocale(stored);
+      document.documentElement.lang = stored;
+    }
+  }, []);
+
   useEffect(() => {
     if (isPending || !session?.user) return;
 
@@ -114,6 +125,10 @@ export function UserPreferencesProvider({
               isSupportedLocale(data.locale)
             ) {
               setLocale(data.locale);
+              if (typeof window !== "undefined") {
+                window.localStorage.setItem("app:locale", data.locale);
+                document.documentElement.lang = data.locale;
+              }
             }
           }
         }
