@@ -20,7 +20,6 @@ export interface RegisterAsset {
   requestable?: boolean | null;
   sourceDepartment?: string | null;
   categoryCode?: string | null;
-  serialNo?: string | null;
   condition1?: string | null;
   condition1Raw?: string | null;
   condition2Raw?: string | null;

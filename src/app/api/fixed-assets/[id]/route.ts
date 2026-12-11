@@ -95,7 +95,6 @@ export async function PATCH(
       "specs",
       "sourceDepartment",
       "categoryCode",
-      "serialNo",
       "condition1",
       "condition1Raw",
       "location1",

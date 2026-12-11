@@ -48,7 +48,6 @@ interface PreviewRow {
     sourceDepartment: string;
     assetname: string;
     propertyNo: string;
-    serialNo: string | null;
     financeNo: string | null;
     categoryCode: string | null;
     condition1: string | null;
@@ -137,28 +136,26 @@ function previewValue(
   key: CanonicalAssetColumnKey,
 ): string {
   switch (key) {
-    case "serialNo":
-      return parsed.serialNo || "—";
     case "assetname":
-      return parsed.assetname || "—";
+      return parsed.assetname || "-";
     case "serialnumber":
-      return parsed.propertyNo || "—";
+      return parsed.propertyNo || "-";
     case "department":
-      return parsed.sourceDepartment || "—";
+      return parsed.sourceDepartment || "-";
     case "financeNo":
-      return parsed.financeNo || "—";
+      return parsed.financeNo || "-";
     case "condition1":
-      return parsed.condition1 || "—";
+      return parsed.condition1 || "-";
     case "location1":
-      return parsed.location1 || "—";
+      return parsed.location1 || "-";
     case "reviewDate1":
-      return parsed.reviewDate1 || "—";
+      return parsed.reviewDate1 || "-";
     case "condition2":
-      return parsed.condition2Raw || "—";
+      return parsed.condition2Raw || "-";
     case "location2":
-      return parsed.location2Raw || "—";
+      return parsed.location2Raw || "-";
     case "reviewDate2":
-      return parsed.reviewDate2Raw || "—";
+      return parsed.reviewDate2Raw || "-";
   }
 }
 

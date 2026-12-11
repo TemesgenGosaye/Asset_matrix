@@ -27,7 +27,6 @@ export interface ParsedMasterListRow {
   sourceDepartment: string;
   normalizedDepartment: string;
   categoryCode: string | null;
-  serialNo: string | null;
   assetname: string;
   assetnameRaw: string;
   propertyNo: string;
@@ -296,10 +295,6 @@ export function mapMasterListRow(
     sourceDepartment,
     normalizedDepartment: normalizeDepartmentAlias(sourceDepartment),
     categoryCode: normalizeText(cell(row, "Category Code")) || null,
-    serialNo: firstNonBlank(
-      normalizeText(cell(row, "S/N0")),
-      normalizeText(cell(row, "S.No")),
-    ),
     assetname: descriptionRaw,
     assetnameRaw: descriptionRaw,
     propertyNo,
@@ -365,7 +360,6 @@ export function buildFixedAssetWhere(
         { assetname: { contains: q, mode: "insensitive" } },
         { assetnameRaw: { contains: q, mode: "insensitive" } },
         { serialnumber: { contains: q, mode: "insensitive" } },
-        { serialNo: { contains: q, mode: "insensitive" } },
         { financeNo: { contains: q, mode: "insensitive" } },
         { additionalData: { contains: q, mode: "insensitive" } },
         { location1: { contains: q, mode: "insensitive" } },

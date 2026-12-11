@@ -210,7 +210,6 @@ export const insertFixedAssetSchema = createAssetSchema.extend({
   propertyMode: z.enum(["auto", "manual"]).default("manual"),
   count: z.coerce.number().int().min(1).max(50).default(1),
   categoryCode: optionalString,
-  serialNo: optionalString,
   condition1: optionalString,
   condition1Raw: optionalString,
   location1: optionalString,

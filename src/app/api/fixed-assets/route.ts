@@ -266,7 +266,6 @@ export async function POST(request: NextRequest) {
               creation_date: new Date(),
               rowOrder: rowOrders[index],
               categoryCode: d.categoryCode ?? null,
-              serialNo: d.serialNo ?? null,
               condition1: d.condition1 ?? null,
               condition1Raw: d.condition1Raw ?? null,
               location1: d.location1 ?? null,

@@ -1,5 +1,4 @@
 export const CANONICAL_ASSET_COLUMNS = [
-  { key: "serialNo", header: "S/N0", group: null },
   { key: "assetname", header: "Description", group: null },
   { key: "serialnumber", header: "Property No", group: null },
   { key: "department", header: "Dept", group: null },
@@ -19,7 +18,6 @@ export type CanonicalAssetHeader =
   (typeof CANONICAL_ASSET_COLUMNS)[number]["header"];
 
 export const CANONICAL_ASSET_HEADERS = [
-  "S/N0",
   "Description",
   "Property No",
   "Dept",
@@ -43,7 +41,6 @@ export type OptionalAssetColumnKey =
   (typeof OPTIONAL_ASSET_COLUMNS)[number]["key"];
 
 export interface CanonicalAssetSource {
-  serialNo?: string | null;
   assetname?: string | null;
   serialnumber?: string | null;
   sourceDepartment?: string | null;
@@ -94,8 +91,6 @@ export function getCanonicalAssetValue(
   key: CanonicalAssetColumnKey | OptionalAssetColumnKey,
 ): CanonicalAssetValue {
   switch (key) {
-    case "serialNo":
-      return asset.serialNo ?? null;
     case "assetname":
       return asset.assetname ?? null;
     case "serialnumber":

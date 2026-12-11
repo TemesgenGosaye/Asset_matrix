@@ -58,7 +58,6 @@ describe("fixed asset register normalization", () => {
 
   it("uses canonical master list headers", () => {
     expect([...MASTER_LIST_COLUMNS]).toEqual([
-      "S/N0",
       "Description",
       "Property No",
       "Dept",
@@ -75,7 +74,6 @@ describe("fixed asset register normalization", () => {
   it("maps canonical and legacy workbooks to one Finance No", () => {
     const canonical = mapMasterListRow(
       {
-        "S/N0": "12",
         Description: "Printer",
         "Property No": "PROP-1",
         Dept: "Store",
@@ -83,7 +81,6 @@ describe("fixed asset register normalization", () => {
       },
       2,
     );
-    expect(canonical.serialNo).toBe("12");
     expect(canonical.sourceDepartment).toBe("Store");
     expect(canonical.financeNo).toBe("canonical");
 

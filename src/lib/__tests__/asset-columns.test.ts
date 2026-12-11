@@ -8,7 +8,6 @@ import {
 describe("canonical asset columns", () => {
   it("uses the exact canonical header order", () => {
     expect([...CANONICAL_ASSET_HEADERS]).toEqual([
-      "S/N0",
       "Description",
       "Property No",
       "Dept",

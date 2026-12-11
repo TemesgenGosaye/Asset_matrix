@@ -42,7 +42,6 @@ interface FormState {
   assetname: string;
   serialnumber: string;
   categoryCode: string;
-  serialNo: string;
   financeNo: string;
   condition1: string;
   location1: string;
@@ -65,7 +64,6 @@ const emptyForm: FormState = {
   assetname: "",
   serialnumber: "",
   categoryCode: "",
-  serialNo: "",
   financeNo: "",
   condition1: "",
   location1: "",
@@ -151,7 +149,6 @@ export default function FixedAssetForm({
           assetname: (item.assetname as string) ?? "",
           serialnumber: (item.serialnumber as string) ?? "",
           categoryCode: (item.categoryCode as string) ?? "",
-          serialNo: (item.serialNo as string) ?? "",
           financeNo:
             resolveFinanceNo({
               financeNo: (item.financeNo as string) ?? null,
@@ -227,7 +224,6 @@ export default function FixedAssetForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           categoryCode: form.categoryCode || null,
-          serialNo: form.serialNo || null,
           financeNo: form.financeNo,
           condition1: form.condition1 || null,
           condition1Raw: form.condition1 || null,
@@ -364,17 +360,6 @@ export default function FixedAssetForm({
               }
             }}
           />
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium" htmlFor="fixed-asset-sno">
-              S.No
-            </Label>
-            <Input
-              id="fixed-asset-sno"
-              className={controlClass}
-              value={form.serialNo}
-              onChange={(event) => update("serialNo", event.target.value)}
-            />
-          </div>
           <div className="space-y-1.5">
             <Label
               className="text-xs font-medium"

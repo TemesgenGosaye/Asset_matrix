@@ -76,7 +76,6 @@ export async function GET(request: NextRequest) {
 
     MASTER_LIST_COLUMNS.forEach((column, index) => {
       const widths: Record<string, number> = {
-        "S/N0": 12,
         Description: 44,
         "Property No": 20,
         Dept: 18,

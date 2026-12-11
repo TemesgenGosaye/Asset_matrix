@@ -181,7 +181,6 @@ function ConditionBadge({
 type EditableField =
   | "assetname"
   | "serialnumber"
-  | "serialNo"
   | "sourceDepartment"
   | "financeNo"
   | "condition1"
@@ -281,7 +280,6 @@ interface InsertDraft {
 
 /** Map each canonical spreadsheet column to the field it edits inline. */
 const DRAFT_FIELD_BY_COLUMN: Record<CanonicalAssetColumnKey, EditableField> = {
-  serialNo: "serialNo",
   assetname: "assetname",
   serialnumber: "serialnumber",
   department: "sourceDepartment",
@@ -833,7 +831,6 @@ export default function FixedAssetRegisterClient({
     (item: RegisterAsset) => {
       beginInsert(item, "below", {
         assetname: `${item.assetname} (copy)`,
-        serialNo: item.serialNo ?? "",
         sourceDepartment: item.sourceDepartment ?? item.department?.name ?? "",
         financeNo: item.financeNo ?? "",
         condition1: item.condition1 ?? "",
@@ -1095,7 +1092,7 @@ export default function FixedAssetRegisterClient({
               <TableCell key={column.key} className="p-0.5">
                 <input
                   ref={
-                    column.key === "serialNo" ? draftFirstInputRef : undefined
+                    column.key === "assetname" ? draftFirstInputRef : undefined
                   }
                   type={DRAFT_DATE_FIELDS.has(field) ? "date" : "text"}
                   className={draftInputClass}
@@ -1560,7 +1557,7 @@ export default function FixedAssetRegisterClient({
                     aria-label="Select all on page"
                   />
                 </TableHead>
-                {CANONICAL_ASSET_COLUMNS.slice(0, 5).map((column) => (
+                {CANONICAL_ASSET_COLUMNS.slice(0, 4).map((column) => (
                   <TableHead
                     key={column.key}
                     rowSpan={2}
@@ -1592,7 +1589,7 @@ export default function FixedAssetRegisterClient({
                 </TableHead>
               </TableRow>
               <TableRow>
-                {CANONICAL_ASSET_COLUMNS.slice(5).map((column) => (
+                {CANONICAL_ASSET_COLUMNS.slice(4).map((column) => (
                   <TableHead key={column.key} className="min-w-[140px]">
                     {column.header}
                   </TableHead>
@@ -1707,17 +1704,6 @@ export default function FixedAssetRegisterClient({
                                 aria-label={`Select ${item.serialnumber}`}
                               />
                             </TableCell>
-                            <EditableCell
-                              field="serialNo"
-                              rawValue={item.serialNo ?? ""}
-                              isEditing={isEditing("serialNo")}
-                              onStart={() => startEdit("serialNo")}
-                              onCancel={() => setEditingCell(null)}
-                              onCommit={commitEdit("serialNo")}
-                              className="font-mono text-xs"
-                            >
-                              {displayCanonicalValue(item, "serialNo")}
-                            </EditableCell>
                             <EditableCell
                               field="assetname"
                               rawValue={item.assetname ?? ""}
