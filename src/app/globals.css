@@ -221,30 +221,64 @@
     @apply bg-chrome text-chrome-foreground border-chrome-border;
   }
 
-  aside.app-chrome,
-  .dark aside.app-chrome {
-    --chrome: 209.3 67.2% 12%;
-    --chrome-foreground: 210 61.5% 94.9%;
-    --chrome-muted: 210.7 24.6% 64.1%;
-    --chrome-border: 212.2 42.3% 19%;
-    --chrome-hover: 207.9 60.9% 18%;
-    --color-chrome: hsl(209.3 67.2% 12%);
-    --color-chrome-foreground: hsl(210 61.5% 94.9%);
-    --color-chrome-muted: hsl(210.7 24.6% 64.1%);
-    --color-chrome-border: hsl(212.2 42.3% 19%);
-    --color-chrome-hover: hsl(207.9 60.9% 18%);
-    background-color: var(--color-chrome);
-    background-image: none;
-    border-color: var(--color-chrome-border);
-    color: var(--color-chrome-foreground);
+  /*
+   * TOP BAR — a saturated blue header, Docker-Desktop style.
+   *
+   * Remapping the generic chrome tokens on the <nav> means every existing
+   * `text-chrome-*` / `bg-chrome-*` utility inside it flips to the white-on-blue
+   * treatment without touching any component logic.
+   */
+  nav.app-chrome {
+    --color-chrome: #1b4fd8;
+    --color-chrome-foreground: var(--nav-text);
+    --color-chrome-muted: var(--nav-muted);
+    --color-chrome-border: var(--nav-border);
+    --color-chrome-hover: var(--nav-hover);
+    background-color: #1b4fd8;
+    background-image: var(--nav-bg);
+    border-color: var(--nav-border);
+    color: var(--nav-text);
     color-scheme: dark;
+  }
+
+  /* SIDEBAR — a light rail in light mode, graphite in dark mode. */
+  aside.app-chrome {
+    --color-chrome: var(--sidebar-bg);
+    --color-chrome-foreground: var(--sidebar-text);
+    --color-chrome-muted: var(--sidebar-icon);
+    --color-chrome-border: var(--sidebar-divider);
+    --color-chrome-hover: var(--sidebar-hover-bg);
+    background-color: var(--sidebar-bg);
+    background-image: none;
+    border-color: var(--sidebar-divider);
+    color: var(--sidebar-text);
+    color-scheme: light;
     font-family: var(--font-family-sans);
     font-feature-settings: "cv11", "ss01";
     letter-spacing: -0.006em;
   }
 
-  aside.app-chrome .sidebar-brand-lockup :where(span) {
-    color: #ffffff !important;
+  .dark aside.app-chrome {
+    color-scheme: dark;
+  }
+
+  /* Thin, understated scrollbar for the long navigation list. */
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-scroll-thumb) transparent;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background: var(--sidebar-scroll-thumb);
+    border-radius: var(--shell-radius-pill);
   }
 }
 
@@ -312,6 +346,46 @@
     --chrome-border: 220 16% 88%;
     --chrome-hover: 220 18% 92.5%;
 
+    /*
+     * APP SHELL TOKENS — the Docker Desktop–style frame.
+     *
+     * These are the raw values the chrome components reference. The top bar
+     * (`nav.app-chrome`) and sidebar (`aside.app-chrome`) remap the generic
+     * `--color-chrome-*` tokens onto subsets of these, so existing utilities
+     * keep working while the whole shell moves to one palette.
+     */
+    --nav-bg: linear-gradient(90deg, #1b4fd8 0%, #1a5ae0 100%);
+    --nav-text: #ffffff;
+    --nav-muted: rgba(255, 255, 255, 0.75);
+    --nav-hover: rgba(255, 255, 255, 0.15);
+    --nav-border: rgba(0, 0, 0, 0.18);
+    --nav-search-bg: rgba(255, 255, 255, 0.16);
+    --nav-search-border: rgba(255, 255, 255, 0.28);
+    --nav-search-text: #ffffff;
+    --nav-chip-bg: #ffffff;
+    --nav-chip-text: #2563eb;
+
+    --sidebar-bg: #f7f7f8;
+    --sidebar-text: #1f2937;
+    --sidebar-icon: #4b5563;
+    --sidebar-hover-bg: #eceef2;
+    --sidebar-active-bg: #d7e1f7;
+    --sidebar-active-text: #0f2a6b;
+    --sidebar-divider: #e3e5ea;
+    --sidebar-scroll-thumb: #cfd3da;
+
+    --content-bg: #ffffff;
+    --shell-accent: #2563eb;
+    --shell-accent-hover: #1d4ed8;
+    --status-ok: #22a55b;
+    --statusbar-bg: #f1f2f4;
+    --statusbar-text: #4b5563;
+
+    /* Kept under a distinct name so the app's `--radius` scale is untouched. */
+    --shell-radius-sm: 4px;
+    --shell-radius-md: 6px;
+    --shell-radius-pill: 999px;
+
     /* Which way the assistant accent is mixed, so the single
      * `.assistant-prose` rule serves both directions. */
     --assist-mix-target: 0 0% 0%;
@@ -365,6 +439,34 @@
     --chrome-muted: 220 10% 62%;
     --chrome-border: 220 12% 18%;
     --chrome-hover: 220 12% 16%;
+
+    /* Dark variants of the Docker-style shell palette. */
+    --nav-bg: linear-gradient(90deg, #0f2f8f 0%, #123a9e 100%);
+    --nav-text: #ffffff;
+    --nav-muted: rgba(255, 255, 255, 0.72);
+    --nav-hover: rgba(255, 255, 255, 0.16);
+    --nav-border: rgba(0, 0, 0, 0.4);
+    --nav-search-bg: rgba(255, 255, 255, 0.12);
+    --nav-search-border: rgba(255, 255, 255, 0.22);
+    --nav-search-text: #ffffff;
+    --nav-chip-bg: #ffffff;
+    --nav-chip-text: #1d4ed8;
+
+    --sidebar-bg: #1f2125;
+    --sidebar-text: #e5e7eb;
+    --sidebar-icon: #9aa3af;
+    --sidebar-hover-bg: #2a2d33;
+    --sidebar-active-bg: #2f3b57;
+    --sidebar-active-text: #c7d7ff;
+    --sidebar-divider: #2f3238;
+    --sidebar-scroll-thumb: #4b5563;
+
+    --content-bg: hsl(var(--background));
+    --shell-accent: #3b82f6;
+    --shell-accent-hover: #60a5fa;
+    --status-ok: #22a55b;
+    --statusbar-bg: #1b1d21;
+    --statusbar-text: #9aa3af;
 
     --assist-mix-target: 0 0% 100%;
 

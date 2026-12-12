@@ -154,15 +154,15 @@ const Sidebar = React.memo(function Sidebar({
     const active = activeMap.get(item.key);
     const label = labelFor(item);
     const linkClasses = cn(
-      "group relative flex w-full items-center gap-3 rounded-md px-2.5 py-1.5 text-sm transition-colors",
+      "group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
       collapsed && "justify-center px-2",
       active
-        ? "bg-chrome-hover text-[#e8c874] font-semibold shadow-sm before:absolute before:top-1/2 before:left-0 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-[#e8c874] before:content-['']"
+        ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)] font-medium"
         : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
     );
     const content = (
       <Link href={item.href} className={linkClasses}>
-        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
         {!collapsed && <span className="truncate">{label}</span>}
       </Link>
     );
@@ -211,14 +211,17 @@ const Sidebar = React.memo(function Sidebar({
                       }
                     }}
                     className={cn(
-                      "group relative flex w-full items-center justify-center rounded-md px-2 py-1.5 text-sm transition-colors",
+                      "group relative flex h-10 w-full items-center justify-center rounded px-2 text-sm font-normal transition-colors duration-150",
                       active
-                        ? "bg-chrome-hover font-semibold text-[#e8c874] shadow-sm before:absolute before:top-1/2 before:left-0 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-[#e8c874] before:content-['']"
+                        ? "bg-[var(--sidebar-active-bg)] font-medium text-[var(--sidebar-active-text)]"
                         : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
                     )}
                     aria-label={label}
                   >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className="h-[18px] w-[18px] shrink-0"
+                      aria-hidden="true"
+                    />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="right">
@@ -236,13 +239,16 @@ const Sidebar = React.memo(function Sidebar({
             >
               <CollapsibleTrigger
                 className={cn(
-                  "group relative flex w-full items-center gap-3 rounded-md px-2.5 py-1.5 text-sm transition-colors",
+                  "group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
                   active
-                    ? "text-chrome-foreground font-medium"
+                    ? "font-medium text-[var(--sidebar-active-text)]"
                     : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon
+                  className="h-[18px] w-[18px] shrink-0"
+                  aria-hidden="true"
+                />
                 <span className="flex-1 truncate text-left">{label}</span>
                 <ChevronDown
                   className={cn(
@@ -322,7 +328,7 @@ const Sidebar = React.memo(function Sidebar({
                 });
               }}
               aria-label={t("chrome.collapseSidebar")}
-              className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground h-7 w-7 p-0"
+              className="h-9 w-9 rounded-full border border-[var(--sidebar-divider)] bg-[var(--nav-chip-bg)] p-0 text-[var(--nav-chip-text)] shadow-[0_2px_8px_rgba(0,0,0,0.12)] hover:bg-[var(--nav-chip-bg)] hover:text-[var(--nav-chip-text)]"
             >
               <PanelLeftClose className="h-4 w-4" />
             </Button>
@@ -340,7 +346,7 @@ const Sidebar = React.memo(function Sidebar({
       )}
 
       {/* ─── Navigation groups ─── */}
-      <div className="flex-1 overflow-y-auto px-2 py-2">
+      <div className="sidebar-scroll flex-1 overflow-y-auto px-2 py-2">
         {filteredSections.map((section) => {
           const hasActiveChild = section.items.some((item) => {
             if (activeMap.get(item.key)) return true;
@@ -354,7 +360,7 @@ const Sidebar = React.memo(function Sidebar({
                 defaultOpen={hasActiveChild}
                 className="mb-2"
               >
-                <CollapsibleTrigger className="group text-chrome-muted hover:text-chrome-foreground flex w-full items-center justify-between px-2.5 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors">
+                <CollapsibleTrigger className="group text-chrome-muted hover:text-chrome-foreground flex w-full items-center justify-between px-4 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors">
                   {section.titleKey ? t(section.titleKey) : section.title}
                   <ChevronDown className="text-chrome-muted h-3.5 w-3.5 transition-transform duration-200 group-data-[state=closed]:-rotate-90" />
                 </CollapsibleTrigger>
@@ -366,7 +372,7 @@ const Sidebar = React.memo(function Sidebar({
           return (
             <div key={section.key} className="mb-2">
               {!collapsed && (
-                <p className="text-chrome-muted px-2.5 py-1.5 text-xs font-semibold tracking-wider uppercase">
+                <p className="text-chrome-muted px-4 py-1.5 text-xs font-semibold tracking-wider uppercase">
                   {section.titleKey ? t(section.titleKey) : section.title}
                 </p>
               )}

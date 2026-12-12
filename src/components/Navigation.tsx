@@ -350,17 +350,17 @@ const Navigation = React.memo(function Navigation() {
     // backdrop-blur-sm`: `main` is the scroll container, not the page, so nothing
     // ever passed underneath this bar and the blur had nothing to sample — it
     // cost a backdrop filter on every frame for no visible difference.
-    <nav className="app-chrome border-b shadow-sm">
+    <nav className="app-chrome border-b shadow-none">
       <div className="flex h-16 items-center px-4 md:px-6">
         <div className="flex flex-1 items-center gap-4">
           <Link
             href="/dashboard"
             className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
           >
-            <span className="text-base font-bold tracking-tight text-slate-900 md:text-lg dark:text-white">
+            <span className="text-base font-bold tracking-tight text-[var(--nav-text)] md:text-lg">
               የመተሐራ ስኳር ፋብሪካ
             </span>
-            <span className="hidden text-sm font-semibold tracking-wide text-[#006699] sm:inline md:text-base dark:text-[#38bdf8]">
+            <span className="hidden items-center rounded-[var(--shell-radius-pill)] bg-[var(--nav-search-bg)] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[var(--nav-text)] sm:inline-flex">
               የንብረትና የቤት አስተዳደር ፖርታል
             </span>
           </Link>
@@ -372,19 +372,21 @@ const Navigation = React.memo(function Navigation() {
           {/* Global Search Button */}
           <Button
             variant="outline"
-            className="border-chrome-border bg-chrome-hover/60 text-chrome-foreground hover:bg-chrome-hover hidden w-64 items-center gap-2 shadow-sm transition-colors md:flex"
+            className="hidden h-10 w-64 items-center gap-2 rounded-[var(--shell-radius-md)] border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-search-text)] shadow-none transition-colors hover:bg-[var(--nav-hover)] md:flex"
             onClick={() => setSearchOpen(true)}
           >
-            <Search className="text-chrome-muted h-4 w-4" />
-            <span className="flex-1 text-left">Search...</span>
-            <kbd className="border-chrome-border bg-chrome text-chrome-muted pointer-events-none hidden h-5 items-center gap-1 rounded border px-1.5 font-mono text-xs font-medium opacity-100 select-none sm:flex">
+            <Search className="h-4 w-4 shrink-0 text-[var(--nav-muted)]" />
+            <span className="flex-1 text-left text-[var(--nav-muted)]">
+              Search...
+            </span>
+            <kbd className="pointer-events-none hidden h-5 items-center gap-1 rounded-[var(--shell-radius-sm)] border-0 bg-[var(--nav-chip-bg)] px-1.5 font-mono text-xs font-medium text-[var(--nav-chip-text)] select-none sm:flex">
               <span className="text-xs">⌘</span>K
             </kbd>
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground md:hidden"
+            className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground rounded-full md:hidden"
             onClick={() => setSearchOpen(true)}
           >
             <Search className="h-5 w-5" />
@@ -401,7 +403,7 @@ const Navigation = React.memo(function Navigation() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground relative"
+                className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground relative rounded-full"
               >
                 <Bell className="h-5 w-5" />
                 {optimisticState.unreadCount > 0 && (
@@ -561,15 +563,15 @@ const Navigation = React.memo(function Navigation() {
             title={`Open ${ASSISTANT_BRAND.lockup} (Ctrl+J)`}
             aria-label={`Open ${ASSISTANT_BRAND.latin}, the system assistant`}
           >
-            <Sparkles className="text-primary h-4 w-4" />
+            <Sparkles className="h-4 w-4 text-[var(--nav-text)]" />
             <span className="hidden md:inline">{t("chrome.askAi")}</span>
           </Button>
 
           {/* ─── Language Switcher ─── */}
-          <LanguageSwitcher className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground" />
+          <LanguageSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
 
           {/* ─── Dark / Light Mode Toggle ─── */}
-          <ThemeSwitcher className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground" />
+          <ThemeSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
 
           {/* ─── User Account Avatar ─── */}
           <DropdownMenu>
@@ -577,7 +579,7 @@ const Navigation = React.memo(function Navigation() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground focus-visible:ring-ring focus-visible:ring-offset-chrome relative h-9 w-9 rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground focus-visible:ring-ring focus-visible:ring-offset-chrome relative h-9 w-9 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 aria-label={t("chrome.accountMenu")}
               >
                 <User className="h-5 w-5" strokeWidth={2} />
