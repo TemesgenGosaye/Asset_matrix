@@ -1967,7 +1967,9 @@ html:not(.dark)
     [class*="text-primary-foreground"]
   ):not([class*="text-sky-"]):not([class*="text-cyan-"]):not(
     [class*="text-indigo-"]
-  ):not([class*="text-rose-"]):not([class*="text-amber-"]) {
+  ):not([class*="text-rose-"]):not([class*="text-amber-"]):not(
+    [class*="text-white"]
+  ) {
   color: #0b1220;
   font-family: inherit;
 }
