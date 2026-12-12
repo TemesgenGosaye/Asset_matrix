@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import {
   CalendarDays,
   MoonStar,
@@ -93,44 +94,52 @@ export default function DashboardWelcomeClient({
   return (
     <section
       aria-label="Personalised welcome"
-      className={`dashboard-welcome border-border/70 bg-card/80 relative overflow-hidden rounded-2xl border px-4 py-4 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.55)] backdrop-blur-sm sm:px-5 ${className ?? ""}`}
+      className={`dashboard-welcome border-border/70 relative isolate flex min-h-[190px] items-center overflow-hidden rounded-2xl border px-5 py-6 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.55)] sm:min-h-[240px] sm:px-8 sm:py-10 ${className ?? ""}`}
     >
-      <span className="dashboard-welcome__halo bg-primary/10 pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full blur-3xl" />
-      <span className="dashboard-welcome__rule via-primary/40 pointer-events-none absolute inset-x-8 bottom-0 h-px origin-left bg-gradient-to-r from-transparent to-transparent" />
+      <Image
+        src="/images/welocme greeting image dashboards.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="pointer-events-none absolute inset-0 -z-10 object-cover"
+      />
+      <span className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/55 to-black/20" />
+      <span className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
-      <div className="dashboard-welcome__content relative flex flex-wrap items-center justify-between gap-4">
+      <div className="dashboard-welcome__content relative z-10 flex w-full flex-wrap items-end justify-between gap-5">
         <div className="flex min-w-0 items-center gap-4">
-          <span className="border-border/70 bg-muted/50 relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-sm">
-            <span className="bg-primary/15 absolute inset-0 inline-flex animate-ping rounded-xl opacity-40" />
-            <GreetingIcon className="text-foreground relative h-5 w-5" />
+          <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/15 shadow-sm backdrop-blur-sm">
+            <span className="absolute inset-0 inline-flex animate-ping rounded-xl bg-white/20 opacity-40" />
+            <GreetingIcon className="relative h-6 w-6 text-white" />
           </span>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="bg-primary/70 h-1.5 w-1.5 shrink-0 rounded-full" />
-              <p className="text-muted-foreground text-[10px] font-semibold tracking-[0.16em] uppercase">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/80" />
+              <p className="text-[10px] font-semibold tracking-[0.16em] text-white/80 uppercase">
                 {t("welcome.badge")}
               </p>
             </div>
             <Heading
               aria-live="polite"
-              className="text-foreground mt-1 font-sans text-xl leading-tight font-semibold tracking-tight text-balance sm:text-2xl"
+              className="mt-1.5 font-sans text-2xl leading-tight font-semibold tracking-tight text-balance text-white drop-shadow sm:text-4xl"
             >
               {t(greeting.labelKey)}, {fullName}
             </Heading>
-            <p className="text-muted-foreground mt-1 text-xs leading-relaxed sm:text-sm">
+            <p className="mt-1.5 text-sm leading-relaxed text-white/80 sm:text-base">
               {t(greeting.noteKey)}
             </p>
           </div>
         </div>
 
-        <div className="border-border/70 bg-background/60 flex items-center gap-2.5 rounded-xl border px-3 py-2 shadow-sm">
-          <CalendarDays className="text-muted-foreground h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 shadow-sm backdrop-blur-sm">
+          <CalendarDays className="h-4 w-4 shrink-0 text-white/80" />
           <div className="leading-tight">
-            <p className="text-muted-foreground text-[9px] font-semibold tracking-[0.14em] uppercase">
+            <p className="text-[9px] font-semibold tracking-[0.14em] text-white/70 uppercase">
               {t("welcome.today")}
             </p>
-            <p className="text-foreground text-xs font-semibold tabular-nums">
+            <p className="text-xs font-semibold text-white tabular-nums">
               {dateLabel}
             </p>
           </div>
