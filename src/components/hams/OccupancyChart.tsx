@@ -170,13 +170,13 @@ export default function OccupancyChart({ data }: OccupancyChartProps) {
               </div>
               <div className="rounded-lg bg-muted/40 py-2 px-3 border border-border/60">
                 <span className="text-[11px] text-muted-foreground block">Available Vacant</span>
-                <span className="housing-serif text-sm sm:text-base font-bold text-blue-600 dark:text-blue-400">
+                <span className="housing-serif text-sm sm:text-base font-bold text-blue-600 ">
                   {totalVacant}
                 </span>
               </div>
               <div className="rounded-lg bg-muted/40 py-2 px-3 border border-border/60">
                 <span className="text-[11px] text-muted-foreground block">In Maintenance</span>
-                <span className="housing-serif text-sm sm:text-base font-bold text-amber-600 dark:text-amber-400">
+                <span className="housing-serif text-sm sm:text-base font-bold text-amber-600 ">
                   {totalMaintenance}
                 </span>
               </div>

@@ -2,23 +2,6 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 @import "../ui/house-request/employee-verification.css";
 
-/*
- * Class-based dark mode, driven by whichever theme class next-themes writes on
- * <html> (`attribute="class"`).
- *
- * The selector list below is the ONLY place that decides what counts as "dark",
- * and it must stay in sync with `isDark: true` entries in src/lib/themes.ts â€”
- * `src/lib/__tests__/themes.test.ts` fails the build if they drift. Adding a
- * dark theme without adding it here would silently leave all 500+ `dark:`
- * utilities inert on that theme.
- */
-@custom-variant dark (
-  &:where(
-    .dark,
-    .dark *
-  )
-);
-
 @theme {
   /*
    * Geist carries no Ethiopic glyphs. The organisation name in the app chrome
@@ -241,7 +224,7 @@
     color-scheme: dark;
   }
 
-  /* SIDEBAR — a light rail in light mode, graphite in dark mode. */
+  /* SIDEBAR rail */
   aside.app-chrome {
     --color-chrome: var(--sidebar-bg);
     --color-chrome-foreground: var(--sidebar-text);
@@ -258,9 +241,6 @@
     letter-spacing: -0.006em;
   }
 
-  .dark aside.app-chrome {
-    color-scheme: dark;
-  }
 
   /* Thin, understated scrollbar for the long navigation list. */
   .sidebar-scroll {
@@ -283,20 +263,10 @@
 }
 
 @layer base {
-  /*
-   * THEME TOKENS.
-   *
-   * One block per appearance, selected by the class next-themes writes on
-   * <html>. The ids here must match `THEMES` in src/lib/themes.ts, and every
-   * dark theme's id must also appear in the `@custom-variant dark` selector
-   * list at the top of this file.
-   *
-   * Values are bare HSL triplets so `@theme`'s `hsl(var(--token))` mapping
-   * stays the single place that turns a token into a colour.
-   */
+  /* Theme tokens (light). */
   :root {
     --header-h: 4rem;
-    /* -- Light (default) ------------------------------------------- */
+    /* Light (default) */
     --background: 0 0% 100%;
     --foreground: 220 9% 12%;
     --card: 0 0% 100%;
@@ -396,85 +366,6 @@
       0 2px 4px -1px rgb(0 0 0 / 0.04), 0 4px 12px -2px rgb(0 0 0 / 0.06);
   }
 
-  /* -- Dark: neutral slate --------------------------------------- */
-  .dark {
-    --background: 220 13% 6%;
-    --foreground: 0 0% 98%;
-    --card: 220 13% 8%;
-    --card-foreground: 0 0% 98%;
-    --popover: 220 13% 8%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 200 85% 45%;
-    --primary-foreground: 0 0% 100%;
-    --spinner-background: hsl(var(--background));
-    --secondary: 220 10% 16%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 220 10% 16%;
-    --muted-foreground: 220 10% 63.9%;
-    --accent: 220 10% 16%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 220 10% 16%;
-    --input: 220 10% 16%;
-    --ring: 200 85% 45%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-
-    --success: 142 71% 45%;
-    --success-foreground: 144 61% 80%;
-    --success-bg: 144 50% 12%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 48 96% 80%;
-    --warning-bg: 36 50% 12%;
-    --info: 217 91% 60%;
-    --info-foreground: 214 95% 80%;
-    --info-bg: 220 50% 12%;
-
-    /* Chrome steps UP from the near-black canvas, so the frame sits forward. */
-    --chrome: 220 13% 10%;
-    --chrome-foreground: 220 16% 94%;
-    --chrome-muted: 220 10% 62%;
-    --chrome-border: 220 12% 18%;
-    --chrome-hover: 220 12% 16%;
-
-    /* Dark variants of the Docker-style shell palette. */
-    --nav-bg: linear-gradient(90deg, #0f2f8f 0%, #123a9e 100%);
-    --nav-text: #ffffff;
-    --nav-muted: rgba(255, 255, 255, 0.72);
-    --nav-hover: rgba(255, 255, 255, 0.16);
-    --nav-border: rgba(0, 0, 0, 0.4);
-    --nav-search-bg: rgba(255, 255, 255, 0.12);
-    --nav-search-border: rgba(255, 255, 255, 0.22);
-    --nav-search-text: #ffffff;
-    --nav-chip-bg: #ffffff;
-    --nav-chip-text: #1d4ed8;
-
-    --sidebar-bg: #1f2125;
-    --sidebar-text: #e5e7eb;
-    --sidebar-icon: #9aa3af;
-    --sidebar-hover-bg: #2a2d33;
-    --sidebar-active-bg: #2f3b57;
-    --sidebar-active-text: #c7d7ff;
-    --sidebar-divider: #2f3238;
-    --sidebar-scroll-thumb: #4b5563;
-
-    --content-bg: hsl(var(--background));
-    --shell-accent: #3b82f6;
-    --shell-accent-hover: #60a5fa;
-    --status-ok: #22a55b;
-    --statusbar-bg: #1b1d21;
-    --statusbar-text: #9aa3af;
-
-    --assist-mix-target: 0 0% 100%;
-
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.08), 0 1px 3px 0 rgb(0 0 0 / 0.1);
-    --shadow-md:
-      0 2px 4px -1px rgb(0 0 0 / 0.1), 0 4px 12px -2px rgb(0 0 0 / 0.15);
-  }
 }
 
 @layer base {
@@ -482,11 +373,6 @@
     color-scheme: light;
   }
 
-  /* The dark theme declares a dark colour scheme, so native form controls,
-     scrollbars and the caret follow the theme. */
-  .dark {
-    color-scheme: dark;
-  }
 
   * {
     @apply border-border;

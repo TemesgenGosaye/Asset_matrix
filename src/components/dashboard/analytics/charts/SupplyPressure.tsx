@@ -54,7 +54,7 @@ export default function SupplyPressure({ data }: SupplyPressureProps) {
               className={cn(
                 "text-right text-[10px] font-semibold tabular-nums",
                 balanced
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-emerald-600 "
                   : "text-destructive",
               )}
             >

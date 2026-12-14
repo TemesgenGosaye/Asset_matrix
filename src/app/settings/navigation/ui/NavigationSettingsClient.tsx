@@ -447,7 +447,7 @@ function DefaultStateBadge({ on }: { on: boolean }) {
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
         on
-          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 "
           : "border-muted-foreground/20 bg-muted text-muted-foreground",
       )}
     >

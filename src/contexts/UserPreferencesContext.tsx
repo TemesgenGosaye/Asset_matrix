@@ -10,12 +10,9 @@ import React, {
   useRef,
 } from "react";
 import { useSession } from "@/lib/auth-client";
-import { useTheme } from "next-themes";
-import { isAcceptedThemeId, SYSTEM_THEME_ID } from "@/lib/themes";
 import { isSupportedLocale, setLocale } from "@/lib/i18n";
 
 export interface UserPreferences {
-  theme: string;
   locale: string;
   timezone: string;
   currency: string;
@@ -29,7 +26,6 @@ export interface UserPreferences {
 }
 
 const DEFAULT_PREFERENCES: UserPreferences = {
-  theme: SYSTEM_THEME_ID,
   locale: "en",
   timezone: "UTC",
   currency: "USD",
@@ -62,13 +58,6 @@ export function UserPreferencesProvider({
   children: React.ReactNode;
 }) {
   const { data: session, isPending } = useSession();
-  const { theme, setTheme } = useTheme();
-  // Track the latest theme value without re-running the preferences fetch
-  // (whose only dependency is the session).
-  const themeRef = useRef(theme);
-  useEffect(() => {
-    themeRef.current = theme;
-  }, [theme]);
   const [preferences, setPreferences] =
     useState<UserPreferences>(DEFAULT_PREFERENCES);
   const [preferencesReady, setPreferencesReady] = useState(false);
@@ -97,24 +86,6 @@ export function UserPreferencesProvider({
           const data = await res.json();
           if (!cancelled) {
             setPreferences((prev) => ({ ...prev, ...data }));
-            // Apply the stored theme to next-themes so the whole page reacts.
-            // Only do this if the client hasn't made an explicit theme choice
-            // (still "system") or if the stored value is one that no longer
-            // exists ("oled", "paper", …) — otherwise a late/preferences
-            // re-fetch would instantly snap the page back after the user picked
-            // a theme, and a retired id would leave the page unstyled.
-            //
-            // The API hands back a theme the registry still knows (a retired id
-            // is mapped onto the palette that replaced it), so the value is
-            // checked against the registry here rather than trusted blindly:
-            // a bogus value must never write a dead class onto <html>.
-            const current = themeRef.current;
-            const hasExplicitChoice =
-              current !== SYSTEM_THEME_ID && isAcceptedThemeId(current);
-            if (isAcceptedThemeId(data.theme) && !hasExplicitChoice) {
-              setTheme(data.theme);
-            }
-
             // Apply the stored language too. This was stored since the
             // preferences table shipped but read by nothing except the Intl
             // formatters, so a user who picked a language saw no translated
@@ -148,7 +119,7 @@ export function UserPreferencesProvider({
     return () => {
       cancelled = true;
     };
-  }, [isPending, session?.user, setTheme]);
+  }, [isPending, session?.user]);
 
   const updatePreferences = useCallback(
     async (partial: Partial<UserPreferences>) => {

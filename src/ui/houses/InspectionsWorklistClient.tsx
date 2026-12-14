@@ -365,12 +365,12 @@ function CompleteInspectionDialog({
           </div>
 
           {issued && (
-            <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40">
-              <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900 dark:text-emerald-200">
+            <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4  ">
+              <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900 ">
                 <CheckCircle2 className="h-4 w-4" />
                 Inspection Completed & Release Finalised
               </div>
-              <p className="mt-2 text-xs text-emerald-800 dark:text-emerald-300">
+              <p className="mt-2 text-xs text-emerald-800 ">
                 The inspection for House {inspection.houseNumber} has been
                 marked as COMPLETED (Findings:{" "}
                 {issued.resolvedTo === "UnderMaintenance"
@@ -383,7 +383,7 @@ function CompleteInspectionDialog({
           )}
 
           {error && (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
               {error}
             </p>
           )}

@@ -352,7 +352,7 @@ export default function ReleaseWorkflowDialog({
               </div>
 
               {submitError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
                   {submitError}
                 </p>
               )}
@@ -431,7 +431,7 @@ export default function ReleaseWorkflowDialog({
               )}
 
               {submitError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
                   {submitError}
                 </p>
               )}
@@ -474,14 +474,14 @@ export default function ReleaseWorkflowDialog({
                   <div className="text-muted-foreground text-[11px] font-semibold">
                     Allocation target state
                   </div>
-                  <p className="mt-1 font-semibold text-amber-600 dark:text-amber-400">
+                  <p className="mt-1 font-semibold text-amber-600 ">
                     RELEASE_PENDING_INSPECTION
                   </p>
                 </div>
               </div>
 
               {submitError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
                   {submitError}
                 </p>
               )}
@@ -491,13 +491,13 @@ export default function ReleaseWorkflowDialog({
           {/* ─── Step 3: Confirmation & Next Steps ─── */}
           {step === 3 && (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+              <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4  ">
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                 <div className="text-sm">
-                  <p className="font-semibold text-amber-900 dark:text-amber-200">
+                  <p className="font-semibold text-amber-900 ">
                     Release Requested — Awaiting Inspection
                   </p>
-                  <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
+                  <p className="mt-1 text-xs text-amber-800 ">
                     House{" "}
                     <strong>
                       {execResult?.houseNumber ?? currentHouseNumber ?? "—"}

@@ -407,7 +407,7 @@ export default function ChangePasswordSection() {
               <p className="text-destructive text-xs">Passwords do not match</p>
             ) : confirmPassword.length > 0 &&
               newPassword === confirmPassword ? (
-              <p className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+              <p className="inline-flex items-center gap-1 text-xs text-emerald-600 ">
                 <Check className="h-3 w-3" />
                 Passwords match
               </p>

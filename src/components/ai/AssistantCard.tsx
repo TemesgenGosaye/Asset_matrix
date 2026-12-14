@@ -19,15 +19,15 @@ import { cn } from "@/lib/utils";
 
 const TONE_TEXT: Record<CardTone, string> = {
   neutral: "text-foreground",
-  positive: "text-emerald-600 dark:text-emerald-400",
-  caution: "text-amber-600 dark:text-amber-400",
+  positive: "text-emerald-600 ",
+  caution: "text-amber-600 ",
   critical: "text-destructive",
 };
 
 const TONE_CHIP: Record<CardTone, string> = {
   neutral: "bg-muted text-muted-foreground",
-  positive: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  caution: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  positive: "bg-emerald-500/10 text-emerald-600 ",
+  caution: "bg-amber-500/10 text-amber-600 ",
   critical: "bg-destructive/10 text-destructive",
 };
 

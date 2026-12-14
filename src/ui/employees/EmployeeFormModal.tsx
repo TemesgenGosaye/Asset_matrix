@@ -143,7 +143,7 @@ function FieldHint({
         state === "invalid"
           ? "text-destructive"
           : state === "valid"
-            ? "text-emerald-600 dark:text-emerald-400"
+            ? "text-emerald-600 "
             : "text-muted-foreground"
       }`}
     >

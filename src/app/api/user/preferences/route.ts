@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireApiAuth } from "@/lib/api-auth";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { z } from "zod";
 import prisma from "@/lib/prisma";
-import {
-  ACCEPTED_THEME_IDS,
-  SYSTEM_THEME_ID,
-  normalizeThemeId,
-} from "@/lib/themes";
-import { AVAILABLE_LOCALES, isSupportedLocale } from "@/lib/i18n";
 
-const DEFAULTS = {
-  theme: SYSTEM_THEME_ID,
+const DEFAULT_PREFERENCES = {
   locale: "en",
   timezone: "UTC",
   currency: "USD",
@@ -22,124 +17,82 @@ const DEFAULTS = {
   helpDismissed: null,
 };
 
+const updateSchema = z.object({
+  locale: z.string().min(1).optional(),
+  timezone: z.string().min(1).optional(),
+  currency: z.string().min(1).optional(),
+  dateFormat: z.string().min(1).optional(),
+  numberFormat: z.string().min(1).optional(),
+  pageSize: z.number().int().min(5).max(200).optional(),
+  onboardingCompleted: z.boolean().optional(),
+  showRecommendedPopup: z.boolean().optional(),
+  dashboardLayout: z.unknown().nullable().optional(),
+  helpDismissed: z.unknown().nullable().optional(),
+});
+
+const select = {
+  locale: true,
+  timezone: true,
+  currency: true,
+  dateFormat: true,
+  numberFormat: true,
+  pageSize: true,
+  onboardingCompleted: true,
+  showRecommendedPopup: true,
+  dashboardLayout: true,
+  helpDismissed: true,
+} as const;
+
 export async function GET() {
   try {
-    const user = await requireApiAuth();
-
-    const preferences = await prisma.user_preferences.findUnique({
-      where: { userId: user.id },
-    });
-
-    if (!preferences) {
-      return NextResponse.json(DEFAULTS);
-    }
-
-    // The column is free text, so a row can still hold a theme that no longer
-    // exists ("oled", "paper", …). Those are mapped onto the palette with the
-    // same lightness, so the client never applies a class the stylesheet does
-    // not define. `system` stays symbolic - only the browser can resolve it.
-    return NextResponse.json({
-      ...preferences,
-      theme: normalizeThemeId(preferences.theme, SYSTEM_THEME_ID),
-    });
-  } catch (error) {
-    if (error instanceof Error && error.message === "Unauthorized") {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.json(
-      { error: "Failed to fetch preferences" },
-      { status: 500 },
-    );
+
+    const preferences = await prisma.user_preferences.findUnique({
+      where: { userId: session.user.id },
+      select,
+    });
+
+    return NextResponse.json({ ...DEFAULT_PREFERENCES, ...(preferences ?? {}) });
+  } catch (error) {
+    console.error("Error fetching preferences:", error);
+    return NextResponse.json({ error: "Failed to fetch preferences" }, { status: 500 });
   }
 }
 
 export async function PUT(request: NextRequest) {
   try {
-    const user = await requireApiAuth();
-
-    const body = await request.json();
-    const {
-      theme,
-      locale,
-      timezone,
-      currency,
-      dateFormat,
-      numberFormat,
-      pageSize,
-      onboardingCompleted,
-      showRecommendedPopup,
-      dashboardLayout,
-      helpDismissed,
-    } = body;
-
-    const values: Record<string, unknown> = {};
-
-    // The theme column is free text, so an unvalidated write could store a value
-    // the app has no CSS for (the client would apply a dead class to <html> and
-    // the user would be stuck on an unstyled page). Reject anything the registry
-    // does not know, and tell them which values are valid.
-    if (theme !== undefined) {
-      if (!ACCEPTED_THEME_IDS.includes(String(theme))) {
-        return NextResponse.json(
-          {
-            error: "Unknown theme.",
-            code: "INVALID_THEME",
-            allowed: ACCEPTED_THEME_IDS,
-          },
-          { status: 422 },
-        );
-      }
-      values.theme = theme;
-    }
-
-    if (locale !== undefined) {
-      if (!isSupportedLocale(String(locale))) {
-        return NextResponse.json(
-          {
-            error: "Unknown locale.",
-            code: "INVALID_LOCALE",
-            allowed: Object.keys(AVAILABLE_LOCALES),
-          },
-          { status: 422 },
-        );
-      }
-      values.locale = locale;
-    }
-    if (timezone !== undefined) values.timezone = timezone;
-    if (currency !== undefined) values.currency = currency;
-    if (dateFormat !== undefined) values.dateFormat = dateFormat;
-    if (numberFormat !== undefined) values.numberFormat = numberFormat;
-    if (pageSize !== undefined) values.pageSize = pageSize;
-    if (onboardingCompleted !== undefined)
-      values.onboardingCompleted = onboardingCompleted;
-    if (showRecommendedPopup !== undefined)
-      values.showRecommendedPopup = showRecommendedPopup;
-    if (dashboardLayout !== undefined) values.dashboardLayout = dashboardLayout;
-    if (helpDismissed !== undefined) values.helpDismissed = helpDismissed;
-
-    const preferences = await prisma.user_preferences.upsert({
-      where: { userId: user.id },
-      create: {
-        userId: user.id,
-        ...values,
-        updatedAt: new Date(),
-      },
-      update: {
-        ...values,
-        updatedAt: new Date(),
-      },
-    });
-
-    return NextResponse.json(preferences);
-  } catch (error) {
-    if (error instanceof Error && error.message === "Unauthorized") {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.json(
-      { error: "Failed to update preferences" },
-      { status: 500 },
-    );
+
+    const body = await request.json();
+    const parsed = updateSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request body.", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const values = parsed.data;
+    if (Object.keys(values).length === 0) {
+      return NextResponse.json({ error: "No preferences provided." }, { status: 400 });
+    }
+
+    const updated = await prisma.user_preferences.upsert({
+      where: { userId: session.user.id },
+      create: { userId: session.user.id, ...(values as Record<string, unknown>) },
+      update: values as Record<string, unknown>,
+      select,
+    } as any);
+
+    return NextResponse.json({ ...DEFAULT_PREFERENCES, ...(updated ?? {}) });
+  } catch (error) {
+    console.error("Error updating preferences:", error);
+    return NextResponse.json({ error: "Failed to update preferences" }, { status: 500 });
   }
 }
-
-export const dynamic = "force-dynamic";

@@ -57,17 +57,17 @@ const OCCUPANCY_META: Record<string, { label: string; className: string }> = {
   Vacant: {
     label: "Vacant",
     className:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+      "bg-emerald-500/10 text-emerald-700  border-emerald-200 ",
   },
   Occupied: {
     label: "Occupied",
     className:
-      "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800",
+      "bg-blue-500/10 text-blue-700  border-blue-200 ",
   },
   Maintenance: {
     label: "Maintenance",
     className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+      "bg-amber-500/10 text-amber-700  border-amber-200 ",
   },
 };
 
@@ -561,7 +561,7 @@ export default function AllocatedHouseDetailClient({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="housing-serif text-brass-500 dark:text-brass-300 text-3xl font-bold tracking-tight">
+              <h1 className="housing-serif text-brass-500  text-3xl font-bold tracking-tight">
                 {detail.house?.houseNumber ?? "Unassigned house"}
               </h1>
               <span className="text-muted-foreground text-sm">
@@ -644,14 +644,14 @@ export default function AllocatedHouseDetailClient({
 
       {/* ─── Release Pending banner ─── */}
       {isReleasePendingState && !isTerminated && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/50">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm  ">
           <div className="flex items-center gap-3">
             <ClipboardCheck className="h-5 w-5 text-amber-600" />
             <div>
-              <p className="font-semibold text-amber-900 dark:text-amber-200">
+              <p className="font-semibold text-amber-900 ">
                 Release pending — awaiting handback inspection
               </p>
-              <p className="text-xs text-amber-700 dark:text-amber-300">
+              <p className="text-xs text-amber-700 ">
                 The house is vacated and held out of the pool. Completing the
                 handback inspection finalises the release: it records the
                 damage, returns the house to stock, and files this allocation on
@@ -664,7 +664,7 @@ export default function AllocatedHouseDetailClient({
 
       {/* ─── Terminated archive banner ─── */}
       {isTerminated && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950/50">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm  ">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <ArchiveRestore className="text-muted-foreground h-5 w-5" />

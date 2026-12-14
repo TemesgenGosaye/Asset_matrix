@@ -61,7 +61,7 @@ function Pill({
         tone === "neutral" &&
           "bg-secondary text-secondary-foreground ring-border",
         tone === "brass" &&
-          "bg-brass-500/10 text-brass-600 ring-brass-500/30 dark:text-brass-300",
+          "bg-brass-500/10 text-brass-600 ring-brass-500/30 ",
       )}
     >
       {children}

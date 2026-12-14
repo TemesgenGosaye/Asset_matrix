@@ -398,10 +398,10 @@ export function ResponsiveTable<T>({
               <TableHeader
                 className={cn(
                   stickyHeader ? "sticky top-0 z-10" : "",
-                  "bg-muted border-border border-b-2 dark:bg-slate-900",
+                  "bg-muted border-border border-b-2 ",
                 )}
               >
-                <TableRow className="hover:bg-muted border-border border-b-2 dark:hover:bg-slate-900">
+                <TableRow className="hover:bg-muted border-border border-b-2 ">
                   {selectable && (
                     <TableHead
                       className={cn(
@@ -453,8 +453,8 @@ export function ResponsiveTable<T>({
                         isSelected
                           ? "bg-primary/10"
                           : striped && idx % 2 === 1
-                            ? "bg-muted/40 hover:bg-muted dark:bg-slate-900/40 dark:hover:bg-slate-800"
-                            : "bg-background hover:bg-muted/90 dark:hover:bg-slate-800/90",
+                            ? "bg-muted/40 hover:bg-muted  "
+                            : "bg-background hover:bg-muted/90 ",
                       )}
                     >
                       {selectable && (
@@ -514,8 +514,8 @@ export function ResponsiveTable<T>({
             style={{ maxHeight: virtualMaxHeight }}
           >
             <Table style={{ minWidth }}>
-              <TableHeader className="bg-muted border-border sticky top-0 z-10 border-b-2 shadow-xs dark:bg-slate-900">
-                <TableRow className="hover:bg-muted border-border border-b-2 dark:hover:bg-slate-900">
+              <TableHeader className="bg-muted border-border sticky top-0 z-10 border-b-2 shadow-xs ">
+                <TableRow className="hover:bg-muted border-border border-b-2 ">
                   {selectable && (
                     <TableHead
                       className={cn(
@@ -578,8 +578,8 @@ export function ResponsiveTable<T>({
                         isSelected
                           ? "bg-primary/10"
                           : striped && idx % 2 === 1
-                            ? "bg-muted/40 hover:bg-muted dark:bg-slate-900/40 dark:hover:bg-slate-800"
-                            : "bg-background hover:bg-muted/90 dark:hover:bg-slate-800/90",
+                            ? "bg-muted/40 hover:bg-muted  "
+                            : "bg-background hover:bg-muted/90 ",
                       )}
                     >
                       {selectable && (
@@ -645,10 +645,10 @@ export function ResponsiveTable<T>({
             <TableHeader
               className={cn(
                 stickyHeader ? "sticky top-0 z-10" : "",
-                "bg-muted border-border border-b-2 dark:bg-slate-900",
+                "bg-muted border-border border-b-2 ",
               )}
             >
-              <TableRow className="hover:bg-muted border-border border-b-2 dark:hover:bg-slate-900">
+              <TableRow className="hover:bg-muted border-border border-b-2 ">
                 {selectable && (
                   <TableHead
                     className={cn(
@@ -700,8 +700,8 @@ export function ResponsiveTable<T>({
                       isSelected
                         ? "bg-primary/10"
                         : striped && idx % 2 === 1
-                          ? "bg-muted/40 hover:bg-muted dark:bg-slate-900/40 dark:hover:bg-slate-800"
-                          : "bg-background hover:bg-muted/90 dark:hover:bg-slate-800/90",
+                          ? "bg-muted/40 hover:bg-muted  "
+                          : "bg-background hover:bg-muted/90 ",
                     )}
                   >
                     {selectable && (

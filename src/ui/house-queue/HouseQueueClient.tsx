@@ -175,34 +175,34 @@ const BAND_HEADER_STYLES: Record<
   { chip: string; tile: string; label: string }
 > = {
   Staff: {
-    chip: "border-sky-300/70 bg-gradient-to-r from-sky-500/15 to-transparent dark:border-sky-800/70",
+    chip: "border-sky-300/70 bg-gradient-to-r from-sky-500/15 to-transparent ",
     tile: "bg-gradient-to-br from-sky-500 to-sky-700 text-white",
-    label: "text-sky-700 dark:text-sky-300",
+    label: "text-sky-700 ",
   },
   A: {
-    chip: "border-indigo-300/70 bg-gradient-to-r from-indigo-500/15 to-transparent dark:border-indigo-800/70",
+    chip: "border-indigo-300/70 bg-gradient-to-r from-indigo-500/15 to-transparent ",
     tile: "bg-gradient-to-br from-indigo-500 to-indigo-700 text-white",
-    label: "text-indigo-700 dark:text-indigo-300",
+    label: "text-indigo-700 ",
   },
   B: {
-    chip: "border-cyan-300/70 bg-gradient-to-r from-cyan-500/15 to-transparent dark:border-cyan-800/70",
+    chip: "border-cyan-300/70 bg-gradient-to-r from-cyan-500/15 to-transparent ",
     tile: "bg-gradient-to-br from-cyan-500 to-cyan-700 text-white",
-    label: "text-cyan-700 dark:text-cyan-300",
+    label: "text-cyan-700 ",
   },
   C: {
-    chip: "border-emerald-300/70 bg-gradient-to-r from-emerald-500/15 to-transparent dark:border-emerald-800/70",
+    chip: "border-emerald-300/70 bg-gradient-to-r from-emerald-500/15 to-transparent ",
     tile: "bg-gradient-to-br from-emerald-500 to-emerald-700 text-white",
-    label: "text-emerald-700 dark:text-emerald-300",
+    label: "text-emerald-700 ",
   },
   D: {
-    chip: "border-amber-300/70 bg-gradient-to-r from-amber-500/15 to-transparent dark:border-amber-800/70",
+    chip: "border-amber-300/70 bg-gradient-to-r from-amber-500/15 to-transparent ",
     tile: "bg-gradient-to-br from-amber-500 to-amber-600 text-white",
-    label: "text-amber-700 dark:text-amber-300",
+    label: "text-amber-700 ",
   },
   E: {
-    chip: "border-slate-300/70 bg-gradient-to-r from-slate-500/15 to-transparent dark:border-slate-700/70",
+    chip: "border-slate-300/70 bg-gradient-to-r from-slate-500/15 to-transparent ",
     tile: "bg-gradient-to-br from-slate-500 to-slate-700 text-white",
-    label: "text-slate-700 dark:text-slate-300",
+    label: "text-slate-700 ",
   },
 };
 
@@ -700,7 +700,7 @@ export default function HouseQueueClient({
               {item.queueStatus === "release_pending" && (
                 <Link
                   href="/houses/allocated"
-                  className="text-[11px] font-medium text-amber-700 underline underline-offset-2 dark:text-amber-300"
+                  className="text-[11px] font-medium text-amber-700 underline underline-offset-2 "
                 >
                   Finalize on Allocated Houses
                 </Link>
@@ -901,7 +901,7 @@ export default function HouseQueueClient({
             </span>
             <Home className="h-4 w-4 text-purple-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-purple-600 dark:text-purple-400">
+          <div className="mt-2 text-2xl font-bold text-purple-600 ">
             {summary.eligible}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -915,7 +915,7 @@ export default function HouseQueueClient({
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold text-emerald-600 ">
             {summary.ready}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -929,7 +929,7 @@ export default function HouseQueueClient({
             </span>
             <CheckCircle2 className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div className="mt-2 text-2xl font-bold text-blue-600 ">
             {summary.allocated}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -943,7 +943,7 @@ export default function HouseQueueClient({
             </span>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
+          <div className="mt-2 text-2xl font-bold text-amber-600 ">
             {summary.noHouse}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -981,7 +981,7 @@ export default function HouseQueueClient({
               >
                 <HouseCategoryBadge category={a.category} />
                 <span className="text-muted-foreground text-xs">
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-semibold text-emerald-600 ">
                     {a.available}
                   </span>{" "}
                   free / {a.totalActive} active
@@ -1137,7 +1137,7 @@ export default function HouseQueueClient({
                     group.category
                       ? `flex items-center gap-2 rounded-lg border px-2.5 py-1 shadow-sm ${
                           BAND_HEADER_STYLES[group.category]?.chip ??
-                          "border-slate-300/70 bg-gradient-to-r from-slate-500/15 to-transparent dark:border-slate-700/70"
+                          "border-slate-300/70 bg-gradient-to-r from-slate-500/15 to-transparent "
                         }`
                       : "border-border text-muted-foreground flex items-center gap-2 rounded-lg border px-2.5 py-1"
                   }
@@ -1240,7 +1240,7 @@ export default function HouseQueueClient({
                 </div>
               </div>
               {isUngraded && (
-                <p className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-1.5 text-xs text-amber-800 dark:text-amber-300">
+                <p className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-1.5 text-xs text-amber-800 ">
                   These requesters submitted while eligible, but their record
                   now carries no job grade, so the eligibility rule cannot place
                   them in a band. They stay listed so an allocator can act on

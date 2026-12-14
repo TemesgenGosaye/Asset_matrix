@@ -362,7 +362,7 @@ export default function GeneralAssetClient({
               : meta.variant === "default"
                 ? "bg-emerald-600 text-white hover:bg-emerald-700"
                 : meta.variant === "secondary"
-                  ? "bg-sky-100 text-sky-700 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300"
+                  ? "bg-sky-100 text-sky-700 hover:bg-sky-100  "
                   : "border-border bg-muted/50 text-muted-foreground";
           return (
             <Badge
@@ -492,7 +492,7 @@ export default function GeneralAssetClient({
             </span>
             <PackageCheck className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold text-emerald-600 ">
             {summary.newItems}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -507,7 +507,7 @@ export default function GeneralAssetClient({
             </span>
             <Wrench className="h-4 w-4 text-amber-600" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
+          <div className="mt-2 text-2xl font-bold text-amber-600 ">
             {summary.underMaintenance}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">

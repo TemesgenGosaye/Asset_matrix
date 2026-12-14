@@ -122,7 +122,7 @@ export function DamageChecklistEditor({
             <li key={item.key} className="px-3 py-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`text-sm font-medium ${damaged ? "text-rose-700 dark:text-rose-300" : ""}`}
+                  className={`text-sm font-medium ${damaged ? "text-rose-700 " : ""}`}
                 >
                   {item.label}
                   <span className="text-muted-foreground ml-1.5 text-xs font-normal">
@@ -166,7 +166,7 @@ export function DamageChecklistEditor({
                     onClick={() => setDamaged(item.key, !damaged)}
                     className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                       damaged
-                        ? "border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/40"
+                        ? "border-rose-300 bg-rose-50  "
                         : "border-border bg-card hover:border-primary/50"
                     }`}
                   >

@@ -436,7 +436,7 @@ export default function EmployeeImportWizard({
         )}
 
         {forbidden && (
-          <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+          <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800  ">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
               <p className="font-medium">
@@ -452,13 +452,13 @@ export default function EmployeeImportWizard({
         )}
 
         {error && (
-          <div className="flex items-start gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-400">
+          <div className="flex items-start gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700  ">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>{error}</div>
           </div>
         )}
 
-        <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-300">
+        <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800  ">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p>
@@ -551,7 +551,7 @@ export default function EmployeeImportWizard({
           {renderSummaryCards()}
 
           {preview.notes.length > 0 && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800  ">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <ul className="space-y-1">
                 {preview.notes.map((note) => (
@@ -562,7 +562,7 @@ export default function EmployeeImportWizard({
           )}
 
           {preview.unmappedColumns.length > 0 && (
-            <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-300">
+            <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800  ">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <span className="font-medium">Ignored columns: </span>
@@ -574,7 +574,7 @@ export default function EmployeeImportWizard({
           )}
 
           {preview.invalidRows > 0 && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800  ">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 {preview.invalidRows.toLocaleString()} row(s) will be{" "}
@@ -705,7 +705,7 @@ export default function EmployeeImportWizard({
                         <td className="px-2 py-1.5">
                           {previewCell(row.values.disabilityStatus)}
                         </td>
-                        <td className="px-2 py-1.5 font-semibold text-blue-600 dark:text-blue-400">
+                        <td className="px-2 py-1.5 font-semibold text-blue-600 ">
                           {scoreDisplay}
                         </td>
                         <td className="max-w-xs px-2 py-1.5">
@@ -802,7 +802,7 @@ export default function EmployeeImportWizard({
                           {row.employeeNumber || "—"}
                         </td>
                         <td className="px-2 py-1.5">{row.fullName || "—"}</td>
-                        <td className="px-2 py-1.5 text-red-700 dark:text-red-400">
+                        <td className="px-2 py-1.5 text-red-700 ">
                           {rowErrorText(row)}
                         </td>
                       </tr>
@@ -959,7 +959,7 @@ export default function EmployeeImportWizard({
                         <td className="px-2 py-1.5 font-mono">
                           {f.employeeNumber ?? "—"}
                         </td>
-                        <td className="px-2 py-1.5 text-red-700 dark:text-red-400">
+                        <td className="px-2 py-1.5 text-red-700 ">
                           {f.message}
                         </td>
                       </tr>

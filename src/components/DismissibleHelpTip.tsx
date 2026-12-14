@@ -51,15 +51,15 @@ export default function DismissibleHelpTip({
   if (!loaded || dismissed) return null;
 
   return (
-    <div className="mb-4 flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-900 dark:bg-blue-950/30">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-      <div className="flex-1 text-sm text-blue-800 dark:text-blue-200">
+    <div className="mb-4 flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3  ">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 " />
+      <div className="flex-1 text-sm text-blue-800 ">
         {children}
       </div>
       <Button
         variant="ghost"
         size="sm"
-        className="h-6 w-6 shrink-0 p-0 text-blue-600 hover:text-blue-800 dark:text-blue-400"
+        className="h-6 w-6 shrink-0 p-0 text-blue-600 hover:text-blue-800 "
         onClick={handleDismiss}
         aria-label="Dismiss tip"
       >

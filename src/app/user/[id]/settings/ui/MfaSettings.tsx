@@ -145,7 +145,7 @@ export default function MfaSettings({
         <div>
           <p className="text-sm">
             {mfaEnabled ? (
-              <span className="flex items-center gap-1.5 font-medium text-green-600 dark:text-green-400">
+              <span className="flex items-center gap-1.5 font-medium text-green-600 ">
                 <ShieldCheck className="h-4 w-4" />
                 MFA is enabled
               </span>

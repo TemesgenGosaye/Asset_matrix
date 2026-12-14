@@ -537,7 +537,7 @@ export default function HouseholdImportWizard({
         )}
 
         {forbidden && (
-          <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+          <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800  ">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
               <p className="font-medium">
@@ -553,13 +553,13 @@ export default function HouseholdImportWizard({
         )}
 
         {parseError && (
-          <div className="flex items-start gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-400">
+          <div className="flex items-start gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700  ">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>{parseError}</div>
           </div>
         )}
 
-        <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-300">
+        <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800  ">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             House IDs (106-90-&lt;NNN&gt;) and SR numbers are always assigned by
@@ -641,7 +641,7 @@ export default function HouseholdImportWizard({
           {renderSummaryCards()}
 
           {analysis.truncated && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800  ">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 This preview shows the first 3,000 rows. The import itself still
@@ -772,7 +772,7 @@ export default function HouseholdImportWizard({
                           {err.excelRow}
                         </td>
                         <td className="px-2 py-1.5">{err.houseNumber}</td>
-                        <td className="px-2 py-1.5 text-red-700 dark:text-red-400">
+                        <td className="px-2 py-1.5 text-red-700 ">
                           {err.message}
                         </td>
                       </tr>
@@ -871,7 +871,7 @@ export default function HouseholdImportWizard({
           </div>
 
           {result.rolledBack && (
-            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-400">
+            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700  ">
               The import was rolled back — no houses were changed.
             </div>
           )}
@@ -911,7 +911,7 @@ export default function HouseholdImportWizard({
                           {err.excelRow}
                         </td>
                         <td className="px-2 py-1.5">{err.houseNumber}</td>
-                        <td className="px-2 py-1.5 text-red-700 dark:text-red-400">
+                        <td className="px-2 py-1.5 text-red-700 ">
                           {err.message}
                         </td>
                       </tr>

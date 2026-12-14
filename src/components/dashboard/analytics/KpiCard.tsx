@@ -41,23 +41,23 @@ const tones: Record<
 > = {
   brass: {
     accent: "before:bg-amber-500",
-    iconText: "text-amber-700 dark:text-amber-300",
+    iconText: "text-amber-700 ",
   },
   navy: {
     accent: "before:bg-sky-500",
-    iconText: "text-sky-700 dark:text-sky-300",
+    iconText: "text-sky-700 ",
   },
   warning: {
     accent: "before:bg-amber-500",
-    iconText: "text-amber-700 dark:text-amber-300",
+    iconText: "text-amber-700 ",
   },
   destructive: {
     accent: "before:bg-rose-500",
-    iconText: "text-rose-700 dark:text-rose-300",
+    iconText: "text-rose-700 ",
   },
   success: {
     accent: "before:bg-emerald-500",
-    iconText: "text-emerald-700 dark:text-emerald-300",
+    iconText: "text-emerald-700 ",
   },
 };
 
@@ -76,50 +76,50 @@ const cardThemes: Record<string, CardTheme> = {
     surface: "bg-card",
     border: "border-border/70",
     hover:
-      "hover:border-sky-400/60 hover:bg-sky-50/60 dark:hover:bg-sky-950/20",
+      "hover:border-sky-400/60 hover:bg-sky-50/60 ",
     accent: "before:bg-sky-500",
-    icon: "border-sky-200 bg-sky-50 dark:border-sky-800/60 dark:bg-sky-950/30",
-    iconText: "text-sky-700 dark:text-sky-300",
+    icon: "border-sky-200 bg-sky-50  ",
+    iconText: "text-sky-700 ",
     label: "text-muted-foreground",
   },
   requests: {
     surface: "bg-card",
     border: "border-border/70",
     hover:
-      "hover:border-cyan-400/60 hover:bg-cyan-50/60 dark:hover:bg-cyan-950/20",
+      "hover:border-cyan-400/60 hover:bg-cyan-50/60 ",
     accent: "before:bg-cyan-500",
-    icon: "border-cyan-200 bg-cyan-50 dark:border-cyan-800/60 dark:bg-cyan-950/30",
-    iconText: "text-cyan-700 dark:text-cyan-300",
+    icon: "border-cyan-200 bg-cyan-50  ",
+    iconText: "text-cyan-700 ",
     label: "text-muted-foreground",
   },
   "allocated-month": {
     surface: "bg-card",
     border: "border-border/70",
     hover:
-      "hover:border-emerald-400/60 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/20",
+      "hover:border-emerald-400/60 hover:bg-emerald-50/60 ",
     accent: "before:bg-emerald-500",
-    icon: "border-emerald-200 bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/30",
-    iconText: "text-emerald-700 dark:text-emerald-300",
+    icon: "border-emerald-200 bg-emerald-50  ",
+    iconText: "text-emerald-700 ",
     label: "text-muted-foreground",
   },
   "released-month": {
     surface: "bg-card",
     border: "border-border/70",
     hover:
-      "hover:border-rose-400/60 hover:bg-rose-50/60 dark:hover:bg-rose-950/20",
+      "hover:border-rose-400/60 hover:bg-rose-50/60 ",
     accent: "before:bg-rose-500",
-    icon: "border-rose-200 bg-rose-50 dark:border-rose-800/60 dark:bg-rose-950/30",
-    iconText: "text-rose-700 dark:text-rose-300",
+    icon: "border-rose-200 bg-rose-50  ",
+    iconText: "text-rose-700 ",
     label: "text-muted-foreground",
   },
   "total-employees": {
     surface: "bg-card",
     border: "border-border/70",
     hover:
-      "hover:border-indigo-400/60 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/20",
+      "hover:border-indigo-400/60 hover:bg-indigo-50/60 ",
     accent: "before:bg-indigo-500",
-    icon: "border-indigo-200 bg-indigo-50 dark:border-indigo-800/60 dark:bg-indigo-950/30",
-    iconText: "text-indigo-700 dark:text-indigo-300",
+    icon: "border-indigo-200 bg-indigo-50  ",
+    iconText: "text-indigo-700 ",
     label: "text-muted-foreground",
   },
 };
@@ -211,8 +211,8 @@ export default function KpiCard({
               value === 0
                 ? "bg-muted text-muted-foreground"
                 : positive
-                  ? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                  : "bg-destructive/10 text-destructive dark:bg-destructive/15 dark:text-red-300",
+                  ? "bg-emerald-500/10 text-emerald-700  "
+                  : "bg-destructive/10 text-destructive  ",
             )}
           >
             <TrendIcon className="h-3 w-3" />

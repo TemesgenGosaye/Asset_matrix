@@ -12,7 +12,6 @@ import { signIn } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { useTheme } from "next-themes";
 import {
   AlertCircle,
   ArrowRight,
@@ -23,8 +22,6 @@ import {
   Loader2,
   Lock,
   Mail,
-  Moon,
-  Sun,
   WifiOff,
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -36,9 +33,9 @@ import { useT } from "@/lib/i18n/react";
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
 const NETWORK_ERROR_MESSAGE =
-  "Network error - unable to reach the server. Check your internet connection and try again.";
+"Network error - unable to reach the server. Check your internet connection and try again.";
 const OFFLINE_ERROR_MESSAGE =
-  "You appear to be offline. Check your internet connection and try again.";
+"You appear to be offline. Check your internet connection and try again.";
 
 const REMEMBER_KEY = "msf-login-remember";
 const REMEMBER_USER_KEY = "msf-login-username";
@@ -61,8 +58,8 @@ interface TurnstileWidget {
       sitekey: string;
       size: string;
       callback: (token: string) => void;
-      "expired-callback": () => void;
-      "error-callback": () => void;
+"expired-callback": () => void;
+"error-callback": () => void;
     },
   ) => string;
   reset: (widgetId: string) => void;
@@ -95,8 +92,8 @@ function useTurnstile(containerRef: React.RefObject<HTMLDivElement | null>) {
         sitekey: TURNSTILE_SITE_KEY,
         size: "flexible",
         callback: (value) => setToken(value),
-        "expired-callback": () => setToken(null),
-        "error-callback": () => setToken(null),
+"expired-callback": () => setToken(null),
+"error-callback": () => setToken(null),
       });
     };
 
@@ -108,7 +105,7 @@ function useTurnstile(containerRef: React.RefObject<HTMLDivElement | null>) {
 
     const script = document.createElement("script");
     script.src =
-      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+"https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
     script.onload = renderWidget;
     document.head.appendChild(script);
@@ -132,8 +129,6 @@ interface LoginPageProps {
 
 export default function LoginPage(_props: LoginPageProps) {
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const t = useT();
 
@@ -174,7 +169,6 @@ export default function LoginPage(_props: LoginPageProps) {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setMounted(true);
       setNow(new Date());
     }, 0);
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -315,42 +309,31 @@ export default function LoginPage(_props: LoginPageProps) {
     }
   };
 
-  const isDark = mounted && resolvedTheme === "dark";
   const year = new Date().getFullYear();
 
   return (
     <main
       data-login-page
-      className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#1E9FDB_0%,#0A74B0_100%)] p-4 font-sans dark:bg-[linear-gradient(135deg,#0b3d5e_0%,#06283d_100%)]"
+      className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#1E9FDB_0%,#0A74B0_100%)] p-4 font-sans"
     >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.14]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.7) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.7) 1px, transparent 1px)",
+"linear-gradient(to right, rgba(255,255,255,0.7) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.7) 1px, transparent 1px)",
           backgroundSize: "40px 40px",
         }}
-      />
-
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-        <LanguageSwitcher className="h-[34px] border-0 bg-white/25 text-white backdrop-blur-sm hover:bg-white/35 hover:text-white dark:bg-white/10 dark:hover:bg-white/20" />
-        <button
-          type="button"
-          onClick={() => setTheme(isDark ? "light" : "dark")}
-          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-white/25 text-white backdrop-blur-sm transition hover:bg-white/35 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none dark:bg-white/10 dark:hover:bg-white/20"
-        >
-          {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-        </button>
+      />      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <LanguageSwitcher className="h-[34px] border-0 bg-white/25 text-white backdrop-blur-sm hover:bg-white/35 hover:text-white" />
       </div>
 
-      <div
-        className={`relative z-10 w-full max-w-[436px] rounded-[28px] border-2 border-[#1B7DB8] bg-white px-8 py-8 shadow-[0_20px_50px_-20px_rgba(10,50,90,0.45)] sm:px-9 dark:border-[#1B7DB8]/70 dark:bg-slate-900 dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)] ${isAndroid ? "android-login-card" : ""}`}
+<div
+        className={`relative z-10 w-full max-w-[436px] rounded-[28px] border-2 border-[#1B7DB8] bg-white px-8 py-8 shadow-[0_20px_50px_-20px_rgba(10,50,90,0.45)] sm:px-9 ${isAndroid ? "android-login-card" : ""}`}
       >
         <div className="flex flex-col items-center text-center">
           <div
-            className="text-[14px] font-bold tracking-[0.18em] text-slate-700 tabular-nums dark:text-slate-200"
+            className="text-[14px] font-bold tracking-[0.18em] text-slate-700 tabular-nums"
             suppressHydrationWarning
           >
             {now ? formatClock(now) : "00 : 00 : 00"}
@@ -368,10 +351,10 @@ export default function LoginPage(_props: LoginPageProps) {
           </div>
 
           <div className="mt-3 space-y-0.5">
-            <p className="text-[12px] leading-tight font-bold text-slate-800 dark:text-slate-100">
+            <p className="text-[12px] leading-tight font-bold text-slate-800">
               የመተሐራ ስኳር ፋብሪካ
             </p>
-            <p className="text-[12px] leading-tight font-bold text-slate-800 dark:text-slate-100">
+            <p className="text-[12px] leading-tight font-bold text-slate-800">
               የንብረትና የቤት አስተዳደር ፖርታል
             </p>
           </div>
@@ -379,11 +362,11 @@ export default function LoginPage(_props: LoginPageProps) {
 
         <div className="mt-6 space-y-3">
           {!isOnline && (
-            <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-              <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+            <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+              <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
               <div className="flex-1">
                 <p className="font-medium">{t("login.offline")}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500">
                   {t("login.offlineDesc")}
                 </p>
               </div>
@@ -401,7 +384,7 @@ export default function LoginPage(_props: LoginPageProps) {
             <div
               role="alert"
               aria-live="polite"
-              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <p>{error}</p>
@@ -414,7 +397,7 @@ export default function LoginPage(_props: LoginPageProps) {
             <div className="space-y-1.5">
               <label
                 htmlFor="username"
-                className="block text-[14px] font-semibold text-slate-700 dark:text-slate-200"
+                className="block text-[14px] font-semibold text-slate-700 "
               >
                 {t("login.username")}
               </label>
@@ -432,7 +415,7 @@ export default function LoginPage(_props: LoginPageProps) {
                   onChange={handleChange}
                   onKeyDown={handleUsernameKeyDown}
                   disabled={isLoading}
-                  className="h-11 w-full rounded-[16px] border-2 border-[#C5D3E3] bg-[#F3F6FA] pr-4 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-[#0A6396] focus:bg-white focus:ring-4 focus:ring-[#0A6396]/15 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:focus:border-[#1B7DB8] dark:focus:bg-slate-800 dark:focus:ring-[#1B7DB8]/20"
+                  className="h-11 w-full rounded-[16px] border-2 border-[#C5D3E3] bg-[#F3F6FA] pr-4 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-[#0A6396] focus:bg-white focus:ring-4 focus:ring-[#0A6396]/15 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -440,7 +423,7 @@ export default function LoginPage(_props: LoginPageProps) {
             <div className="space-y-1.5">
               <label
                 htmlFor="password"
-                className="block text-[14px] font-semibold text-slate-700 dark:text-slate-200"
+                className="block text-[14px] font-semibold text-slate-700 "
               >
                 {t("login.password")}
               </label>
@@ -457,14 +440,14 @@ export default function LoginPage(_props: LoginPageProps) {
                   onChange={handleChange}
                   onKeyDown={handlePasswordKeyDown}
                   disabled={isLoading}
-                  className="h-11 w-full rounded-[16px] border-2 border-[#C5D3E3] bg-[#F3F6FA] pr-11 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-[#0A6396] focus:bg-white focus:ring-4 focus:ring-[#0A6396]/15 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:focus:border-[#1B7DB8] dark:focus:bg-slate-800 dark:focus:ring-[#1B7DB8]/20"
+                  className="h-11 w-full rounded-[16px] border-2 border-[#C5D3E3] bg-[#F3F6FA] pr-11 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-[#0A6396] focus:bg-white focus:ring-4 focus:ring-[#0A6396]/15 disabled:opacity-60"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((visible) => !visible)}
                   disabled={isLoading}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-2.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200/60 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-[#0A6396]/40 focus-visible:outline-none disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                  className="absolute top-1/2 right-2.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200/60 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-[#0A6396]/40 focus-visible:outline-none disabled:opacity-50"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -481,13 +464,13 @@ export default function LoginPage(_props: LoginPageProps) {
           )}
 
           <div className="mt-5 flex items-center justify-between gap-4">
-            <label className="flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-slate-800 select-none dark:text-slate-200">
+            <label className="flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-slate-800 select-none ">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
                 disabled={isLoading}
-                className="h-[18px] w-[18px] cursor-pointer rounded-[4px] border border-slate-300 accent-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:outline-none dark:border-slate-500"
+                className="h-[18px] w-[18px] cursor-pointer rounded-[4px] border border-slate-300 accent-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:outline-none "
               />
               <span>{t("login.rememberMe")}</span>
             </label>
@@ -567,13 +550,13 @@ export default function LoginPage(_props: LoginPageProps) {
         </form>
 
         <footer className="mt-6 space-y-2 text-center">
-          <div className="flex items-center justify-center gap-1.5 text-[12px] text-slate-500 dark:text-slate-400">
-            <Building2 className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+          <div className="flex items-center justify-center gap-1.5 text-[12px] text-slate-500">
+            <Building2 className="h-3.5 w-3.5 text-slate-400 " />
             <span>© {year} Metahara Sugar Factory</span>
           </div>
           <SiteFooterLinks
-            className="text-[12px] text-slate-500 dark:text-slate-400"
-            linkClassName="hover:underline hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 rounded"
+            className="text-[12px] text-slate-500"
+            linkClassName="hover:underline hover:text-slate-700  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 rounded"
           />
           {isAndroid && (
             <p className="text-[11px] font-semibold tracking-[0.02em] text-slate-500">

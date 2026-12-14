@@ -26,11 +26,11 @@ interface Wish {
 }
 
 const tones: Record<Tone, string> = {
-  warning: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  warning: "bg-amber-500/10 text-amber-600 ",
   danger: "bg-destructive/10 text-destructive",
-  brass: "bg-brass-500/10 text-brass-600 dark:text-brass-300",
-  navy: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-  success: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  brass: "bg-brass-500/10 text-brass-600 ",
+  navy: "bg-sky-500/10 text-sky-600 ",
+  success: "bg-emerald-500/10 text-emerald-600 ",
 };
 
 interface WishlistPanelProps {

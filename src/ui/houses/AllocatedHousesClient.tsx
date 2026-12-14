@@ -299,7 +299,7 @@ export default function AllocatedHousesClient({
               Occupancy: {item.house?.occupancyStatus ?? "—"}
             </span>
             {item.awaitingHandback && (
-              <span className="text-[10px] font-medium text-amber-700 dark:text-amber-300">
+              <span className="text-[10px] font-medium text-amber-700 ">
                 Awaiting handback inspection
               </span>
             )}

@@ -51,31 +51,31 @@ export default function RecentActivity({ activities }: RecentActivityProps) {
     switch (action) {
       case "ALLOCATE":
         return (
-          <Badge className="border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400">
+          <Badge className="border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700   ">
             Approve / Allocated
           </Badge>
         );
       case "REASSIGN":
         return (
-          <Badge className="border-blue-300 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-400">
+          <Badge className="border-blue-300 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700   ">
             Reassign
           </Badge>
         );
       case "RELEASE":
         return (
-          <Badge className="border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400">
+          <Badge className="border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700   ">
             Released / Vacated
           </Badge>
         );
       case "SKIP":
         return (
-          <Badge className="border-purple-300 bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700 dark:border-purple-800 dark:bg-purple-950/40 dark:text-purple-400">
+          <Badge className="border-purple-300 bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700   ">
             Skipped
           </Badge>
         );
       case "DEFER":
         return (
-          <Badge className="border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-400">
+          <Badge className="border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700   ">
             Deferred
           </Badge>
         );

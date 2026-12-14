@@ -69,13 +69,13 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4 py-12 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4 py-12   ">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-100/30 via-transparent to-transparent dark:from-blue-900/10"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-100/30 via-transparent to-transparent "
       />
 
-      <div className="relative z-10 w-full max-w-[480px] space-y-6 rounded-2xl border border-slate-200 bg-white px-8 py-10 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/70 dark:shadow-black/50">
+      <div className="relative z-10 w-full max-w-[480px] space-y-6 rounded-2xl border border-slate-200 bg-white px-8 py-10 shadow-xl backdrop-blur-xl   ">
         {/* Logo + Branding */}
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-green-700 to-emerald-600 p-1.5 shadow-lg shadow-green-900/30">
@@ -89,20 +89,20 @@ export default function RegisterForm() {
             />
           </div>
           <div className="space-y-0.5">
-            <p className="text-[11px] font-bold tracking-[0.18em] text-green-700 uppercase dark:text-green-400">
+            <p className="text-[11px] font-bold tracking-[0.18em] text-green-700 uppercase ">
               Metahara Sugar Factory
             </p>
-            <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+            <h1 className="text-lg font-bold text-slate-800 ">
               Asset &amp; House Portal
             </h1>
           </div>
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+          <h2 className="text-xl font-bold text-slate-800 ">
             Create an account
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 ">
             Register to start tracking assets
           </p>
         </div>
@@ -112,7 +112,7 @@ export default function RegisterForm() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="firstname"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-slate-700 "
               >
                 First Name
               </Label>
@@ -125,13 +125,13 @@ export default function RegisterForm() {
                 onChange={handleChange}
                 disabled={isLoading}
                 required
-                className="dark:border-slate-700 dark:bg-slate-800/60"
+                className=" "
               />
             </div>
             <div className="space-y-1.5">
               <Label
                 htmlFor="lastname"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-slate-700 "
               >
                 Last Name
               </Label>
@@ -144,7 +144,7 @@ export default function RegisterForm() {
                 onChange={handleChange}
                 disabled={isLoading}
                 required
-                className="dark:border-slate-700 dark:bg-slate-800/60"
+                className=" "
               />
             </div>
           </div>
@@ -152,7 +152,7 @@ export default function RegisterForm() {
           <div className="space-y-1.5">
             <Label
               htmlFor="email"
-              className="text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="text-sm font-medium text-slate-700 "
             >
               Email
             </Label>
@@ -166,14 +166,14 @@ export default function RegisterForm() {
               disabled={isLoading}
               required
               autoComplete="email"
-              className="dark:border-slate-700 dark:bg-slate-800/60"
+              className=" "
             />
           </div>
 
           <div className="space-y-1.5">
             <Label
               htmlFor="organization"
-              className="text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="text-sm font-medium text-slate-700 "
             >
               Organisation
             </Label>
@@ -186,14 +186,14 @@ export default function RegisterForm() {
               onChange={handleChange}
               disabled={isLoading}
               required
-              className="dark:border-slate-700 dark:bg-slate-800/60"
+              className=" "
             />
           </div>
 
           <div className="space-y-1.5">
             <Label
               htmlFor="username"
-              className="text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="text-sm font-medium text-slate-700 "
             >
               Username
             </Label>
@@ -207,14 +207,14 @@ export default function RegisterForm() {
               disabled={isLoading}
               required
               autoComplete="username"
-              className="dark:border-slate-700 dark:bg-slate-800/60"
+              className=" "
             />
           </div>
 
           <div className="space-y-1.5">
             <Label
               htmlFor="password"
-              className="text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="text-sm font-medium text-slate-700 "
             >
               Password
             </Label>
@@ -229,14 +229,14 @@ export default function RegisterForm() {
               required
               minLength={12}
               autoComplete="new-password"
-              className="dark:border-slate-700 dark:bg-slate-800/60"
+              className=" "
             />
           </div>
 
           <div className="space-y-1.5">
             <Label
               htmlFor="confirmPassword"
-              className="text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="text-sm font-medium text-slate-700 "
             >
               Confirm Password
             </Label>
@@ -251,14 +251,14 @@ export default function RegisterForm() {
               required
               minLength={12}
               autoComplete="new-password"
-              className="dark:border-slate-700 dark:bg-slate-800/60"
+              className=" "
             />
           </div>
 
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700   "
             >
               {error}
             </div>
@@ -267,7 +267,7 @@ export default function RegisterForm() {
           <Button
             type="submit"
             size="lg"
-            className="w-full bg-green-700 font-semibold tracking-wide hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-700"
+            className="w-full bg-green-700 font-semibold tracking-wide hover:bg-green-800  "
             disabled={isLoading}
           >
             {isLoading ? (
@@ -280,11 +280,11 @@ export default function RegisterForm() {
             )}
           </Button>
 
-          <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-center text-sm text-slate-500 ">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-semibold text-green-700 hover:underline dark:text-green-400"
+              className="font-semibold text-green-700 hover:underline "
             >
               Sign in
             </Link>

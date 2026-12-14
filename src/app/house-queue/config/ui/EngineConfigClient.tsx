@@ -256,11 +256,11 @@ function fmtTime(iso: string | null | undefined): string {
 
 function BlastBadge({ radius }: { radius: string }) {
   const styles: Record<string, string> = {
-    LOW: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
-    MEDIUM: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
-    HIGH: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
+    LOW: "bg-emerald-100 text-emerald-700  ",
+    MEDIUM: "bg-blue-100 text-blue-700  ",
+    HIGH: "bg-amber-100 text-amber-700  ",
     CRITICAL:
-      "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400",
+      "bg-rose-100 text-rose-700  ",
   };
   return (
     <Badge variant="outline" className={`gap-1 ${styles[radius] ?? ""}`}>
@@ -992,7 +992,7 @@ export default function EngineConfigClient() {
         drop the edits, so say so rather than letting the user discover it.
       */}
       {isDirty && state.publishGate.hasPublishableChanges && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800   ">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             The saved draft has changes waiting to be published, and you also

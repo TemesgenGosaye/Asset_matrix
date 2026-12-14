@@ -411,7 +411,7 @@ export default function SearchableCombobox({
           // Unselected + unhovered
           !isActive && "hover:bg-primary hover:text-primary-foreground",
           // Legacy warning tint (only when not active)
-          opt.isLegacy && !isActive && "text-amber-800 dark:text-amber-300",
+          opt.isLegacy && !isActive && "text-amber-800 ",
         )}
       >
         {/* Check mark */}
@@ -456,7 +456,7 @@ export default function SearchableCombobox({
                 "combobox-badge shrink-0 rounded px-1 py-0.5 text-[10px] font-semibold",
                 isActive
                   ? "bg-primary-foreground/20 text-primary-foreground"
-                  : "bg-amber-500/20 text-amber-700 dark:text-amber-300",
+                  : "bg-amber-500/20 text-amber-700 ",
               )}
             >
               Current
@@ -472,7 +472,7 @@ export default function SearchableCombobox({
                 "combobox-badge rounded px-1.5 py-0.5 text-[10px] font-semibold",
                 isActive
                   ? "bg-primary-foreground/20 text-primary-foreground"
-                  : "bg-amber-500/20 text-amber-700 dark:text-amber-300",
+                  : "bg-amber-500/20 text-amber-700 ",
               )}
             >
               Legacy
@@ -550,14 +550,14 @@ export default function SearchableCombobox({
                   !selectedOption.isCurrent &&
                   "border-primary/40 bg-primary/5 text-primary",
                 (selectedOption?.isLegacy || selectedOption?.isCurrent) &&
-                  "border-amber-500/60 bg-amber-500/5 text-amber-900 dark:text-amber-200",
+                  "border-amber-500/60 bg-amber-500/5 text-amber-900 ",
               )}
             >
               <span className="truncate pr-4">
                 {selectedOption ? (
                   <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
                     {(selectedOption.isLegacy || selectedOption.isCurrent) && (
-                      <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-bold tracking-wider text-amber-700 uppercase dark:text-amber-300">
+                      <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-bold tracking-wider text-amber-700 uppercase ">
                         Current (not in list)
                       </span>
                     )}
@@ -803,9 +803,9 @@ export default function SearchableCombobox({
 
             {/* Near-duplicate warning */}
             {createWarning && (
-              <div className="space-y-2 rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
+              <div className="space-y-2 rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-xs text-amber-900 ">
                 <div className="flex items-center gap-2 font-medium">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 " />
                   <span>Possible duplicate detected</span>
                 </div>
                 <p>{createWarning}</p>

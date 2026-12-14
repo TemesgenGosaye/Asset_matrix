@@ -166,7 +166,7 @@ export function QueueDetailsDialog({
         </div>
 
         {row.note && (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700   ">
             Note: {row.note}
           </p>
         )}

@@ -127,7 +127,7 @@ export default function HouseQueueHelpClient() {
         <div className="rounded-xl border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Engine A Criteria</span>
-            <Scale className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+            <Scale className="h-4 w-4 text-purple-600 " />
           </div>
           <div className="mt-2 text-xl font-bold">4 MCDA Weights</div>
           <p className="text-[11px] text-muted-foreground">Seniority, Family, Disability, Diversity</p>
@@ -135,7 +135,7 @@ export default function HouseQueueHelpClient() {
         <div className="rounded-xl border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Engine B Logic</span>
-            <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <Target className="h-4 w-4 text-emerald-600 " />
           </div>
           <div className="mt-2 text-xl font-bold">Deterministic</div>
           <p className="text-[11px] text-muted-foreground">Regular &gt; Guest, ordered by location</p>
@@ -143,7 +143,7 @@ export default function HouseQueueHelpClient() {
         <div className="rounded-xl border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Decision Authority</span>
-            <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <ShieldCheck className="h-4 w-4 text-blue-600 " />
           </div>
           <div className="mt-2 text-xl font-bold">Single Ledger</div>
           <p className="text-[11px] text-muted-foreground">100% auditable decisions & receipts</p>
@@ -224,7 +224,7 @@ export default function HouseQueueHelpClient() {
                 {/* Engine B Box */}
                 <div className="rounded-xl border bg-card p-5 space-y-3 shadow-xs">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 ">
                       <Building2 className="h-5 w-5" />
                     </div>
                     <div>
@@ -400,7 +400,7 @@ export default function HouseQueueHelpClient() {
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="rounded-xl border bg-card p-4 space-y-1.5 shadow-xs">
                   <div className="flex items-center gap-2 font-medium text-sm text-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 " />
                     Active House Request
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -409,7 +409,7 @@ export default function HouseQueueHelpClient() {
                 </div>
                 <div className="rounded-xl border bg-card p-4 space-y-1.5 shadow-xs">
                   <div className="flex items-center gap-2 font-medium text-sm text-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 " />
                     Active Employment
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -418,7 +418,7 @@ export default function HouseQueueHelpClient() {
                 </div>
                 <div className="rounded-xl border bg-card p-4 space-y-1.5 shadow-xs">
                   <div className="flex items-center gap-2 font-medium text-sm text-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 " />
                     No Active Allocation
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -472,10 +472,10 @@ export default function HouseQueueHelpClient() {
                 <div className="rounded-xl border bg-card p-4 space-y-2 shadow-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-sm font-semibold">
-                      <Heart className="h-4 w-4 text-pink-600 dark:text-pink-400" />
+                      <Heart className="h-4 w-4 text-pink-600 " />
                       Family Need
                     </div>
-                    <Badge variant="secondary" className="font-bold text-xs bg-pink-500/10 text-pink-700 dark:text-pink-300">
+                    <Badge variant="secondary" className="font-bold text-xs bg-pink-500/10 text-pink-700 ">
                       25%
                     </Badge>
                   </div>
@@ -493,10 +493,10 @@ export default function HouseQueueHelpClient() {
                 <div className="rounded-xl border bg-card p-4 space-y-2 shadow-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-sm font-semibold">
-                      <Shield className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      <Shield className="h-4 w-4 text-purple-600 " />
                       Accessibility
                     </div>
-                    <Badge variant="secondary" className="font-bold text-xs bg-purple-500/10 text-purple-700 dark:text-purple-300">
+                    <Badge variant="secondary" className="font-bold text-xs bg-purple-500/10 text-purple-700 ">
                       20%
                     </Badge>
                   </div>
@@ -513,10 +513,10 @@ export default function HouseQueueHelpClient() {
                 <div className="rounded-xl border bg-card p-4 space-y-2 shadow-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-sm font-semibold">
-                      <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <User className="h-4 w-4 text-blue-600 " />
                       Diversity
                     </div>
-                    <Badge variant="secondary" className="font-bold text-xs bg-blue-500/10 text-blue-700 dark:text-blue-300">
+                    <Badge variant="secondary" className="font-bold text-xs bg-blue-500/10 text-blue-700 ">
                       15%
                     </Badge>
                   </div>
@@ -622,7 +622,7 @@ export default function HouseQueueHelpClient() {
               {/* Exclusion safety */}
               <div className="rounded-xl border bg-muted/30 p-5 space-y-3">
                 <h4 className="font-semibold text-sm flex items-center gap-2">
-                  <Ban className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  <Ban className="h-4 w-4 text-amber-600 " />
                   Automatic Vacancy Filtering & Anti-Double-Booking
                 </h4>
                 <div className="grid gap-3 sm:grid-cols-2 text-xs text-muted-foreground">

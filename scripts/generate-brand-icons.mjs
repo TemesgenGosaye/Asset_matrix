@@ -65,7 +65,7 @@ async function trimmedBadge() {
  * Square artwork for a given size.
  *
  * `contain` keeps the whole badge visible; the white plate behind it is what
- * keeps the yellow ring legible in dark mode, where the navbar background is
+ * keeps the yellow ring legible against the navbar background.
  * near-black.
  */
 function square(badge, size, { background = "#ffffff", png = PNG, alpha = false } = {}) {

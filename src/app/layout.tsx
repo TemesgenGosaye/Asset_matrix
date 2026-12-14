@@ -88,10 +88,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
-  ],
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }) {
@@ -102,10 +99,6 @@ export default async function RootLayout({ children }) {
   const initialSidebarCollapsed = sidebarPref?.value === "true";
 
   const chrome = await resolveChromeState();
-
-  // CSP nonce stamped by src/proxy.ts — passed to next-themes so its inline
-  // theme script carries the nonce under the production CSP.
-  const nonce = headersList.get("x-nonce") ?? undefined;
 
   // Pass initial pathname so AppShell can render correctly on first frame
   const pathname = new URL(
@@ -126,7 +119,7 @@ export default async function RootLayout({ children }) {
             <NativeSessionSync />
             <OfflineBanner />
             <ServiceWorkerRegistration />
-            <Providers nonce={nonce}>
+            <Providers>
               <UserPreferencesProvider>
                 {/*
                   Navigation visibility is seeded from the server so the sidebar's

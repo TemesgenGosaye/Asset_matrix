@@ -33,7 +33,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import ThemeSwitcher from "./ThemeSwitcher";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useT, type TranslateFn } from "@/lib/i18n/react";
 import { ASSISTANT_BRAND } from "@/lib/ai/brand";
@@ -550,7 +549,6 @@ const Navigation = React.memo(function Navigation({
             </Button>
 
             <LanguageSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
-            <ThemeSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

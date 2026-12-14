@@ -1614,7 +1614,7 @@ export default function AllocationReceiptPrint({
             <div className="bg-background flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2.5">
               <span className="text-sm font-semibold">
                 ከ{" "}
-                <span className="text-brass-600 dark:text-brass-300">
+                <span className="text-brass-600 ">
                   {detail.previousHouseNumber || houseNumber}
                 </span>
               </span>

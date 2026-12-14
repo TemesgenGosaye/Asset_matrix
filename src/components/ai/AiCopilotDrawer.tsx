@@ -623,7 +623,7 @@ export default function AiCopilotDrawer() {
               before asking anything, and what screen the answer will be about. */}
           <div className="border-border/60 bg-muted/40 flex items-center justify-between gap-3 border-t px-4 py-1.5">
             <p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-[11px]">
-              <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-600 " />
               <span className="truncate">
                 {locale === "am"
                   ? "ከድርጅትዎ መዝገብ ብቻ ይነበባል"
@@ -891,7 +891,7 @@ function EmptyState({
                   {group.label[locale]}
                 </h4>
                 {group.instant && (
-                  <span className="ml-auto inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.14em] text-emerald-600 uppercase dark:text-emerald-400">
+                  <span className="ml-auto inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.14em] text-emerald-600 uppercase ">
                     <Zap className="h-2.5 w-2.5" />
                     instant
                   </span>
@@ -926,7 +926,7 @@ function EmptyState({
       </div>
 
       <p className="text-muted-foreground/80 flex items-start gap-2 px-1 text-[11px] leading-relaxed">
-        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 " />
         {locale === "am"
           ? "ሁሉም መልስ ከድርጅትዎ መዝገብ ብቻ ይሰራል። ምንም ለውጥ ካለ፣ ከመረጃው በፊት ይጠይቅዎታል።"
           : "Every answer is drawn only from this organisation's records. Anything that would change a record is confirmed with you first."}
@@ -1188,7 +1188,7 @@ function TurnFooter({
           <ul className="border-border bg-muted/30 text-muted-foreground ml-2.5 space-y-0.5 rounded-lg border px-3 py-2 text-[11px]">
             {turn.tools!.map((label, i) => (
               <li key={`${label}-${i}`} className="flex items-center gap-1.5">
-                <Check className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <Check className="h-3 w-3 shrink-0 text-emerald-600 " />
                 {label}
               </li>
             ))}

@@ -50,7 +50,7 @@ export function AskMeriButton({
       title={`Ask ${ASSISTANT_BRAND.latin} — Ctrl+J`}
       aria-label={`Ask ${ASSISTANT_BRAND.latin}: ${question}`}
       className={cn(
-        "text-primary hover:text-primary dark:text-primary gap-1.5",
+        "text-primary hover:text-primary  gap-1.5",
         className,
       )}
     >

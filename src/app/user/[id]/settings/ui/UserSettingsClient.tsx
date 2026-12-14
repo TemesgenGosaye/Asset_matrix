@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -15,11 +15,6 @@ import { Separator } from "@/components/ui/separator";
 import { notify } from "@/lib/feedback/notify";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
-import {
-  DEFAULT_THEME_ID,
-  SYSTEM_THEME_ID,
-  normalizeThemeId,
-} from "@/lib/themes";
 
 interface UserSettingsClientProps {
   user: {
@@ -29,7 +24,6 @@ interface UserSettingsClientProps {
     email: string | null;
   };
   preferences: {
-    theme: string;
     locale: string;
     timezone: string;
     currency: string;
@@ -38,11 +32,6 @@ interface UserSettingsClientProps {
     pageSize: number;
   };
 }
-
-const THEMES = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
 
 const LOCALES = [
   { value: "en", label: "English" },
@@ -74,39 +63,13 @@ const NUMBER_FORMATS = [
 
 const PAGE_SIZES = ["10", "20", "50", "100"];
 
-/**
- * Resolve the stored theme onto one of the two selectable themes.
- *
- * The picker only offers Light and Dark, but a stored preference can still be
- * the `system` sentinel ("follow the operating system"). Only the browser knows
- * the OS preference, so the sentinel is resolved here - on the client - into the
- * appearance the user is actually looking at.
- */
-function useResolvedThemeId(stored: string): string {
-  const [resolved, setResolved] = useState(DEFAULT_THEME_ID);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () =>
-      setResolved(normalizeThemeId(stored, media.matches ? "dark" : "light"));
-
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [stored]);
-
-  return resolved;
-}
-
 export default function UserSettingsClient({
   user,
   preferences,
 }: UserSettingsClientProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const resolvedTheme = useResolvedThemeId(preferences.theme);
   const [form, setForm] = useState({
-    theme: preferences.theme,
     locale: preferences.locale,
     timezone: preferences.timezone,
     currency: preferences.currency,
@@ -154,29 +117,9 @@ export default function UserSettingsClient({
       <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <section className="border-default-200 rounded-lg border p-4">
           <h2 className="text-foreground-600 mb-3 text-sm font-semibold">
-            Appearance
+            Display
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="theme">Theme</Label>
-              <Select
-                value={
-                  form.theme === SYSTEM_THEME_ID ? resolvedTheme : form.theme
-                }
-                onValueChange={(v) => setForm((f) => ({ ...f, theme: v }))}
-              >
-                <SelectTrigger id="theme">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {THEMES.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
             <div>
               <Label htmlFor="pageSize">Default Page Size</Label>
               <Select

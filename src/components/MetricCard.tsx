@@ -47,68 +47,68 @@ export default function MetricCard({
       accentBar:
         "bg-gradient-to-r from-brass-400 via-brass-500 to-brass-600/50",
       cardGradient:
-        "from-brass-50/40 via-background to-background dark:from-brass-950/20",
+        "from-brass-50/40 via-background to-background ",
       iconBg:
-        "bg-gradient-to-br from-brass-500/15 to-brass-600/10 text-brass-600 dark:text-brass-300 border-brass-400/30 shadow-brass-500/10",
+        "bg-gradient-to-br from-brass-500/15 to-brass-600/10 text-brass-600  border-brass-400/30 shadow-brass-500/10",
       iconGlow: "group-hover:shadow-lg group-hover:shadow-brass-500/20",
       valueColor:
-        "text-foreground group-hover:text-brass-600 dark:group-hover:text-brass-400",
+        "text-foreground group-hover:text-brass-600 ",
       badgeStyle:
-        "bg-brass-50 dark:bg-brass-950/40 text-brass-700 dark:text-brass-300 border-brass-200 dark:border-brass-800",
+        "bg-brass-50  text-brass-700  border-brass-200 ",
       hoverBorder: "group-hover:border-brass-400/50",
     },
     navy: {
       accentBar: "bg-gradient-to-r from-blue-500 via-sky-500 to-blue-600/50",
       cardGradient:
-        "from-blue-50/40 via-background to-background dark:from-blue-950/20",
+        "from-blue-50/40 via-background to-background ",
       iconBg:
-        "bg-gradient-to-br from-blue-500/15 to-sky-600/10 text-blue-600 dark:text-blue-400 border-blue-400/30 shadow-blue-500/10",
+        "bg-gradient-to-br from-blue-500/15 to-sky-600/10 text-blue-600  border-blue-400/30 shadow-blue-500/10",
       iconGlow: "group-hover:shadow-lg group-hover:shadow-blue-500/20",
       valueColor:
-        "text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400",
+        "text-foreground group-hover:text-blue-600 ",
       badgeStyle:
-        "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800",
+        "bg-blue-50  text-blue-700  border-blue-200 ",
       hoverBorder: "group-hover:border-blue-400/50",
     },
     warning: {
       accentBar:
         "bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600/50",
       cardGradient:
-        "from-amber-50/40 via-background to-background dark:from-amber-950/20",
+        "from-amber-50/40 via-background to-background ",
       iconBg:
-        "bg-gradient-to-br from-amber-500/15 to-amber-600/10 text-amber-600 dark:text-amber-400 border-amber-400/30 shadow-amber-500/10",
+        "bg-gradient-to-br from-amber-500/15 to-amber-600/10 text-amber-600  border-amber-400/30 shadow-amber-500/10",
       iconGlow: "group-hover:shadow-lg group-hover:shadow-amber-500/20",
       valueColor:
-        "text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-500",
+        "text-foreground group-hover:text-amber-600 ",
       badgeStyle:
-        "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+        "bg-amber-50  text-amber-700  border-amber-200 ",
       hoverBorder: "group-hover:border-amber-400/50",
     },
     destructive: {
       accentBar: "bg-gradient-to-r from-rose-500 via-rose-500 to-rose-600/50",
       cardGradient:
-        "from-rose-50/40 via-background to-background dark:from-rose-950/20",
+        "from-rose-50/40 via-background to-background ",
       iconBg:
-        "bg-gradient-to-br from-rose-500/15 to-rose-600/10 text-rose-600 dark:text-rose-400 border-rose-400/30 shadow-rose-500/10",
+        "bg-gradient-to-br from-rose-500/15 to-rose-600/10 text-rose-600  border-rose-400/30 shadow-rose-500/10",
       iconGlow: "group-hover:shadow-lg group-hover:shadow-rose-500/20",
       valueColor:
-        "text-foreground group-hover:text-rose-600 dark:group-hover:text-rose-400",
+        "text-foreground group-hover:text-rose-600 ",
       badgeStyle:
-        "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900",
+        "bg-rose-50  text-rose-700  border-rose-200 ",
       hoverBorder: "group-hover:border-rose-400/50",
     },
     success: {
       accentBar:
         "bg-gradient-to-r from-emerald-500 via-emerald-500 to-emerald-600/50",
       cardGradient:
-        "from-emerald-50/40 via-background to-background dark:from-emerald-950/20",
+        "from-emerald-50/40 via-background to-background ",
       iconBg:
-        "bg-gradient-to-br from-emerald-500/15 to-emerald-600/10 text-emerald-600 dark:text-emerald-400 border-emerald-400/30 shadow-emerald-500/10",
+        "bg-gradient-to-br from-emerald-500/15 to-emerald-600/10 text-emerald-600  border-emerald-400/30 shadow-emerald-500/10",
       iconGlow: "group-hover:shadow-lg group-hover:shadow-emerald-500/20",
       valueColor:
-        "text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400",
+        "text-foreground group-hover:text-emerald-600 ",
       badgeStyle:
-        "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+        "bg-emerald-50  text-emerald-700  border-emerald-200 ",
       hoverBorder: "group-hover:border-emerald-400/50",
     },
     default: {
@@ -237,11 +237,11 @@ export default function MetricCard({
                   "flex items-center gap-1 text-xs font-semibold",
                   (trend.positiveIsGood ?? true)
                     ? trend.value >= 0
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-rose-600 dark:text-rose-400"
+                      ? "text-emerald-600 "
+                      : "text-rose-600 "
                     : trend.value <= 0
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-rose-600 dark:text-rose-400",
+                      ? "text-emerald-600 "
+                      : "text-rose-600 ",
                 )}
               >
                 {trend.value >= 0 ? (

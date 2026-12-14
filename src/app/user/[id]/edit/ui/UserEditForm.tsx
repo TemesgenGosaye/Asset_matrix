@@ -652,7 +652,7 @@ export default function UserEditForm({
                     !passwordEntered
                       ? "text-muted-foreground"
                       : form.password.length >= MIN_PASSWORD_LENGTH
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-emerald-600 "
                         : "text-destructive"
                   }`}
                 >
@@ -712,7 +712,7 @@ export default function UserEditForm({
                       : passwordEntered &&
                           confirmPassword.length > 0 &&
                           form.password === confirmPassword
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-emerald-600 "
                         : "text-muted-foreground"
                   }`}
                 >

@@ -117,9 +117,9 @@ export function ProviderStatus({ className }: ProviderStatusProps = {}) {
     ? "border-border text-muted-foreground"
     : healthy
       ? kind === "local"
-        ? "border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-        : "border-primary/30 text-primary dark:text-primary"
-      : "border-amber-500/40 text-amber-600 dark:text-amber-400";
+        ? "border-emerald-500/30 text-emerald-600 "
+        : "border-primary/30 text-primary "
+      : "border-amber-500/40 text-amber-600 ";
 
   return (
     <div className={cn("relative", className)}>
@@ -188,7 +188,7 @@ export function ProviderStatus({ className }: ProviderStatusProps = {}) {
             </div>
 
             {status?.setupHint && (
-              <p className="mt-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">
+              <p className="mt-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] leading-relaxed text-amber-700 ">
                 {status.setupHint}
               </p>
             )}
@@ -228,11 +228,11 @@ export function ProviderStatus({ className }: ProviderStatusProps = {}) {
                           <X className="h-3.5 w-3.5" />
                         </span>
                       ) : health?.ok ? (
-                        <span className="shrink-0 text-emerald-600 dark:text-emerald-400">
+                        <span className="shrink-0 text-emerald-600 ">
                           <Check className="h-3.5 w-3.5" />
                         </span>
                       ) : (
-                        <span className="shrink-0 text-amber-600 dark:text-amber-400">
+                        <span className="shrink-0 text-amber-600 ">
                           <AlertTriangle className="h-3.5 w-3.5" />
                         </span>
                       )}
@@ -250,12 +250,12 @@ export function ProviderStatus({ className }: ProviderStatusProps = {}) {
                       health &&
                       !health.ok &&
                       health.detail && (
-                        <p className="mt-1 text-[10px] text-amber-600 dark:text-amber-400">
+                        <p className="mt-1 text-[10px] text-amber-600 ">
                           {health.detail}
                         </p>
                       )}
                     {slot.configured && health?.ok && (
-                      <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400">
+                      <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-emerald-600 ">
                         <Activity className="h-2.5 w-2.5" />
                         {health.latencyMs} ms
                       </p>

@@ -12,12 +12,12 @@ import {
 
 export const CATEGORY_COLORS: Record<string, string> = {
   Staff:
-    "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800",
-  A: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
-  B: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800",
-  C: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
-  D: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
-  E: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800",
+    "bg-sky-500/10 text-sky-700  border-sky-200 ",
+  A: "bg-indigo-500/10 text-indigo-700  border-indigo-200 ",
+  B: "bg-cyan-500/10 text-cyan-700  border-cyan-200 ",
+  C: "bg-emerald-500/10 text-emerald-700  border-emerald-200 ",
+  D: "bg-amber-500/10 text-amber-700  border-amber-200 ",
+  E: "bg-slate-500/10 text-slate-700  border-slate-200 ",
 };
 
 const CATEGORY_ORDER = ["Staff", "A", "B", "C", "D", "E"] as const;
@@ -55,45 +55,45 @@ export const QUEUE_STATUS_META: Record<
   not_eligible: { variant: "outline" },
   waiting: {
     variant: "warning",
-    className: "bg-amber-50 dark:bg-amber-950/40",
+    className: "bg-amber-50 ",
   },
   no_house_available: {
     variant: "secondary",
-    className: "bg-amber-50 dark:bg-amber-950/40",
+    className: "bg-amber-50 ",
   },
   ready_for_allocation: {
     variant: "success",
-    className: "bg-emerald-50 dark:bg-emerald-950/40",
+    className: "bg-emerald-50 ",
   },
   allocated: {
     variant: "default",
-    className: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+    className: "bg-blue-500/10 text-blue-700 ",
   },
   release_pending: {
     variant: "warning",
     className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+      "bg-amber-500/10 text-amber-700  border-amber-200 ",
   },
   RELEASE_PENDING: {
     variant: "warning",
     className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+      "bg-amber-500/10 text-amber-700  border-amber-200 ",
   },
   skipped: {
     variant: "destructive",
-    className: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+    className: "bg-rose-500/10 text-rose-700 ",
   },
   deferred: {
     variant: "warning",
-    className: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    className: "bg-amber-500/10 text-amber-700 ",
   },
   released: {
     variant: "secondary",
-    className: "bg-slate-500/10 text-slate-700 dark:text-slate-300",
+    className: "bg-slate-500/10 text-slate-700 ",
   },
   terminated: {
     variant: "secondary",
-    className: "bg-zinc-500/10 text-zinc-700 dark:text-zinc-300",
+    className: "bg-zinc-500/10 text-zinc-700 ",
   },
 };
 
@@ -134,22 +134,22 @@ export const HOUSEHOLD_STATUS_META: Record<
   Active: {
     label: "Active",
     className:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+      "bg-emerald-500/10 text-emerald-700  border-emerald-200 ",
   },
   Inactive: {
     label: "Inactive",
     className:
-      "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800",
+      "bg-rose-500/10 text-rose-700  border-rose-200 ",
   },
   PendingInspection: {
     label: "Pending Inspection",
     className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+      "bg-amber-500/10 text-amber-700  border-amber-200 ",
   },
   UnderMaintenance: {
     label: "Under Maintenance",
     className:
-      "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800",
+      "bg-violet-500/10 text-violet-700  border-violet-200 ",
   },
 };
 

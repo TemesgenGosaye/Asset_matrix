@@ -1524,7 +1524,7 @@ export default function FixedAssetRegisterClient({
       )}
 
       {notice && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2 text-sm text-emerald-700 dark:text-emerald-300">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2 text-sm text-emerald-700 ">
           {notice}
         </div>
       )}

@@ -118,7 +118,7 @@ export function AssistantLauncher({ className }: AssistantLauncherProps) {
           "hover:bg-primary hover:shadow-lg",
           "active:scale-95",
           "focus-visible:ring-primary focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-          "dark:border-primary/50 dark:bg-primary dark:hover:bg-primary",
+          "  ",
         )}
       >
         {/* Attention ring — one slow pulse, and only until the assistant is used. */}

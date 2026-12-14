@@ -572,7 +572,7 @@ export default function HouseholdRegisterClient({
               ) : (
                 <Badge
                   variant="outline"
-                  className="w-fit gap-1 border-emerald-500 bg-emerald-50/80 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                  className="w-fit gap-1 border-emerald-500 bg-emerald-50/80 text-[11px] font-semibold text-emerald-700  "
                 >
                   <User className="h-3 w-3" />
                   Unassigned
@@ -747,7 +747,7 @@ export default function HouseholdRegisterClient({
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold text-emerald-600 ">
             {summary.active}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -777,7 +777,7 @@ export default function HouseholdRegisterClient({
             </span>
             <Package className="h-4 w-4 text-blue-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div className="mt-2 text-2xl font-bold text-blue-600 ">
             {summary.staff}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -792,7 +792,7 @@ export default function HouseholdRegisterClient({
             </span>
             <User className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div className="mt-2 text-2xl font-bold text-blue-600 ">
             {assignedSet.size}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -807,7 +807,7 @@ export default function HouseholdRegisterClient({
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold text-emerald-600 ">
             {Math.max(
               0,
               households.filter((h) => h.status === "Active").length -

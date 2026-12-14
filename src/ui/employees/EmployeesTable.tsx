@@ -816,11 +816,11 @@ export default function EmployeesTable({
             <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
               Active
             </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 ">
               <UserCheck className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 tabular-nums dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold text-emerald-600 tabular-nums ">
             {counts.active}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">
@@ -833,11 +833,11 @@ export default function EmployeesTable({
             <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
               On Leave
             </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20 dark:text-amber-400">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20 ">
               <CalendarClock className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600 tabular-nums dark:text-amber-400">
+          <div className="mt-2 text-2xl font-bold text-amber-600 tabular-nums ">
             {counts.onLeave}
           </div>
           <p className="text-muted-foreground mt-1 text-[11px]">

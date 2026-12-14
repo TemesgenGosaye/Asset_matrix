@@ -416,7 +416,7 @@ export default function AssetImportWizard({
         />
 
         {parseError && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-400">
+          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700  ">
             {parseError}
           </div>
         )}
@@ -594,7 +594,7 @@ export default function AssetImportWizard({
         )}
 
         {parseError && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-400">
+          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700  ">
             {parseError}
           </div>
         )}

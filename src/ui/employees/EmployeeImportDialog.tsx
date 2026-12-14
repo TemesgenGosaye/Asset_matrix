@@ -237,7 +237,7 @@ function EmployeeImportFields({
         case "score": {
           const s = row.score ?? row.recommendation?.projectedScore;
           return s !== null && s !== undefined ? (
-            <span className="font-semibold text-blue-600 dark:text-blue-400">
+            <span className="font-semibold text-blue-600 ">
               {Math.round(s * 100)}%
             </span>
           ) : (

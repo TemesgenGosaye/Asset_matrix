@@ -73,17 +73,17 @@ const REASON_META: Record<string, { label: string; className: string }> = {
   TRANSFER: {
     label: "Transfer",
     className:
-      "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800",
+      "bg-sky-500/10 text-sky-700  border-sky-200 ",
   },
   EMPLOYEE_LEAVE: {
     label: "Employee Leave",
     className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+      "bg-amber-500/10 text-amber-700  border-amber-200 ",
   },
   RETIREMENT: {
     label: "Retirement",
     className:
-      "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800",
+      "bg-slate-500/10 text-slate-700  border-slate-200 ",
   },
 };
 
@@ -416,7 +416,7 @@ export default function TerminatedHousesClient({
             </span>
             <DoorOpen className="h-4 w-4 text-sky-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-sky-600 dark:text-sky-400">
+          <div className="mt-2 text-2xl font-bold text-sky-600 ">
             {counts.TRANSFER}
           </div>
         </div>
@@ -427,7 +427,7 @@ export default function TerminatedHousesClient({
             </span>
             <UserMinus className="h-4 w-4 text-amber-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
+          <div className="mt-2 text-2xl font-bold text-amber-600 ">
             {counts.EMPLOYEE_LEAVE}
           </div>
         </div>
@@ -438,7 +438,7 @@ export default function TerminatedHousesClient({
             </span>
             <Building2 className="h-4 w-4 text-slate-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-slate-600 dark:text-slate-300">
+          <div className="mt-2 text-2xl font-bold text-slate-600 ">
             {counts.RETIREMENT}
           </div>
         </div>

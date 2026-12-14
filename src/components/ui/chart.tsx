@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils"
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES: { [key: string]: string } = {
   light: "",
-  dark: ".dark"
 }
 
 export type ChartConfig = {
@@ -17,7 +16,6 @@ export type ChartConfig = {
     color?: string;
     theme?: {
       light?: string;
-      dark?: string;
     };
   };
 };
