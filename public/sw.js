@@ -1,5 +1,5 @@
-const CACHE_NAME = 'asset-tracker-v6';
-const RSC_CACHE_NAME = 'asset-tracker-v6-rsc';
+const CACHE_NAME = 'asset-tracker-v7';
+const RSC_CACHE_NAME = 'asset-tracker-v7-rsc';
 const OFFLINE_URL = '/offline';
 
 // Last-resort document, rendered only when a navigation fails AND neither the

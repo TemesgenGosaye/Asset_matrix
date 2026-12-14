@@ -295,6 +295,7 @@
    * stays the single place that turns a token into a colour.
    */
   :root {
+    --header-h: 4rem;
     /* -- Light (default) ------------------------------------------- */
     --background: 0 0% 100%;
     --foreground: 220 9% 12%;

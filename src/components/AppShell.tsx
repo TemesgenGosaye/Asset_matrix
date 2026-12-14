@@ -1,5 +1,6 @@
-"use client";
+﻿"use client";
 
+import { useCallback, useState } from "react";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import Sidebar from "./Sidebar";
@@ -37,18 +38,7 @@ interface AppShellProps {
   children: React.ReactNode;
   initialSidebarCollapsed: boolean;
   initialPathname?: string;
-  /**
-   * The signed-in user's permission strings, resolved once on the server.
-   *
-   * Used only to decide which nav links to render. Every route re-checks its own
-   * permission via `requirePermission`, so a permission-gated link is a courtesy,
-   * never the enforcement.
-   */
   permissions?: string[];
-  /**
-   * Server-resolved admin flag. Passed to the nav so admin-only links are
-   * decided on the first paint rather than after `useSession()` resolves.
-   */
   isAdmin?: boolean;
 }
 
@@ -61,6 +51,30 @@ export default function AppShell({
 }: AppShellProps) {
   const clientPathname = usePathname();
   const pathname = clientPathname || initialPathname || "/";
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    if (typeof window === "undefined") return initialSidebarCollapsed;
+    const stored = window.localStorage.getItem("sidebar:collapsed");
+    return stored !== null ? stored === "true" : initialSidebarCollapsed;
+  });
+
+  const setCollapsed = useCallback((next: boolean) => {
+    setSidebarCollapsed(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("sidebar:collapsed", String(next));
+      document.cookie = `sidebar_collapsed=${next}; path=/; max-age=31536000`;
+    }
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("sidebar:collapsed", String(next));
+        document.cookie = `sidebar_collapsed=${next}; path=/; max-age=31536000`;
+      }
+      return next;
+    });
+  }, []);
 
   const isPublicRoute =
     pathname === "/" ||
@@ -73,32 +87,28 @@ export default function AppShell({
   return (
     <>
       <KeyboardShortcuts />
-      {/*
-        Outer shell. `bg-background` is the canvas and nothing else — the content
-        area is one flat surface, so the chrome around it has something definite
-        to contrast with.
-
-        The ambient radial this replaced (`from-blue-100/20 dark:from-blue-900/5`)
-        tinted the whole canvas toward blue, which meant the "page background"
-        was a fourth colour that matched neither the chrome nor the cards, and
-        never matched itself across the seven themes.
-      */}
-      <div className="bg-background relative flex h-screen overflow-hidden transition-colors duration-300">
-        <Sidebar
-          initialCollapsed={initialSidebarCollapsed}
-          permissions={permissions}
-          isAdmin={isAdmin}
+      <div className="bg-background relative flex h-screen flex-col overflow-hidden transition-colors duration-300">
+        <Navigation
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={toggleSidebar}
         />
-        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-          <Navigation />
-          <OfflineSyncIndicator />
-          <main
-            id="main-content"
-            className="bg-background flex-1 overflow-y-auto p-4 pb-20 transition-colors duration-300 md:p-8 md:pb-8"
-          >
-            <PageTransition>{children}</PageTransition>
-          </main>
-          <MobileNav permissions={permissions} isAdmin={isAdmin} />
+        <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
+          <Sidebar
+            collapsed={sidebarCollapsed}
+            onCollapsedChange={setCollapsed}
+            permissions={permissions}
+            isAdmin={isAdmin}
+          />
+          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+            <OfflineSyncIndicator />
+            <main
+              id="main-content"
+              className="bg-background flex-1 overflow-y-auto p-4 pb-20 transition-colors duration-300 md:p-8 md:pb-8"
+            >
+              <PageTransition>{children}</PageTransition>
+            </main>
+            <MobileNav permissions={permissions} isAdmin={isAdmin} />
+          </div>
         </div>
       </div>
       <OnboardingWizard />

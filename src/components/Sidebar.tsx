@@ -1,10 +1,8 @@
-"use client";
+﻿"use client";
 
-import React, { useEffect, useMemo, useState, useLayoutEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
@@ -16,7 +14,7 @@ import {
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@/components/ui/collapsible";
-import { PanelLeftClose, PanelRightOpen, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import SearchTypeahead from "./SearchTypeahead";
 import { useSession, type SessionUser } from "@/lib/auth-client";
 import {
@@ -30,39 +28,21 @@ import { useNavigationPreferences } from "@/contexts/NavigationPreferencesContex
 import { useNavLabel } from "@/lib/navigation/labels";
 import { useT } from "@/lib/i18n/react";
 import { cn } from "@/lib/utils";
-import { BrandLockup, BrandLogo } from "@/components/BrandLockup";
-import { BRAND_AM_ONE_LINE } from "@/lib/brand";
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-/**
- * Metahara Sugar Factory badge, generated from public/images/msflogo.jpg by
- * scripts/generate-brand-icons.mjs. Kept circular because the artwork is a
- * round seal — a rounded-rect mask would clip the green ring.
- *
- * Re-exported from `BrandLockup` so the whole app chrome shares one lockup
- * rather than three copies that can drift.
- */
-export { BrandLogo } from "@/components/BrandLockup";
 
 interface SidebarProps {
-  initialCollapsed?: boolean;
-  /** Server-resolved permission strings; see AppShell. */
+  collapsed: boolean;
+  onCollapsedChange: (collapsed: boolean) => void;
   permissions?: string[];
-  /** Server-resolved admin flag, so the nav never flashes admin links. */
   isAdmin?: boolean;
 }
 
-/** Nav label resolution is shared with Navigation Settings (lib/navigation/labels). */
-
 const Sidebar = React.memo(function Sidebar({
-  initialCollapsed = false,
+  collapsed,
+  onCollapsedChange,
   permissions,
   isAdmin: isAdminProp,
 }: SidebarProps) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(initialCollapsed);
   const { data: session, isPending } = useSession();
   const user = session?.user as SessionUser | undefined;
   const isAdmin = isAdminProp ?? !!user?.isadmin;
@@ -75,9 +55,6 @@ const Sidebar = React.memo(function Sidebar({
     [permissions],
   );
 
-  // The server resolves permissions, the admin flag and the hidden keys, so the
-  // first client render is already correct. The `isPending` guard only matters
-  // when this component is used without the server props (tests, previews).
   const navReady = typeof isAdminProp === "boolean" || !isPending;
 
   const filteredSections = useMemo<NavRegistrySection[]>(() => {
@@ -88,22 +65,6 @@ const Sidebar = React.memo(function Sidebar({
       hiddenKeys: new Set(hiddenKeyList),
     });
   }, [isAdmin, navReady, permissionSet, hiddenKeyList]);
-
-  useIsomorphicLayoutEffect(() => {
-    if (typeof window === "undefined") return;
-    const stored = window.localStorage.getItem("sidebar:collapsed");
-    if (stored !== null) {
-      const storedCollapsed = stored === "true";
-      setCollapsed((prev) =>
-        prev === storedCollapsed ? prev : storedCollapsed,
-      );
-    } else {
-      window.localStorage.setItem(
-        "sidebar:collapsed",
-        String(initialCollapsed),
-      );
-    }
-  }, [initialCollapsed]);
 
   const activeMap = useMemo(() => {
     const map = new Map<string, boolean>();
@@ -199,16 +160,8 @@ const Sidebar = React.memo(function Sidebar({
                   <button
                     type="button"
                     onClick={() => {
-                      setCollapsed(false);
+                      onCollapsedChange(false);
                       setExpanded((prev) => new Set(prev).add(item.key));
-                      if (typeof window !== "undefined") {
-                        window.localStorage.setItem(
-                          "sidebar:collapsed",
-                          "false",
-                        );
-                        document.cookie =
-                          "sidebar_collapsed=false; path=/; max-age=31536000";
-                      }
                     }}
                     className={cn(
                       "group relative flex h-10 w-full items-center justify-center rounded px-2 text-sm font-normal transition-colors duration-150",
@@ -273,79 +226,17 @@ const Sidebar = React.memo(function Sidebar({
       role="navigation"
       aria-label="Main navigation"
       className={cn(
-        "app-chrome hidden shadow-sm transition-[width] duration-300 ease-in-out lg:flex lg:flex-col",
+        "app-chrome sticky top-0 hidden h-[calc(100vh-var(--header-h))] self-start shadow-sm transition-[width] duration-300 ease-in-out lg:flex lg:flex-col",
         "border-r",
         collapsed ? "w-16" : "w-64",
       )}
     >
-      {/* ─── Header: App identity ─── */}
-      {collapsed ? (
-        <div className="flex h-14 shrink-0 flex-col items-center justify-center">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => {
-                  setCollapsed(false);
-                  if (typeof window !== "undefined") {
-                    window.localStorage.setItem("sidebar:collapsed", "false");
-                    document.cookie =
-                      "sidebar_collapsed=false; path=/; max-age=31536000";
-                  }
-                }}
-                className="border-chrome-border bg-chrome-hover hover:bg-chrome-hover focus-visible:ring-ring focus-visible:ring-offset-chrome flex h-8 w-8 items-center justify-center rounded-full border ring-1 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                aria-label={t("chrome.expandSidebar")}
-              >
-                <BrandLogo className="h-8 w-8" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {t("chrome.expandSidebar")} — {t("chrome.workspace")}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      ) : (
-        <div className="flex h-14 shrink-0 items-center gap-2 px-3">
-          <div className="[&_.text-muted-foreground]:text-chrome-muted flex flex-1 items-center justify-between gap-2">
-            <BrandLockup
-              size="md"
-              subtitle={t("chrome.workspace")}
-              className="sidebar-brand-lockup"
-            />
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setCollapsed((prev) => {
-                  const next = !prev;
-                  if (typeof window !== "undefined") {
-                    window.localStorage.setItem(
-                      "sidebar:collapsed",
-                      String(next),
-                    );
-                    document.cookie = `sidebar_collapsed=${next}; path=/; max-age=31536000`;
-                  }
-                  return next;
-                });
-              }}
-              aria-label={t("chrome.collapseSidebar")}
-              className="h-9 w-9 rounded-full border border-[var(--sidebar-divider)] bg-[var(--nav-chip-bg)] p-0 text-[var(--nav-chip-text)] shadow-[0_2px_8px_rgba(0,0,0,0.12)] hover:bg-[var(--nav-chip-bg)] hover:text-[var(--nav-chip-text)]"
-            >
-              <PanelLeftClose className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
-
-      <Separator className="bg-chrome-border mx-3 w-auto" />
-
-      {/* ─── Search ─── */}
       {!collapsed && (
-        <div className="[&_input]:border-chrome-border [&_input]:bg-chrome-hover/60 [&_input]:text-chrome-foreground [&_input]:placeholder:text-chrome-muted [&_input]:focus-visible:ring-ring [&_svg]:text-chrome-muted px-3 py-2">
+        <div className="[&_input]:border-chrome-border [&_input]:bg-chrome-hover/60 [&_input]:text-chrome-foreground [&_input]:placeholder:text-chrome-muted [&_input]:focus-visible:ring-ring [&_svg]:text-chrome-muted border-b border-[var(--sidebar-divider)] px-3 py-2">
           <SearchTypeahead />
         </div>
       )}
 
-      {/* ─── Navigation groups ─── */}
       <div className="sidebar-scroll flex-1 overflow-y-auto px-2 py-2">
         {filteredSections.map((section) => {
           const hasActiveChild = section.items.some((item) => {

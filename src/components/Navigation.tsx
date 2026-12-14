@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, {
   useEffect,
@@ -10,7 +10,6 @@ import React, {
 import Link from "next/link";
 import { useSession, signOut, type SessionUser } from "@/lib/auth-client";
 import GlobalSearch from "./GlobalSearch";
-import QuickCreateMenu from "./QuickCreateMenu";
 import {
   Search,
   X,
@@ -22,6 +21,8 @@ import {
   LogOut,
   Sparkles,
   SlidersHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLockup";
@@ -30,12 +31,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
-// NotificationIcon replaced with lucide Bell
 import { cn } from "@/lib/utils";
 import ThemeSwitcher from "./ThemeSwitcher";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -58,6 +56,11 @@ interface Notification {
   createdAt: string;
 }
 
+interface NavigationProps {
+  sidebarCollapsed: boolean;
+  onToggleSidebar: () => void;
+}
+
 function formatTimeAgo(dateString: string, t: TranslateFn): string {
   const now = Date.now();
   const then = new Date(dateString).getTime();
@@ -75,7 +78,10 @@ function formatTimeAgo(dateString: string, t: TranslateFn): string {
   });
 }
 
-const Navigation = React.memo(function Navigation() {
+const Navigation = React.memo(function Navigation({
+  sidebarCollapsed,
+  onToggleSidebar,
+}: NavigationProps) {
   const t = useT();
   const [searchOpen, setSearchOpen] = useState(false);
   const router = useRouter();
@@ -88,12 +94,7 @@ const Navigation = React.memo(function Navigation() {
     router.refresh();
   };
 
-  // Notification state — single source of truth so list and badge stay atomic
-  type NotifState = {
-    notifications: Notification[];
-    unreadCount: number;
-  };
-
+  type NotifState = { notifications: Notification[]; unreadCount: number };
   type OptimisticAction =
     | { type: "markRead"; id: string }
     | { type: "markAllReadDisplayed" }
@@ -106,7 +107,6 @@ const Navigation = React.memo(function Navigation() {
   });
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [isPending, startTransition] = useTransition();
-
   const [optimisticState, applyOptimistic] = useOptimistic<
     NotifState,
     OptimisticAction
@@ -152,10 +152,8 @@ const Navigation = React.memo(function Navigation() {
     }
   });
 
-  // Fetch notifications (server is source of truth; replaces both list + count)
   const fetchNotifications = useCallback(async () => {
     if (!session?.user?.id) return;
-
     setNotificationsLoading(true);
     try {
       const response = await fetch("/api/notifications?limit=10");
@@ -173,8 +171,6 @@ const Navigation = React.memo(function Navigation() {
     }
   }, [session?.user?.id]);
 
-  // When a notification clears this, the unread count on next poll will drop.
-  // Read notification id to know if the PATCH was successful:
   const markAsRead = (id: string) => {
     startTransition(async () => {
       applyOptimistic({ type: "markRead", id });
@@ -200,17 +196,12 @@ const Navigation = React.memo(function Navigation() {
       } catch (error) {
         console.error("Failed to mark notification as read:", error);
         notify.error("Couldn't mark as read");
-        // Optimistic update auto-reverts when this transition ends
       }
     });
   };
 
-  // Mark every unread notification as read via the server endpoint — single
-  // request instead of one PATCH per shown row.
   const markAllReadDisplayed = () => {
-    const pendingCount = optimisticState.unreadCount;
-    if (pendingCount === 0) return;
-
+    if (optimisticState.unreadCount === 0) return;
     startTransition(async () => {
       applyOptimistic({ type: "markAllReadDisplayed" });
       try {
@@ -234,7 +225,6 @@ const Navigation = React.memo(function Navigation() {
     });
   };
 
-  // Delete single notification — optimistic
   const deleteNotification = (id: string) => {
     startTransition(async () => {
       applyOptimistic({ type: "delete", id });
@@ -261,7 +251,6 @@ const Navigation = React.memo(function Navigation() {
     });
   };
 
-  // Delete all notifications — optimistic
   const deleteAllNotifications = () => {
     startTransition(async () => {
       applyOptimistic({ type: "deleteAll" });
@@ -279,25 +268,18 @@ const Navigation = React.memo(function Navigation() {
     });
   };
 
-  // Fetch notifications on mount and poll every 30s for new ones.
-  // The initial fetch is deferred off the critical path (idle callback) so it
-  // does not block first paint / navigation.
   useEffect(() => {
     if (!session?.user?.id) return;
-
     let rafId: number | null = null;
     const idleCb =
       typeof requestIdleCallback === "function"
         ? requestIdleCallback(() => fetchNotifications(), { timeout: 2000 })
         : (rafId = requestAnimationFrame(() => fetchNotifications()));
-
     const POLL_INTERVAL = 30_000;
     let intervalId: ReturnType<typeof setInterval> | null = null;
-
     const startPolling = () => {
-      if (!intervalId) {
+      if (!intervalId)
         intervalId = setInterval(fetchNotifications, POLL_INTERVAL);
-      }
     };
     const stopPolling = () => {
       if (intervalId) {
@@ -305,32 +287,24 @@ const Navigation = React.memo(function Navigation() {
         intervalId = null;
       }
     };
-
-    // Pause polling when the tab is hidden to save requests
     const handleVisibility = () => {
-      if (document.hidden) {
-        stopPolling();
-      } else {
+      if (document.hidden) stopPolling();
+      else {
         fetchNotifications();
         startPolling();
       }
     };
-
     startPolling();
     document.addEventListener("visibilitychange", handleVisibility);
-
     return () => {
-      if (typeof requestIdleCallback === "function" && idleCb) {
+      if (typeof requestIdleCallback === "function" && idleCb)
         cancelIdleCallback(idleCb);
-      } else if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
+      else if (rafId) cancelAnimationFrame(rafId);
       stopPolling();
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session?.user?.id, fetchNotifications]);
 
-  // Listen for Cmd+K / Ctrl+K
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
@@ -338,297 +312,326 @@ const Navigation = React.memo(function Navigation() {
         setSearchOpen((open) => !open);
       }
     };
-
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
   }, []);
 
   return (
-    // `app-chrome` supplies the same fill and hairline as the sidebar rail, so
-    // the two form one continuous frame around the canvas rather than two
-    // unrelated navigation backgrounds. It replaced `bg-background/95
-    // backdrop-blur-sm`: `main` is the scroll container, not the page, so nothing
-    // ever passed underneath this bar and the blur had nothing to sample — it
-    // cost a backdrop filter on every frame for no visible difference.
-    <nav className="app-chrome border-b shadow-none">
-      <div className="flex h-16 items-center px-4 md:px-6">
-        <div className="flex flex-1 items-center gap-4">
+    <nav className="app-chrome sticky top-0 z-50 border-b shadow-none">
+      <div className="flex h-[var(--header-h)] min-h-[var(--header-h)] items-center">
+        <div
+          className={cn(
+            "flex h-full shrink-0 items-center gap-2 border-r border-[var(--nav-border)] px-3 transition-[width] duration-300 ease-in-out md:px-4",
+            sidebarCollapsed ? "lg:w-16 lg:justify-center lg:px-2" : "lg:w-64",
+          )}
+        >
           <Link
             href="/dashboard"
-            className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
+            className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90"
+            aria-label={t("chrome.workspace")}
           >
-            <span className="text-base font-bold tracking-tight text-[var(--nav-text)] md:text-lg">
-              የመተሐራ ስኳር ፋብሪካ
-            </span>
-            <span className="hidden items-center rounded-[var(--shell-radius-pill)] bg-[var(--nav-search-bg)] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[var(--nav-text)] sm:inline-flex">
-              የንብረትና የቤት አስተዳደር ፖርታል
+            <BrandLogo className="h-8 w-8 ring-1 ring-white/25" />
+            <span
+              className={cn(
+                "min-w-0 truncate text-sm font-semibold tracking-tight text-[var(--nav-text)]",
+                sidebarCollapsed && "lg:hidden",
+              )}
+            >
+              {t("chrome.workspace")}
             </span>
           </Link>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Primary create action removed from top nav */}
-
-          {/* Global Search Button */}
-          <Button
-            variant="outline"
-            className="hidden h-10 w-64 items-center gap-2 rounded-[var(--shell-radius-md)] border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-search-text)] shadow-none transition-colors hover:bg-[var(--nav-hover)] md:flex"
-            onClick={() => setSearchOpen(true)}
-          >
-            <Search className="h-4 w-4 shrink-0 text-[var(--nav-muted)]" />
-            <span className="flex-1 text-left text-[var(--nav-muted)]">
-              Search...
-            </span>
-            <kbd className="pointer-events-none hidden h-5 items-center gap-1 rounded-[var(--shell-radius-sm)] border-0 bg-[var(--nav-chip-bg)] px-1.5 font-mono text-xs font-medium text-[var(--nav-chip-text)] select-none sm:flex">
-              <span className="text-xs">⌘</span>K
-            </kbd>
-          </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground rounded-full md:hidden"
-            onClick={() => setSearchOpen(true)}
+            onClick={onToggleSidebar}
+            aria-label={
+              sidebarCollapsed
+                ? t("chrome.expandSidebar")
+                : t("chrome.collapseSidebar")
+            }
+            className={cn(
+              "hidden h-9 w-9 shrink-0 rounded-md border border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)] lg:inline-flex",
+              !sidebarCollapsed && "ml-auto",
+            )}
           >
-            <Search className="h-5 w-5" />
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="h-4 w-4" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" />
+            )}
           </Button>
+        </div>
 
-          <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+        <div className="flex min-w-0 flex-1 items-center gap-3 px-3 md:px-4">
+          <div className="min-w-0 flex-1">
+            <Link
+              href="/dashboard"
+              className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90"
+            >
+              <span className="truncate text-base font-bold tracking-tight text-[var(--nav-text)] md:text-lg">
+                መተሐራ ስኳር ፋብሪካ
+              </span>
+              <span className="hidden items-center rounded-[var(--shell-radius-pill)] bg-[var(--nav-search-bg)] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[var(--nav-text)] sm:inline-flex">
+                የንብረት እና የቤት ፖርታል
+              </span>
+            </Link>
+          </div>
 
-          <DropdownMenu
-            onOpenChange={(open) => {
-              if (open) fetchNotifications();
-            }}
-          >
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground relative rounded-full"
-              >
-                <Bell className="h-5 w-5" />
-                {optimisticState.unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium text-white">
-                    {optimisticState.unreadCount > 99
-                      ? "99+"
-                      : optimisticState.unreadCount}
-                  </span>
-                )}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-96">
-              <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-sm font-semibold">
-                  {t("chrome.notifications")}
-                </span>
-                <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              className="hidden h-10 w-64 items-center gap-2 rounded-[var(--shell-radius-md)] border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-search-text)] shadow-none transition-colors hover:bg-[var(--nav-hover)] md:flex"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Search className="h-4 w-4 shrink-0 text-[var(--nav-muted)]" />
+              <span className="flex-1 text-left text-[var(--nav-muted)]">
+                Search...
+              </span>
+              <kbd className="pointer-events-none hidden h-5 items-center gap-1 rounded-[var(--shell-radius-sm)] border-0 bg-[var(--nav-chip-bg)] px-1.5 font-mono text-xs font-medium text-[var(--nav-chip-text)] select-none sm:flex">
+                <span className="text-xs">⌘</span>K
+              </kbd>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground rounded-full md:hidden"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Search className="h-5 w-5" />
+            </Button>
+
+            <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+
+            <DropdownMenu
+              onOpenChange={(open) => {
+                if (open) fetchNotifications();
+              }}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground relative rounded-full"
+                >
+                  <Bell className="h-5 w-5" />
                   {optimisticState.unreadCount > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground h-7 text-xs"
-                      onClick={markAllReadDisplayed}
-                    >
-                      {t("chrome.markAllRead")}
-                    </Button>
+                    <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium text-white">
+                      {optimisticState.unreadCount > 99
+                        ? "99+"
+                        : optimisticState.unreadCount}
+                    </span>
                   )}
-                  {notificationsLoading && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  )}
-                </div>
-              </div>
-              <DropdownMenuSeparator />
-
-              {optimisticState.notifications.length === 0 ? (
-                <div className="text-muted-foreground py-8 text-center text-sm">
-                  <Bell className="text-muted-foreground/30 mx-auto mb-2 h-8 w-8" />
-                  <p>{t("chrome.allCaughtUp")}</p>
-                </div>
-              ) : (
-                <div className="max-h-96 overflow-y-auto">
-                  {optimisticState.notifications.map((notification) => {
-                    const isUnread = notification.readAt == null;
-                    const timeAgo = formatTimeAgo(notification.createdAt, t);
-                    const style = notificationCategoryStyle(
-                      notification.category,
-                    );
-                    const Icon = style.icon;
-                    return (
-                      <div
-                        key={notification.id}
-                        className={cn(
-                          "group flex gap-3 border-b px-3 py-2.5 last:border-0",
-                          isUnread && "bg-primary/5",
-                        )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-96">
+                <div className="flex items-center justify-between px-3 py-2">
+                  <span className="text-sm font-semibold">
+                    {t("chrome.notifications")}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {optimisticState.unreadCount > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-muted-foreground h-7 text-xs"
+                        onClick={markAllReadDisplayed}
                       >
-                        <div className="mt-1.5 shrink-0">
-                          {isUnread ? (
-                            <span className="bg-primary block h-2 w-2 rounded-full" />
-                          ) : (
-                            <span className="block h-2 w-2" />
+                        {t("chrome.markAllRead")}
+                      </Button>
+                    )}
+                    {notificationsLoading && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    )}
+                  </div>
+                </div>
+                <DropdownMenuSeparator />
+                {optimisticState.notifications.length === 0 ? (
+                  <div className="text-muted-foreground py-8 text-center text-sm">
+                    <Bell className="text-muted-foreground/30 mx-auto mb-2 h-8 w-8" />
+                    <p>{t("chrome.allCaughtUp")}</p>
+                  </div>
+                ) : (
+                  <div className="max-h-96 overflow-y-auto">
+                    {optimisticState.notifications.map((notification) => {
+                      const isUnread = notification.readAt == null;
+                      const timeAgo = formatTimeAgo(notification.createdAt, t);
+                      const style = notificationCategoryStyle(
+                        notification.category,
+                      );
+                      const Icon = style.icon;
+                      return (
+                        <div
+                          key={notification.id}
+                          className={cn(
+                            "group flex gap-3 border-b px-3 py-2.5 last:border-0",
+                            isUnread && "bg-primary/5",
                           )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p
-                            className={cn(
-                              "text-sm leading-snug",
-                              isUnread && "font-medium",
+                        >
+                          <div className="mt-1.5 shrink-0">
+                            {isUnread ? (
+                              <span className="bg-primary block h-2 w-2 rounded-full" />
+                            ) : (
+                              <span className="block h-2 w-2" />
                             )}
-                          >
-                            {notification.title}
-                          </p>
-                          <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-relaxed">
-                            {notification.body
-                              .replace(/<[^>]*>/g, "")
-                              .slice(0, 120)}
-                          </p>
-                          <div className="mt-1 flex items-center gap-1.5">
-                            <span
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p
                               className={cn(
-                                "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
-                                style.className,
+                                "text-sm leading-snug",
+                                isUnread && "font-medium",
                               )}
                             >
-                              <Icon className="h-3 w-3" />
-                              {style.label}
-                            </span>
-                            <span className="text-muted-foreground/60 text-[11px]">
-                              {timeAgo}
-                            </span>
+                              {notification.title}
+                            </p>
+                            <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-relaxed">
+                              {notification.body
+                                .replace(/<[^>]*>/g, "")
+                                .slice(0, 120)}
+                            </p>
+                            <div className="mt-1 flex items-center gap-1.5">
+                              <span
+                                className={cn(
+                                  "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
+                                  style.className,
+                                )}
+                              >
+                                <Icon className="h-3 w-3" />
+                                {style.label}
+                              </span>
+                              <span className="text-muted-foreground/60 text-[11px]">
+                                {timeAgo}
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex shrink-0 items-start gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                          {isUnread && (
+                          <div className="flex shrink-0 items-start gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                            {isUnread && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6"
+                                title={t("chrome.markAsRead")}
+                                onClick={() => markAsRead(notification.id)}
+                              >
+                                <Check className="h-3 w-3" />
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-6 w-6"
-                              title={t("chrome.markAsRead")}
-                              onClick={() => markAsRead(notification.id)}
+                              className="text-muted-foreground hover:text-destructive h-6 w-6"
+                              title={t("chrome.dismiss")}
+                              onClick={() =>
+                                deleteNotification(notification.id)
+                              }
                             >
-                              <Check className="h-3 w-3" />
+                              <X className="h-3 w-3" />
                             </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-muted-foreground hover:text-destructive h-6 w-6"
-                            title={t("chrome.dismiss")}
-                            onClick={() => deleteNotification(notification.id)}
-                          >
-                            <X className="h-3 w-3" />
-                          </Button>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {optimisticState.notifications.length > 0 && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href="/notifications"
+                      );
+                    })}
+                  </div>
+                )}
+                {optimisticState.notifications.length > 0 && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href="/notifications"
+                        className="text-muted-foreground cursor-pointer justify-center text-xs"
+                      >
+                        {t("chrome.viewAllNotifications")}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
                       className="text-muted-foreground cursor-pointer justify-center text-xs"
+                      onClick={deleteAllNotifications}
+                      disabled={isPending}
                     >
-                      {t("chrome.viewAllNotifications")}
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-muted-foreground cursor-pointer justify-center text-xs"
-                    onClick={deleteAllNotifications}
-                    disabled={isPending}
-                  >
-                    {isPending ? (
-                      <Loader2 className="mr-2 h-3 w-3 animate-spin" />
-                    ) : null}
-                    {t("chrome.deleteAllNotifications")}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                      {isPending ? (
+                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                      ) : null}
+                      {t("chrome.deleteAllNotifications")}
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-          {/* ─── Meri · System Assistant Trigger ─── */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              if (typeof window !== "undefined") {
-                window.dispatchEvent(new CustomEvent(TOGGLE_ASSISTANT_EVENT));
-              }
-            }}
-            className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
-            title={`Open ${ASSISTANT_BRAND.lockup} (Ctrl+J)`}
-            aria-label={`Open ${ASSISTANT_BRAND.latin}, the system assistant`}
-          >
-            <Sparkles className="h-4 w-4 text-[var(--nav-text)]" />
-            <span className="hidden md:inline">{t("chrome.askAi")}</span>
-          </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (typeof window !== "undefined")
+                  window.dispatchEvent(new CustomEvent(TOGGLE_ASSISTANT_EVENT));
+              }}
+              className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+              title={`Open ${ASSISTANT_BRAND.lockup} (Ctrl+J)`}
+              aria-label={`Open ${ASSISTANT_BRAND.latin}, the system assistant`}
+            >
+              <Sparkles className="h-4 w-4 text-[var(--nav-text)]" />
+              <span className="hidden md:inline">{t("chrome.askAi")}</span>
+            </Button>
 
-          {/* ─── Language Switcher ─── */}
-          <LanguageSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
+            <LanguageSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
+            <ThemeSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
 
-          {/* ─── Dark / Light Mode Toggle ─── */}
-          <ThemeSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
-
-          {/* ─── User Account Avatar ─── */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground focus-visible:ring-ring focus-visible:ring-offset-chrome relative h-9 w-9 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                aria-label={t("chrome.accountMenu")}
-              >
-                <User className="h-5 w-5" strokeWidth={2} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <div className="px-2 py-2">
-                <p className="truncate text-sm font-medium">
-                  {user?.firstname} {user?.lastname}
-                </p>
-                <p className="text-muted-foreground truncate text-xs">
-                  {user?.email}
-                </p>
-              </div>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/settings/navigation">
-                  <SlidersHorizontal className="mr-2 h-4 w-4" />
-                  {t("chrome.navigation")}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={`/user/${user?.id}/settings`}>
-                  <Settings className="mr-2 h-4 w-4" />
-                  {t("chrome.settings")}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={`/user/${user?.id}`}>
-                  <User className="mr-2 h-4 w-4" />
-                  {t("chrome.profile")}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/user/tickets">
-                  <Bell className="mr-2 h-4 w-4" />
-                  {t("chrome.myTickets")}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={handleLogout}
-                className="text-destructive focus:text-destructive"
-              >
-                <LogOut className="mr-2 h-4 w-4" />
-                {t("chrome.logOut")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground focus-visible:ring-ring focus-visible:ring-offset-chrome relative h-9 w-9 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  aria-label={t("chrome.accountMenu")}
+                >
+                  <User className="h-5 w-5" strokeWidth={2} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <div className="px-2 py-2">
+                  <p className="truncate text-sm font-medium">
+                    {user?.firstname} {user?.lastname}
+                  </p>
+                  <p className="text-muted-foreground truncate text-xs">
+                    {user?.email}
+                  </p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/settings/navigation">
+                    <SlidersHorizontal className="mr-2 h-4 w-4" />
+                    {t("chrome.navigation")}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={`/user/${user?.id}/settings`}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    {t("chrome.settings")}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={`/user/${user?.id}`}>
+                    <User className="mr-2 h-4 w-4" />
+                    {t("chrome.profile")}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/user/tickets">
+                    <Bell className="mr-2 h-4 w-4" />
+                    {t("chrome.myTickets")}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  {t("chrome.logOut")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </div>
     </nav>
