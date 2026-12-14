@@ -1,5 +1,5 @@
-const CACHE_NAME = 'asset-tracker-v5';
-const RSC_CACHE_NAME = 'asset-tracker-v5-rsc';
+const CACHE_NAME = 'asset-tracker-v6';
+const RSC_CACHE_NAME = 'asset-tracker-v6-rsc';
 const OFFLINE_URL = '/offline';
 
 // Last-resort document, rendered only when a navigation fails AND neither the
@@ -67,6 +67,11 @@ const OFFLINE_FALLBACK_RESPONSE = () =>
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
 
+function isHtmlDocumentResponse(response) {
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  return contentType.includes('text/html');
+}
+
 // Static assets to pre-cache
 // The app root is a redirect to /login (or /dashboard when a session exists),
 // so precaching it would store a redirect response rather than a document.
@@ -78,6 +83,7 @@ const PRECACHE_URLS = [
   '/manifest.json',
   '/icons/icon.svg',
 ];
+const PRECACHE_DOCUMENT_URLS = new Set(['/dashboard', '/login', '/offline']);
 
 // Pre-cache individually so a single failure (e.g. installing while offline)
 // can never abort the whole service worker install. Previously a failed
@@ -93,6 +99,7 @@ async function precache() {
         // When a session already exists /login redirects to /dashboard. Do not
         // cache that document under the /login key.
         if ((url === '/login' || url === '/dashboard') && new URL(response.url).pathname !== url) return;
+        if (PRECACHE_DOCUMENT_URLS.has(url) && !isHtmlDocumentResponse(response)) return;
         await cache.put(url, response.clone());
       } catch {
         // Ignore: the page will be cached on the next successful visit.
@@ -152,7 +159,8 @@ async function storeInQueue(entry) {
 }
 
 async function cacheNavigationResponse(request, response, url) {
-  if (!response.ok) return;
+  if (request.mode !== 'navigate') return;
+  if (!response.ok || !isHtmlDocumentResponse(response)) return;
   const finalUrl = new URL(response.url || request.url);
   const finalPath = finalUrl.pathname;
   if (finalPath === '/login' && url.pathname !== '/login') return;
@@ -163,12 +171,16 @@ async function cacheNavigationResponse(request, response, url) {
 
 async function getCachedDocument(request, url) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(url.pathname, { ignoreSearch: true });
-  if (cached) return cached;
-  const byRequest = await cache.match(request, { ignoreSearch: true });
-  if (byRequest) return byRequest;
+  const candidates = [
+    await cache.match(url.pathname, { ignoreSearch: true }),
+    await cache.match(request, { ignoreSearch: true }),
+  ];
+  for (const candidate of candidates) {
+    if (candidate && isHtmlDocumentResponse(candidate)) return candidate;
+  }
   if (url.pathname === '/' || url.searchParams.get('app') === '1') {
-    return cache.match('/dashboard', { ignoreSearch: true });
+    const dashboard = await cache.match('/dashboard', { ignoreSearch: true });
+    if (dashboard && isHtmlDocumentResponse(dashboard)) return dashboard;
   }
   return null;
 }
@@ -177,11 +189,13 @@ async function offlineDocument(request, url) {
   const cached = await getCachedDocument(request, url);
   if (cached) return cached;
 
-  const offlinePage = await caches.match(OFFLINE_URL, { ignoreSearch: true });
-  if (offlinePage) return offlinePage;
+  const cache = await caches.open(CACHE_NAME);
+  const offlinePage = await cache.match(OFFLINE_URL, { ignoreSearch: true });
+  if (offlinePage && isHtmlDocumentResponse(offlinePage)) return offlinePage;
 
-  const login = await caches.match('/login', { ignoreSearch: true });
-  return login || OFFLINE_FALLBACK_RESPONSE();
+  const login = await cache.match('/login', { ignoreSearch: true });
+  if (login && isHtmlDocumentResponse(login)) return login;
+  return OFFLINE_FALLBACK_RESPONSE();
 }
 
 function notifySessionExpired() {
