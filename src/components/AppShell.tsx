@@ -65,17 +65,6 @@ export default function AppShell({
     }
   }, []);
 
-  const toggleSidebar = useCallback(() => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("sidebar:collapsed", String(next));
-        document.cookie = `sidebar_collapsed=${next}; path=/; max-age=31536000`;
-      }
-      return next;
-    });
-  }, []);
-
   const isPublicRoute =
     pathname === "/" ||
     PUBLIC_ROUTES.some((route) => isActivePath(pathname, route));
@@ -88,10 +77,7 @@ export default function AppShell({
     <>
       <KeyboardShortcuts />
       <div className="bg-background relative flex h-screen flex-col overflow-hidden transition-colors duration-300">
-        <Navigation
-          sidebarCollapsed={sidebarCollapsed}
-          onToggleSidebar={toggleSidebar}
-        />
+        <Navigation sidebarCollapsed={sidebarCollapsed} />
         <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <Sidebar
             collapsed={sidebarCollapsed}

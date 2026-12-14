@@ -21,8 +21,6 @@ import {
   LogOut,
   Sparkles,
   SlidersHorizontal,
-  PanelLeftClose,
-  PanelLeftOpen,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLockup";
@@ -58,7 +56,6 @@ interface Notification {
 
 interface NavigationProps {
   sidebarCollapsed: boolean;
-  onToggleSidebar: () => void;
 }
 
 function formatTimeAgo(dateString: string, t: TranslateFn): string {
@@ -80,7 +77,6 @@ function formatTimeAgo(dateString: string, t: TranslateFn): string {
 
 const Navigation = React.memo(function Navigation({
   sidebarCollapsed,
-  onToggleSidebar,
 }: NavigationProps) {
   const t = useT();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -341,24 +337,6 @@ const Navigation = React.memo(function Navigation({
             </span>
           </Link>
         </div>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onToggleSidebar}
-          aria-label={
-            sidebarCollapsed
-              ? t("chrome.expandSidebar")
-              : t("chrome.collapseSidebar")
-          }
-          className="ml-2 hidden h-9 w-9 shrink-0 rounded-md border border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)] lg:inline-flex"
-        >
-          {sidebarCollapsed ? (
-            <PanelLeftOpen className="h-4 w-4" />
-          ) : (
-            <PanelLeftClose className="h-4 w-4" />
-          )}
-        </Button>
 
         <div className="flex min-w-0 flex-1 items-center gap-3 px-3 md:px-4">
           <div className="min-w-0 flex-1">

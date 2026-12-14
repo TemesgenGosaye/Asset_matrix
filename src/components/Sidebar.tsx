@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
@@ -14,7 +14,7 @@ import {
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@/components/ui/collapsible";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import SearchTypeahead from "./SearchTypeahead";
 import { useSession, type SessionUser } from "@/lib/auth-client";
 import {
@@ -231,6 +231,40 @@ const Sidebar = React.memo(function Sidebar({
         collapsed ? "w-16" : "w-64",
       )}
     >
+      <div
+        className={cn(
+          "flex shrink-0 items-center border-b border-[var(--sidebar-divider)] px-2 py-2",
+          collapsed ? "justify-center" : "justify-end",
+        )}
+      >
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onCollapsedChange(!collapsed)}
+              aria-label={
+                collapsed
+                  ? t("chrome.expandSidebar")
+                  : t("chrome.collapseSidebar")
+              }
+              className="h-8 w-8 rounded-md text-[var(--sidebar-icon)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-text)]"
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            {collapsed
+              ? t("chrome.expandSidebar")
+              : t("chrome.collapseSidebar")}
+          </TooltipContent>
+        </Tooltip>
+      </div>
+
       {!collapsed && (
         <div className="[&_input]:border-chrome-border [&_input]:bg-chrome-hover/60 [&_input]:text-chrome-foreground [&_input]:placeholder:text-chrome-muted [&_input]:focus-visible:ring-ring [&_svg]:text-chrome-muted border-b border-[var(--sidebar-divider)] px-3 py-2">
           <SearchTypeahead />
