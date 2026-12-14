@@ -321,7 +321,7 @@ const Navigation = React.memo(function Navigation({
       <div className="flex h-[var(--header-h)] min-h-[var(--header-h)] items-center">
         <div
           className={cn(
-            "flex h-full shrink-0 items-center gap-2 border-r border-[var(--nav-border)] px-3 transition-[width] duration-300 ease-in-out md:px-4",
+            "flex h-full shrink-0 items-center border-r border-[var(--nav-border)] px-3 transition-[width] duration-300 ease-in-out md:px-4",
             sidebarCollapsed ? "lg:w-16 lg:justify-center lg:px-2" : "lg:w-64",
           )}
         >
@@ -340,27 +340,25 @@ const Navigation = React.memo(function Navigation({
               {t("chrome.workspace")}
             </span>
           </Link>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggleSidebar}
-            aria-label={
-              sidebarCollapsed
-                ? t("chrome.expandSidebar")
-                : t("chrome.collapseSidebar")
-            }
-            className={cn(
-              "hidden h-9 w-9 shrink-0 rounded-md border border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)] lg:inline-flex",
-              !sidebarCollapsed && "ml-auto",
-            )}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
-              <PanelLeftClose className="h-4 w-4" />
-            )}
-          </Button>
         </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggleSidebar}
+          aria-label={
+            sidebarCollapsed
+              ? t("chrome.expandSidebar")
+              : t("chrome.collapseSidebar")
+          }
+          className="ml-2 hidden h-9 w-9 shrink-0 rounded-md border border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)] lg:inline-flex"
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
+        </Button>
 
         <div className="flex min-w-0 flex-1 items-center gap-3 px-3 md:px-4">
           <div className="min-w-0 flex-1">
