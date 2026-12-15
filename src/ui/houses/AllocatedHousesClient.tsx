@@ -48,7 +48,8 @@ import {
   HouseCategoryBadge,
   QueueStatusBadge,
 } from "@/ui/household/house-status";
-import type { AllocatedHouseView } from "@/lib/house-queue/views";
+import type { StandardAllocationRow } from "@/lib/register/format";
+type AllocatedHouseView = StandardAllocationRow;
 import type { HouseQueueCapabilities } from "../house-queue/HouseQueueClient";
 import HouseholdImportWizard from "@/app/import/ui/HouseholdImportWizard";
 
@@ -299,7 +300,7 @@ export default function AllocatedHousesClient({
               Occupancy: {item.house?.occupancyStatus ?? "—"}
             </span>
             {item.awaitingHandback && (
-              <span className="text-[10px] font-medium text-amber-700 ">
+              <span className="text-[10px] font-medium text-amber-700">
                 Awaiting handback inspection
               </span>
             )}

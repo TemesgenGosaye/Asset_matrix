@@ -241,7 +241,6 @@
     letter-spacing: -0.006em;
   }
 
-
   /* Thin, understated scrollbar for the long navigation list. */
   .sidebar-scroll {
     scrollbar-width: thin;
@@ -365,14 +364,12 @@
     --shadow-md:
       0 2px 4px -1px rgb(0 0 0 / 0.04), 0 4px 12px -2px rgb(0 0 0 / 0.06);
   }
-
 }
 
 @layer base {
   :root {
     color-scheme: light;
   }
-
 
   * {
     @apply border-border;
@@ -1979,4 +1976,22 @@ html:not(.dark) .dashboard-modern-text select,
 html:not(.dark) .dashboard-modern-text option {
   background-color: #ffffff;
   color: #0b1220;
+}
+
+@font-face {
+  font-family: "Noto Serif Ethiopic";
+  src: url("/fonts/NotoSerifEthiopic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.resident-register .font-amharic,
+.resident-register .font-amharic * {
+  font-family: "Noto Serif Ethiopic", "Nyala", serif;
+}
+
+.resident-register .register-scroll th,
+.resident-register .register-scroll td {
+  font-variant-numeric: tabular-nums;
 }

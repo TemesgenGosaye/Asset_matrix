@@ -1,11 +1,11 @@
 import React from "react";
 import Breadcrumb from "@/components/Breadcrumb";
-import AllocatedHousesClient from "@/ui/houses/AllocatedHousesClient";
+import ResidentRegisterClient from "@/ui/houses/ResidentRegisterClient";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getOrganizationContext } from "@/lib/organization-context";
-import { listAllocatedHouses } from "@/lib/house-queue/views";
+import { listResidentRegister } from "@/lib/register/service";
 
 export const metadata = {
   title: "Asset Tracker - Allocated Houses",
@@ -35,7 +35,7 @@ export default async function AllocatedHousesPage() {
     redirect("/");
   }
 
-  const initialData = await listAllocatedHouses(orgId);
+  const initialData = await listResidentRegister(orgId);
 
   return (
     <div className="space-y-6">
@@ -46,8 +46,9 @@ export default async function AllocatedHousesPage() {
           { label: "Allocated Houses", href: "/houses/allocated" },
         ]}
       />
-      <AllocatedHousesClient
+      <ResidentRegisterClient
         initialData={initialData}
+        standardViewRows={initialData.standardRows}
         capabilities={capabilities}
       />
     </div>

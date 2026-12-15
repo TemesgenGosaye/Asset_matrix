@@ -98,14 +98,59 @@ export interface RegisterPeriod {
   to: string;
 }
 
+export interface StandardAllocationEmployee {
+  id: string;
+  employeeNumber: string;
+  firstname: string;
+  lastname: string;
+  jobGrade: number | null;
+  gender: string | null;
+  maritalStatus: string | null;
+  familySize: number | null;
+  phone: string | null;
+  department: { name: string; code: string | null } | null;
+}
+
+export interface StandardAllocationHouse {
+  id: string;
+  hid: string;
+  houseNumber: string;
+  houseType: string;
+  rgType: string;
+  locationName: string | null;
+  status: string;
+  occupancyStatus: string;
+  bedCount: number;
+  chairsCount: number;
+  lockerCount: number;
+  tablesCount: number;
+}
+
+export interface StandardAllocationRow {
+  allocationId: string;
+  status: string;
+  mcdScore: number | null;
+  priorityRank: number | null;
+  decidedAt: string | null;
+  decidedByName: string | null;
+  awaitingHandback: boolean;
+  house: StandardAllocationHouse | null;
+  employee: StandardAllocationEmployee | null;
+  inspection: null;
+  releaseRequest: null;
+}
+
 export interface ResidentRegisterPayload {
   rows: RegisterRow[];
   blocks: RegisterBlock[];
   summary: RegisterSummary;
   period: RegisterPeriod;
+  standardRows: StandardAllocationRow[];
 }
 
 export interface RegisterFilters {
+  periodFrom?: string;
+  periodTo?: string;
   search?: string;
   block?: string;
   department?: string;
@@ -246,3 +291,50 @@ export function summarizeRows(rows: RegisterRow[]): RegisterSummary {
 
 export const REGISTER_FREE_REMARK = "ባዶ ቤት / Free house";
 export const REGISTER_AWAITING_REMARK = "Awaiting Inspection";
+
+export function registerCellValues(row: RegisterRow, number: number): string[] {
+  return [
+    String(number),
+    row.employeeName,
+    row.houseNumber,
+    row.department,
+    row.employeeNumber,
+    displayNumeric(row.familyMale.stored),
+    displayNumeric(row.familyFemale.stored),
+    displayNumeric(row.familyTotal.stored),
+    displayText(row.dependentsText.stored),
+    displayText(row.unauthorizedActivities.stored),
+    displayText(row.remarks.stored),
+  ];
+}
+
+export interface RegisterFlatExportRow {
+  blockBand: boolean;
+  block?: string;
+  isFreeHouse: boolean;
+  values: string[];
+}
+
+export function toExportRows(
+  blocks: RegisterBlock[],
+  blockFilter = "all",
+): RegisterFlatExportRow[] {
+  const output: RegisterFlatExportRow[] = [];
+  for (const block of blocks) {
+    if (blockFilter !== "all" && block.name !== blockFilter) continue;
+    output.push({
+      blockBand: true,
+      block: block.name,
+      isFreeHouse: false,
+      values: [],
+    });
+    block.rows.forEach((row, index) => {
+      output.push({
+        blockBand: false,
+        isFreeHouse: row.isFreeHouse,
+        values: registerCellValues(row, index + 1),
+      });
+    });
+  }
+  return output;
+}
