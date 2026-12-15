@@ -8,7 +8,7 @@ import { getOrganizationContext } from "@/lib/organization-context";
 import {
   getAllocatedHousesSummary,
   queryAllocatedHouses,
-} from "@/lib/house-register/house-register-query";
+} from "@/lib/occupied-houses/occupied-houses-query";
 
 export const metadata = {
   title: "Asset Tracker - Allocated Houses",

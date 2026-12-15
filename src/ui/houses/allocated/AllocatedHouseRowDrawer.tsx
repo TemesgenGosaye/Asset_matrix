@@ -22,7 +22,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { notify } from "@/lib/feedback/notify";
-import type { AllocatedHouseEntryDTO } from "@/lib/house-register/house-register-types";
+import type { AllocatedHouseEntryDTO } from "@/lib/occupied-houses/occupied-houses-types";
 import ReleaseWorkflowDialog from "@/ui/house-queue/ReleaseWorkflowDialog";
 
 interface AuditHistoryResponse {

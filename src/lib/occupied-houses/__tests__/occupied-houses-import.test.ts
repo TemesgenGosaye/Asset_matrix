@@ -9,7 +9,7 @@ const mockState = {
 
 vi.mock("@/lib/prisma", () => {
   const txClient = {
-    houseRegisterEntry: {
+    occupiedHouseEntry: {
       findMany: vi.fn(async () =>
         [...mockState.hashes].map((rowHash) => ({ rowHash })),
       ),
@@ -41,7 +41,7 @@ vi.mock("@/lib/prisma", () => {
         },
       ),
     },
-    registerImportBatch: {
+    occupiedHouseImportBatch: {
       create: vi.fn(
         async ({ data }: { data: { fileName: string; status: string } }) => {
           const id = `batch-${mockState.batches.size + 1}`;
@@ -79,8 +79,8 @@ vi.mock("@/lib/prisma", () => {
     default: {
       employee: { findMany: vi.fn(async () => []) },
       household: { findMany: vi.fn(async () => []) },
-      houseRegisterEntry: txClient.houseRegisterEntry,
-      registerImportBatch: txClient.registerImportBatch,
+      occupiedHouseEntry: txClient.occupiedHouseEntry,
+      occupiedHouseImportBatch: txClient.occupiedHouseImportBatch,
       $extends: vi.fn(() => ({})),
       $transaction: vi.fn(
         async (cb: (tx: typeof txClient) => Promise<unknown>) => cb(txClient),
@@ -99,7 +99,7 @@ vi.mock("@/lib/audit-log", () => ({
 import {
   commitHouseRegisterImport,
   rollbackHouseRegisterImport,
-} from "../house-register-import";
+} from "../occupied-houses-import";
 
 async function makeWorkbook(): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();

@@ -9,8 +9,8 @@ import {
   commitHouseRegisterImport,
   previewHouseRegisterImport,
   rollbackHouseRegisterImport,
-} from "@/lib/house-register/house-register-import";
-import { rollbackImportSchema } from "@/lib/house-register/house-register-schemas";
+} from "@/lib/occupied-houses/occupied-houses-import";
+import { rollbackImportSchema } from "@/lib/occupied-houses/occupied-houses-schemas";
 import { ZodError } from "zod";
 
 export async function POST(req: NextRequest) {

@@ -1,11 +1,11 @@
 import prisma from "@/lib/prisma";
 import { AUDIT_ACTIONS, AUDIT_ENTITIES, createAuditLog } from "@/lib/audit-log";
 import { BadRequestError, NotFoundError } from "@/lib/api-route";
-import { parseOccupiedHousesWorkbook } from "./parse";
+import { parseOccupiedHousesWorkbook } from "./occupied-houses-parse";
 import type {
   ParsedRegisterWorkbook,
   RegisterFlag,
-} from "./house-register-types";
+} from "./occupied-houses-types";
 
 export interface RegisterImportPreview {
   sheetName: string;
@@ -77,7 +77,7 @@ export async function previewHouseRegisterImport(
   const [{ employeeByEmpId, householdByLocAndNo }, existingHashes] =
     await Promise.all([
       buildLookupMaps(organizationId),
-      prisma.houseRegisterEntry.findMany({
+      prisma.occupiedHouseEntry.findMany({
         where: { organizationId, rowHash: { not: null } },
         select: { rowHash: true },
       }),
@@ -143,7 +143,7 @@ export async function commitHouseRegisterImport(params: {
 
   return prisma.$transaction(
     async (tx) => {
-      const existing = await tx.houseRegisterEntry.findMany({
+      const existing = await tx.occupiedHouseEntry.findMany({
         where: { organizationId, rowHash: { not: null } },
         select: { rowHash: true },
       });
@@ -154,7 +154,7 @@ export async function commitHouseRegisterImport(params: {
       const newRows = parsed.rows.filter((r) => !existingSet.has(r.rowHash));
       const skippedCount = parsed.rows.length - newRows.length;
 
-      const batch = await tx.registerImportBatch.create({
+      const batch = await tx.occupiedHouseImportBatch.create({
         data: {
           organizationId,
           fileName: fileName.slice(0, 255),
@@ -174,7 +174,7 @@ export async function commitHouseRegisterImport(params: {
       const CHUNK_SIZE = 500;
       for (let i = 0; i < newRows.length; i += CHUNK_SIZE) {
         const chunk = newRows.slice(i, i + CHUNK_SIZE);
-        await tx.houseRegisterEntry.createMany({
+        await tx.occupiedHouseEntry.createMany({
           data: chunk.map((row) => {
             const effectiveLocation =
               row.location && locationOverrides?.[row.location]
@@ -252,7 +252,7 @@ export async function rollbackHouseRegisterImport(params: {
 
   return prisma.$transaction(
     async (tx) => {
-      const batch = await tx.registerImportBatch.findFirst({
+      const batch = await tx.occupiedHouseImportBatch.findFirst({
         where: { id: batchId, organizationId },
       });
       if (!batch) {
@@ -262,11 +262,11 @@ export async function rollbackHouseRegisterImport(params: {
         throw new BadRequestError("Import batch has already been rolled back.");
       }
 
-      const deleted = await tx.houseRegisterEntry.deleteMany({
+      const deleted = await tx.occupiedHouseEntry.deleteMany({
         where: { organizationId, importBatchId: batchId },
       });
 
-      await tx.registerImportBatch.update({
+      await tx.occupiedHouseImportBatch.update({
         where: { id: batchId },
         data: {
           status: "ROLLED_BACK",

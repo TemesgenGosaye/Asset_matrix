@@ -8,9 +8,9 @@ import {
 import {
   fetchAllAllocatedEntries,
   filterAndSortEntries,
-} from "@/lib/house-register/house-register-query";
-import { parseAllocatedSearchParams } from "@/lib/house-register/house-register-schemas";
-import { buildOccupiedHousesWorkbookBuffer } from "@/lib/house-register/house-register-export";
+} from "@/lib/occupied-houses/occupied-houses-query";
+import { parseAllocatedSearchParams } from "@/lib/occupied-houses/occupied-houses-schemas";
+import { buildOccupiedHousesWorkbookBuffer } from "@/lib/occupied-houses/occupied-houses-export";
 import { ZodError } from "zod";
 
 export async function GET(req: NextRequest) {

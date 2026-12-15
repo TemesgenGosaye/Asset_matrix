@@ -5,8 +5,8 @@ import {
   handleRouteError,
   requireOrgId,
 } from "@/lib/api-route";
-import { queryAllocatedHouses } from "@/lib/house-register/house-register-query";
-import { parseAllocatedSearchParams } from "@/lib/house-register/house-register-schemas";
+import { queryAllocatedHouses } from "@/lib/occupied-houses/occupied-houses-query";
+import { parseAllocatedSearchParams } from "@/lib/occupied-houses/occupied-houses-schemas";
 import { ZodError } from "zod";
 
 export async function GET(req: NextRequest) {

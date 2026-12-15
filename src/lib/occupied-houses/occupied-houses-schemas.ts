@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AllocatedHousesFilterParams } from "./house-register-query";
+import type { AllocatedHousesFilterParams } from "./occupied-houses-query";
 
 export const allocatedQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

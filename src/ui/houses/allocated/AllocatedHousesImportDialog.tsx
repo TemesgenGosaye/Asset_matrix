@@ -20,7 +20,7 @@ import {
   Upload,
 } from "lucide-react";
 import { notify } from "@/lib/feedback/notify";
-import type { RegisterImportPreview } from "@/lib/house-register/house-register-import";
+import type { RegisterImportPreview } from "@/lib/occupied-houses/occupied-houses-import";
 
 interface ImportRegisterDialogProps {
   open: boolean;

@@ -14,7 +14,7 @@ import type {
   AllocatedHousesSummaryDTO,
   RegisterFlag,
   RegisterSourceType,
-} from "./house-register-types";
+} from "./occupied-houses-types";
 
 export interface AllocatedHousesFilterParams {
   q?: string;
@@ -92,7 +92,7 @@ export async function fetchAllAllocatedEntries(
         },
       },
     }),
-    prisma.houseRegisterEntry.findMany({
+    prisma.occupiedHouseEntry.findMany({
       where: {
         organizationId,
         allocationId: null,
@@ -426,7 +426,7 @@ export async function getAllocatedHousesSummary(
 ): Promise<AllocatedHousesSummaryDTO> {
   const [allRows, lastBatch] = await Promise.all([
     fetchAllAllocatedEntries(organizationId),
-    prisma.registerImportBatch.findFirst({
+    prisma.occupiedHouseImportBatch.findFirst({
       where: { organizationId, status: "COMMITTED" },
       orderBy: { createdAt: "desc" },
       select: {
@@ -520,7 +520,7 @@ export async function updateAllocatedEntry(params: {
 }) {
   const { organizationId, id, userId, data } = params;
 
-  const entry = await prisma.houseRegisterEntry.findFirst({
+  const entry = await prisma.occupiedHouseEntry.findFirst({
     where: { id, organizationId },
   });
 
@@ -591,7 +591,7 @@ export async function updateAllocatedEntry(params: {
     };
 
     const updated = await prisma.$transaction(async (tx) => {
-      const row = await tx.houseRegisterEntry.update({
+      const row = await tx.occupiedHouseEntry.update({
         where: { id: entry.id },
         data: {
           occupantName: nextOccupantName,

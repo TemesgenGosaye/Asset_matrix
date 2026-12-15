@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import type { AllocatedHouseEntryDTO } from "./house-register-types";
+import type { AllocatedHouseEntryDTO } from "./occupied-houses-types";
 
 const COLUMN_HEADERS = [
   "ተ.ቁ\nSerial No.",

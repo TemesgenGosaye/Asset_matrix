@@ -8,8 +8,8 @@ import {
 import {
   getEntryAuditHistory,
   updateAllocatedEntry,
-} from "@/lib/house-register/house-register-query";
-import { patchAllocatedEntrySchema } from "@/lib/house-register/house-register-schemas";
+} from "@/lib/occupied-houses/occupied-houses-query";
+import { patchAllocatedEntrySchema } from "@/lib/occupied-houses/occupied-houses-schemas";
 import { ZodError } from "zod";
 
 interface RouteParams {

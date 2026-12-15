@@ -58,7 +58,7 @@ import {
   type AllocatedHouseEntryDTO,
   type AllocatedHousesSummaryDTO,
   type RegisterSourceType,
-} from "@/lib/house-register/house-register-types";
+} from "@/lib/occupied-houses/occupied-houses-types";
 import type { HouseQueueCapabilities } from "@/ui/house-queue/HouseQueueClient";
 import ReleaseWorkflowDialog from "@/ui/house-queue/ReleaseWorkflowDialog";
 import AllocatedHousesImportDialog from "./AllocatedHousesImportDialog";
@@ -433,11 +433,7 @@ export default function AllocatedRegisterClient({
             Refresh
           </Button>
           {(capabilities.manage || capabilities.allocate) && (
-            <Button
-              size="sm"
-              className="bg-brass-500 hover:bg-brass-600 text-slate-950"
-              onClick={() => setImportOpen(true)}
-            >
+            <Button size="sm" onClick={() => setImportOpen(true)}>
               <Upload className="mr-1.5 h-3.5 w-3.5" />
               Import Register
             </Button>
@@ -889,25 +885,24 @@ export default function AllocatedRegisterClient({
         </div>
       )}
 
-      {/* Main 2-tier Register Table */}
-      <div className="bg-card overflow-hidden rounded-lg border shadow-sm">
+      {/* Main 2-tier Register Table (matches existing Table theme, Amharic-only headers) */}
+      <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
         <div className="max-h-[68vh] overflow-auto">
-          <table className="w-full border-collapse text-xs">
-            <thead className="sticky top-0 z-30 bg-[#1F3864] text-white">
+          <table className="w-full border-separate border-spacing-0 text-xs">
+            <thead className="bg-muted text-muted-foreground sticky top-0 z-30 shadow-xs">
               {/* Row 1: Group header G1:I1 */}
-              <tr className="border-b border-white/15">
+              <tr>
                 {visibleColumns.map((col) => {
                   if (col.key === "familyMale") {
                     return (
                       <th
                         key="family-group"
                         colSpan={familyColSpan}
-                        className="border-r border-white/20 px-2 py-1.5 text-center text-[11px] font-bold"
+                        className="border-border bg-muted border-r border-b px-2 py-2 text-center text-[11px] font-semibold"
                       >
-                        <div className="font-amharic">ህጋዊ የቤተሰብ ብዛት</div>
-                        <div className="text-[9px] font-normal text-white/75">
-                          Legal Family Size
-                        </div>
+                        <span className="font-amharic text-foreground">
+                          ህጋዊ የቤተሰብ ብዛት
+                        </span>
                       </th>
                     );
                   }
@@ -916,15 +911,15 @@ export default function AllocatedRegisterClient({
                   }
                   const stickyClass =
                     col.key === "serial"
-                      ? "sticky left-0 z-40 bg-[#1F3864]"
+                      ? "sticky left-0 z-40 bg-muted"
                       : col.key === "occupantName"
-                        ? "sticky left-[56px] z-40 bg-[#1F3864]"
-                        : "";
+                        ? "sticky left-[56px] z-40 bg-muted"
+                        : "bg-muted";
                   return (
                     <th
                       key={col.key}
                       rowSpan={2}
-                      className={`${col.widthClass} ${stickyClass} border-r border-white/20 px-2 py-2 align-middle ${
+                      className={`${col.widthClass} ${stickyClass} border-border border-r border-b-2 px-2.5 py-2.5 align-middle last:border-r-0 ${
                         col.align === "right"
                           ? "text-right"
                           : col.align === "center"
@@ -936,34 +931,24 @@ export default function AllocatedRegisterClient({
                         <button
                           type="button"
                           onClick={() => handleSort(col.sortKey)}
-                          className="inline-flex items-center gap-1 hover:text-[#e8c874]"
+                          className="text-foreground hover:text-primary inline-flex items-center gap-1 font-semibold"
                         >
-                          <span>
-                            <span className="font-amharic block text-[11px] font-bold">
-                              {col.am}
-                            </span>
-                            <span className="block text-[9px] font-normal text-white/75">
-                              {col.en}
-                            </span>
+                          <span className="font-amharic text-[11px]">
+                            {col.am}
                           </span>
-                          <ArrowUpDown className="h-3 w-3 opacity-70" />
+                          <ArrowUpDown className="h-3 w-3 opacity-60" />
                         </button>
                       ) : (
-                        <div>
-                          <div className="font-amharic text-[11px] font-bold">
-                            {col.am}
-                          </div>
-                          <div className="text-[9px] font-normal text-white/75">
-                            {col.en}
-                          </div>
-                        </div>
+                        <span className="font-amharic text-foreground text-[11px] font-semibold">
+                          {col.am}
+                        </span>
                       )}
                     </th>
                   );
                 })}
               </tr>
               {/* Row 2: Male / Female / Total subheaders */}
-              <tr className="border-b border-white/20">
+              <tr>
                 {visibleColumns
                   .filter(
                     (c) =>
@@ -974,29 +959,24 @@ export default function AllocatedRegisterClient({
                   .map((col) => (
                     <th
                       key={col.key}
-                      className={`${col.widthClass} border-r border-white/20 px-2 py-1 text-center`}
+                      className={`${col.widthClass} border-border bg-muted border-r border-b-2 px-2 py-1.5 text-center`}
                     >
                       <button
                         type="button"
                         onClick={() => handleSort(col.sortKey)}
-                        className="inline-flex items-center gap-1 hover:text-[#e8c874]"
+                        className="text-foreground hover:text-primary inline-flex items-center gap-1 font-semibold"
                       >
-                        <span>
-                          <span className="font-amharic block text-[11px] font-bold">
-                            {col.am}
-                          </span>
-                          <span className="block text-[9px] font-normal text-white/75">
-                            {col.en}
-                          </span>
+                        <span className="font-amharic text-[11px]">
+                          {col.am}
                         </span>
-                        <ArrowUpDown className="h-2.5 w-2.5 opacity-70" />
+                        <ArrowUpDown className="h-2.5 w-2.5 opacity-60" />
                       </button>
                     </th>
                   ))}
               </tr>
             </thead>
 
-            <tbody className="divide-y">
+            <tbody className="bg-background [&_td]:border-border [&_td]:border-b">
               {loading && rows.length === 0 ? (
                 Array.from({ length: 8 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">

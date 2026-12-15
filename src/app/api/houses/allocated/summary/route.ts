@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requirePermission } from "@/lib/api-auth";
 import { handleRouteError, requireOrgId } from "@/lib/api-route";
-import { getAllocatedHousesSummary } from "@/lib/house-register/house-register-query";
+import { getAllocatedHousesSummary } from "@/lib/occupied-houses/occupied-houses-query";
 
 export async function GET() {
   try {

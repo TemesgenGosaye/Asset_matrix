@@ -10,7 +10,7 @@ import prisma from "../src/lib/prisma";
 import {
   commitHouseRegisterImport,
   previewHouseRegisterImport,
-} from "../src/lib/house-register/house-register-import";
+} from "../src/lib/occupied-houses/occupied-houses-import";
 
 function getArg(flag: string): string | undefined {
   const idx = process.argv.indexOf(flag);

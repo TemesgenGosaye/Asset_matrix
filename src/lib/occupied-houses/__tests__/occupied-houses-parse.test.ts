@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
-import { parseOccupiedHousesWorkbook } from "../parse";
-import { buildOccupiedHousesWorkbookBuffer } from "../house-register-export";
-import type { AllocatedHouseEntryDTO } from "../house-register-types";
+import { parseOccupiedHousesWorkbook } from "../occupied-houses-parse";
+import { buildOccupiedHousesWorkbookBuffer } from "../occupied-houses-export";
+import type { AllocatedHouseEntryDTO } from "../occupied-houses-types";
 
 async function buildSampleWorkbookBuffer(
   rows: Array<Array<string | number | null>>,

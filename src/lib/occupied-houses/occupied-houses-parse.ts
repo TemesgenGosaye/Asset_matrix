@@ -7,7 +7,7 @@ import {
   type ParsedRegisterWorkbook,
   type RegisterFlag,
   type SuggestedLocationMerge,
-} from "./house-register-types";
+} from "./occupied-houses-types";
 
 const DITTO_REGEX = /^[›»>"〃''\s]+$/;
 
