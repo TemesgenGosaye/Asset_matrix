@@ -1,17 +1,19 @@
 import React from "react";
 import Breadcrumb from "@/components/Breadcrumb";
-import ResidentRegisterClient from "@/ui/houses/ResidentRegisterClient";
+import AllocatedHousesRegisterClient from "@/ui/houses/allocated/AllocatedHousesRegisterClient";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getOrganizationContext } from "@/lib/organization-context";
-import { listAllocatedHouses } from "@/lib/house-queue/views";
-import { listResidentRegister } from "@/lib/register/service";
+import {
+  getAllocatedHousesSummary,
+  queryAllocatedHouses,
+} from "@/lib/house-register/house-register-query";
 
 export const metadata = {
   title: "Asset Tracker - Allocated Houses",
   description:
-    "Individual records of every live house allocation decided by the House Queue.",
+    "Official MSF Occupied Houses register and live House Queue allocations.",
 };
 
 export default async function AllocatedHousesPage() {
@@ -36,9 +38,9 @@ export default async function AllocatedHousesPage() {
     redirect("/");
   }
 
-  const [initialData, standardViewRows] = await Promise.all([
-    listResidentRegister(orgId),
-    listAllocatedHouses(orgId),
+  const [initialList, initialSummary] = await Promise.all([
+    queryAllocatedHouses(orgId, { page: 1, pageSize: 50 }),
+    getAllocatedHousesSummary(orgId),
   ]);
 
   return (
@@ -50,9 +52,9 @@ export default async function AllocatedHousesPage() {
           { label: "Allocated Houses", href: "/houses/allocated" },
         ]}
       />
-      <ResidentRegisterClient
-        initialData={initialData}
-        standardViewRows={standardViewRows}
+      <AllocatedHousesRegisterClient
+        initialList={initialList}
+        initialSummary={initialSummary}
         capabilities={capabilities}
       />
     </div>

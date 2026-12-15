@@ -98,6 +98,14 @@ enum RentLeaseStatus {
   @@schema("public")
 }
 
+enum HouseRegisterSource {
+  QUEUE
+  REGISTER_IMPORT
+  MANUAL
+
+  @@schema("public")
+}
+
 // Multi-tenancy: Organization model
 model Organization {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -159,6 +167,8 @@ model Organization {
    navigationPreferences    NavigationPreference[]
   departmentAliases        DepartmentAlias[]
   importRowResults         ImportRowResult[]
+  registerImportBatches    RegisterImportBatch[]
+  houseRegisterEntries     HouseRegisterEntry[]
 
   @@map("organizations")
   @@schema("public")
@@ -1912,7 +1922,8 @@ model Employee {
 
   // House Request: the employee's own application for a house. This ticket is
   // what gates entry to the House Queue.
-  requests HouseRequest[]
+  requests             HouseRequest[]
+  houseRegisterEntries HouseRegisterEntry[]
 
   // ---------------------------------------------------------------------
   // THE CANONICAL EIGHT BUSINESS FIELDS
@@ -2153,6 +2164,7 @@ model Household {
   transferAllocations      HouseAllocation[]         @relation("AllocationTransferHousehold")
   inspections              HouseInspection[]
   houseTerminationReceipts HouseTerminationReceipt[]
+  houseRegisterEntries     HouseRegisterEntry[]
 
   @@unique([organizationId, hid])
   @@unique([organizationId, houseNumber])
@@ -2229,6 +2241,7 @@ model HouseAllocation {
   inspection          HouseInspection?
   terminationReceipts HouseTerminationReceipt[]
   registerAudits      AllocationRegisterAudit[]
+  houseRegisterEntry  HouseRegisterEntry?
 
   @@index([organizationId, employeeId])
   @@index([organizationId])
@@ -2770,5 +2783,74 @@ model ImportUnmatchedRow {
   @@unique([organizationId, importKey, sourceRow])
   @@index([organizationId, importKey])
   @@map("import_unmatched")
+  @@schema("public")
+}
+
+model RegisterImportBatch {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  fileName       String    @db.VarChar(255)
+  uploadedBy     String?   @db.Uuid
+  createdAt      DateTime  @default(now()) @db.Timestamp(6)
+  rowCount       Int       @default(0) @db.Integer
+  status         String    @default("COMMITTED") @db.VarChar(30)
+  summary        Json
+  rolledBackAt   DateTime? @db.Timestamp(6)
+  rolledBackBy   String?   @db.Uuid
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entries      HouseRegisterEntry[]
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status])
+  @@map("register_import_batches")
+  @@schema("public")
+}
+
+model HouseRegisterEntry {
+  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String  @db.Uuid
+  allocationId   String? @unique @db.Uuid
+  employeeId     String? @db.Uuid
+  householdId    String? @db.Uuid
+  importBatchId  String? @db.Uuid
+  rowHash        String? @db.VarChar(64)
+  rowIndex       Int?    @db.Integer
+
+  occupantName         String? @db.VarChar(255)
+  houseNo              String? @db.VarChar(100)
+  location             String? @db.VarChar(160)
+  department           String? @db.VarChar(200)
+  empId                String? @db.VarChar(50)
+  familyMale           Int?    @db.Integer
+  familyFemale         Int?    @db.Integer
+  familyTotal          Int?    @db.Integer
+  dependents           String? @db.VarChar(2000)
+  unauthorizedActivity String? @db.VarChar(1000)
+  remark               String? @db.VarChar(1000)
+
+  source    HouseRegisterSource @default(REGISTER_IMPORT)
+  flags     String[]            @default([])
+  importRaw Json?
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  allocation   HouseAllocation?     @relation(fields: [allocationId], references: [id], onDelete: SetNull)
+  employee     Employee?            @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  household    Household?           @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  importBatch  RegisterImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, rowHash])
+  @@index([organizationId])
+  @@index([organizationId, location])
+  @@index([organizationId, houseNo])
+  @@index([organizationId, empId])
+  @@index([organizationId, department])
+  @@index([organizationId, source])
+  @@index([flags], type: Gin)
+  @@index([importBatchId])
+  @@map("house_register_entries")
   @@schema("public")
 }

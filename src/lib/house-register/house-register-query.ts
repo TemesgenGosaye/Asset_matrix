@@ -1,0 +1,754 @@
+import prisma from "@/lib/prisma";
+import {
+  LIVE_ALLOCATION_STATUSES,
+  isReleasePending,
+} from "@/lib/house-queue/state";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_ENTITIES,
+  createAuditLogWithDiff,
+} from "@/lib/audit-log";
+import { BadRequestError, NotFoundError } from "@/lib/api-route";
+import type {
+  AllocatedHouseEntryDTO,
+  AllocatedHousesSummaryDTO,
+  RegisterFlag,
+  RegisterSourceType,
+} from "./house-register-types";
+
+export interface AllocatedHousesFilterParams {
+  q?: string;
+  locations?: string[];
+  departments?: string[];
+  flags?: string[];
+  source?: RegisterSourceType | "ALL";
+  familySizeMin?: number;
+  familySizeMax?: number;
+  sort?: string;
+  dir?: "asc" | "desc";
+  page?: number;
+  pageSize?: number;
+}
+
+export function normalizeAmharicSearch(value: string): string {
+  return value.normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function sharedKey(
+  location: string | null,
+  houseNo: string | null,
+): string | null {
+  if (!houseNo) return null;
+  const loc = (location ?? "").trim().toLowerCase();
+  const house = houseNo.trim().toLowerCase();
+  return `${loc}::${house}`;
+}
+
+export async function fetchAllAllocatedEntries(
+  organizationId: string,
+): Promise<AllocatedHouseEntryDTO[]> {
+  const [allocations, registerEntries] = await Promise.all([
+    prisma.houseAllocation.findMany({
+      where: {
+        organizationId,
+        status: { in: [...LIVE_ALLOCATION_STATUSES] },
+      },
+      select: {
+        id: true,
+        status: true,
+        decidedAt: true,
+        updatedAt: true,
+        employeeId: true,
+        householdId: true,
+        familyMale: true,
+        familyFemale: true,
+        familyTotal: true,
+        dependentsText: true,
+        unauthorizedActivities: true,
+        remarks: true,
+        employee: {
+          select: {
+            id: true,
+            firstname: true,
+            lastname: true,
+            employeeNumber: true,
+            jobGrade: true,
+            department: { select: { name: true } },
+          },
+        },
+        household: {
+          select: {
+            id: true,
+            hid: true,
+            houseNumber: true,
+            houseType: true,
+            locationName: true,
+            block: true,
+            occupancyStatus: true,
+          },
+        },
+        inspection: {
+          select: { resolvedTo: true },
+        },
+      },
+    }),
+    prisma.houseRegisterEntry.findMany({
+      where: {
+        organizationId,
+        allocationId: null,
+      },
+      orderBy: [{ rowIndex: "asc" }, { createdAt: "asc" }],
+      select: {
+        id: true,
+        source: true,
+        allocationId: true,
+        employeeId: true,
+        householdId: true,
+        importBatchId: true,
+        rowIndex: true,
+        occupantName: true,
+        houseNo: true,
+        location: true,
+        department: true,
+        empId: true,
+        familyMale: true,
+        familyFemale: true,
+        familyTotal: true,
+        dependents: true,
+        unauthorizedActivity: true,
+        remark: true,
+        flags: true,
+        importRaw: true,
+        createdAt: true,
+        updatedAt: true,
+        employee: {
+          select: {
+            id: true,
+            firstname: true,
+            lastname: true,
+            employeeNumber: true,
+            jobGrade: true,
+          },
+        },
+        household: {
+          select: {
+            id: true,
+            hid: true,
+            houseNumber: true,
+            houseType: true,
+            occupancyStatus: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  const combined: AllocatedHouseEntryDTO[] = [];
+
+  for (const a of allocations) {
+    const empName = `${a.employee.firstname} ${a.employee.lastname}`.trim();
+    const awaiting =
+      isReleasePending(a.status) ||
+      (!a.inspection?.resolvedTo && /release_pending/i.test(a.status));
+    const flags: string[] = [];
+    if (!a.employee.employeeNumber) flags.push("NO_EMPID");
+    if (!a.household?.houseNumber) flags.push("NO_HOUSE_NO");
+    if (
+      a.familyTotal !== null &&
+      (a.familyMale !== null || a.familyFemale !== null) &&
+      a.familyTotal !== (a.familyMale ?? 0) + (a.familyFemale ?? 0)
+    ) {
+      flags.push("TOTAL_MISMATCH");
+    }
+
+    combined.push({
+      id: a.id,
+      source: "QUEUE",
+      allocationId: a.id,
+      employeeId: a.employeeId,
+      householdId: a.householdId,
+      importBatchId: null,
+      rowIndex: null,
+      occupantName: empName || null,
+      houseNo: a.household?.houseNumber ?? null,
+      location: a.household?.locationName ?? a.household?.block ?? null,
+      department: a.employee.department?.name ?? null,
+      empId: a.employee.employeeNumber ?? null,
+      familyMale: a.familyMale,
+      familyFemale: a.familyFemale,
+      familyTotal: a.familyTotal,
+      dependents: a.dependentsText,
+      unauthorizedActivity: a.unauthorizedActivities,
+      remark: awaiting ? "Awaiting Inspection" : a.remarks,
+      flags,
+      importRaw: null,
+      sharedCount: 1,
+      allocationStatus: a.status,
+      awaitingInspection: awaiting,
+      canRelease: !awaiting && a.status === "allocated",
+      releaseEmployee: {
+        id: a.employee.id,
+        name: empName,
+        employeeNumber: a.employee.employeeNumber,
+        jobGrade: a.employee.jobGrade,
+      },
+      houseHid: a.household?.hid ?? null,
+      houseType: a.household?.houseType ?? null,
+      occupancyStatus: a.household?.occupancyStatus ?? null,
+      decidedAt: a.decidedAt ? a.decidedAt.toISOString() : null,
+      updatedAt: a.updatedAt.toISOString(),
+    });
+  }
+
+  for (const entry of registerEntries) {
+    combined.push({
+      id: entry.id,
+      source: entry.source,
+      allocationId: entry.allocationId,
+      employeeId: entry.employeeId,
+      householdId: entry.householdId,
+      importBatchId: entry.importBatchId,
+      rowIndex: entry.rowIndex,
+      occupantName: entry.occupantName,
+      houseNo: entry.houseNo,
+      location: entry.location,
+      department: entry.department,
+      empId: entry.empId,
+      familyMale: entry.familyMale,
+      familyFemale: entry.familyFemale,
+      familyTotal: entry.familyTotal,
+      dependents: entry.dependents,
+      unauthorizedActivity: entry.unauthorizedActivity,
+      remark: entry.remark,
+      flags: entry.flags,
+      importRaw:
+        entry.importRaw && typeof entry.importRaw === "object"
+          ? (entry.importRaw as Record<string, unknown>)
+          : null,
+      sharedCount: 1,
+      allocationStatus: null,
+      awaitingInspection: false,
+      canRelease: false,
+      releaseEmployee: entry.employee
+        ? {
+            id: entry.employee.id,
+            name: `${entry.employee.firstname} ${entry.employee.lastname}`.trim(),
+            employeeNumber: entry.employee.employeeNumber,
+            jobGrade: entry.employee.jobGrade,
+          }
+        : null,
+      houseHid: entry.household?.hid ?? null,
+      houseType: entry.household?.houseType ?? null,
+      occupancyStatus: entry.household?.occupancyStatus ?? null,
+      decidedAt: null,
+      updatedAt: entry.updatedAt.toISOString(),
+    });
+  }
+
+  // Compute sharedCount per (location, houseNo)
+  const sharedCounts = new Map<string, number>();
+  for (const row of combined) {
+    const key = sharedKey(row.location, row.houseNo);
+    if (key) {
+      sharedCounts.set(key, (sharedCounts.get(key) ?? 0) + 1);
+    }
+  }
+  for (const row of combined) {
+    const key = sharedKey(row.location, row.houseNo);
+    row.sharedCount = key ? (sharedCounts.get(key) ?? 1) : 1;
+  }
+
+  return combined;
+}
+
+export function filterAndSortEntries(
+  allRows: AllocatedHouseEntryDTO[],
+  params: AllocatedHousesFilterParams,
+): AllocatedHouseEntryDTO[] {
+  const q = params.q ? normalizeAmharicSearch(params.q) : "";
+  const locSet =
+    params.locations && params.locations.length > 0
+      ? new Set(params.locations)
+      : null;
+  const deptSet =
+    params.departments && params.departments.length > 0
+      ? new Set(params.departments)
+      : null;
+  const flagSet =
+    params.flags && params.flags.length > 0 ? new Set(params.flags) : null;
+
+  let filtered = allRows.filter((row) => {
+    if (
+      params.source &&
+      params.source !== "ALL" &&
+      row.source !== params.source
+    ) {
+      return false;
+    }
+    if (locSet && !locSet.has(row.location ?? "(Blank)")) {
+      return false;
+    }
+    if (deptSet && !deptSet.has(row.department ?? "(Blank)")) {
+      return false;
+    }
+    if (flagSet && !row.flags.some((f) => flagSet.has(f))) {
+      return false;
+    }
+    if (
+      params.familySizeMin !== undefined &&
+      (row.familyTotal === null || row.familyTotal < params.familySizeMin)
+    ) {
+      return false;
+    }
+    if (
+      params.familySizeMax !== undefined &&
+      (row.familyTotal === null || row.familyTotal > params.familySizeMax)
+    ) {
+      return false;
+    }
+    if (q) {
+      const haystack = normalizeAmharicSearch(
+        [
+          row.occupantName,
+          row.houseNo,
+          row.location,
+          row.department,
+          row.empId,
+          row.dependents,
+          row.unauthorizedActivity,
+          row.remark,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const sortField = params.sort ?? "default";
+  const dir = params.dir === "desc" ? -1 : 1;
+
+  if (sortField !== "default") {
+    filtered = [...filtered].sort((a, b) => {
+      let va: string | number | null = null;
+      let vb: string | number | null = null;
+      switch (sortField) {
+        case "occupantName":
+          va = a.occupantName;
+          vb = b.occupantName;
+          break;
+        case "houseNo":
+          va = a.houseNo;
+          vb = b.houseNo;
+          break;
+        case "location":
+          va = a.location;
+          vb = b.location;
+          break;
+        case "department":
+          va = a.department;
+          vb = b.department;
+          break;
+        case "empId":
+          va = a.empId;
+          vb = b.empId;
+          break;
+        case "familyMale":
+          va = a.familyMale;
+          vb = b.familyMale;
+          break;
+        case "familyFemale":
+          va = a.familyFemale;
+          vb = b.familyFemale;
+          break;
+        case "familyTotal":
+          va = a.familyTotal;
+          vb = b.familyTotal;
+          break;
+        case "source":
+          va = a.source;
+          vb = b.source;
+          break;
+        default:
+          va = a.rowIndex ?? 999999;
+          vb = b.rowIndex ?? 999999;
+      }
+
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+
+      if (typeof va === "number" && typeof vb === "number") {
+        return (va - vb) * dir;
+      }
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }
+
+  return filtered;
+}
+
+export async function queryAllocatedHouses(
+  organizationId: string,
+  params: AllocatedHousesFilterParams,
+) {
+  const allRows = await fetchAllAllocatedEntries(organizationId);
+  const filtered = filterAndSortEntries(allRows, params);
+
+  const page = Math.max(1, params.page ?? 1);
+  const pageSize = Math.min(200, Math.max(10, params.pageSize ?? 50));
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * pageSize;
+  const items = filtered.slice(start, start + pageSize);
+
+  // Facets for filter dropdowns
+  const departments = [
+    ...new Set(
+      allRows.map((r) => r.department).filter((d): d is string => Boolean(d)),
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+
+  return {
+    items,
+    total,
+    page: safePage,
+    pageSize,
+    totalPages,
+    departments,
+  };
+}
+
+export async function getAllocatedHousesSummary(
+  organizationId: string,
+): Promise<AllocatedHousesSummaryDTO> {
+  const [allRows, lastBatch] = await Promise.all([
+    fetchAllAllocatedEntries(organizationId),
+    prisma.registerImportBatch.findFirst({
+      where: { organizationId, status: "COMMITTED" },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        fileName: true,
+        createdAt: true,
+        rowCount: true,
+        status: true,
+      },
+    }),
+  ]);
+
+  let queueRecords = 0;
+  let registerRecords = 0;
+  let manualRecords = 0;
+  let totalFamilyMembers = 0;
+  let flaggedRows = 0;
+
+  const locationMap = new Map<string, number>();
+  const flagCounts: Record<string, number> = {
+    NO_EMPID: 0,
+    UNNAMED: 0,
+    DUPLICATE_EMPID: 0,
+    NO_HOUSE_NO: 0,
+    TOTAL_MISMATCH: 0,
+  };
+
+  for (const row of allRows) {
+    if (row.source === "QUEUE") queueRecords += 1;
+    else if (row.source === "REGISTER_IMPORT") registerRecords += 1;
+    else manualRecords += 1;
+
+    if (row.familyTotal !== null) {
+      totalFamilyMembers += row.familyTotal;
+    }
+    if (row.flags.length > 0) {
+      flaggedRows += 1;
+      for (const f of row.flags) {
+        flagCounts[f] = (flagCounts[f] ?? 0) + 1;
+      }
+    }
+    const loc = row.location ?? "(Blank)";
+    locationMap.set(loc, (locationMap.get(loc) ?? 0) + 1);
+  }
+
+  const locations = [...locationMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([location, count]) => ({ location, count }));
+
+  return {
+    totalRecords: allRows.length,
+    queueRecords,
+    registerRecords,
+    manualRecords,
+    locationCount: locations.length,
+    totalFamilyMembers,
+    flaggedRows,
+    flagCounts,
+    locations,
+    lastImport: lastBatch
+      ? {
+          id: lastBatch.id,
+          fileName: lastBatch.fileName,
+          createdAt: lastBatch.createdAt.toISOString(),
+          rowCount: lastBatch.rowCount,
+          status: lastBatch.status,
+        }
+      : null,
+  };
+}
+
+export interface UpdateAllocatedEntryInput {
+  occupantName?: string | null;
+  houseNo?: string | null;
+  location?: string | null;
+  department?: string | null;
+  empId?: string | null;
+  familyMale?: number | null;
+  familyFemale?: number | null;
+  familyTotal?: number | null;
+  dependents?: string | null;
+  unauthorizedActivity?: string | null;
+  remark?: string | null;
+}
+
+export async function updateAllocatedEntry(params: {
+  organizationId: string;
+  id: string;
+  userId: string;
+  data: UpdateAllocatedEntryInput;
+}) {
+  const { organizationId, id, userId, data } = params;
+
+  const entry = await prisma.houseRegisterEntry.findFirst({
+    where: { id, organizationId },
+  });
+
+  if (entry) {
+    const nextOccupantName =
+      data.occupantName !== undefined ? data.occupantName : entry.occupantName;
+    const nextHouseNo =
+      data.houseNo !== undefined ? data.houseNo : entry.houseNo;
+    const nextLocation =
+      data.location !== undefined ? data.location : entry.location;
+    const nextDept =
+      data.department !== undefined ? data.department : entry.department;
+    const nextEmpId = data.empId !== undefined ? data.empId : entry.empId;
+    const nextMale =
+      data.familyMale !== undefined ? data.familyMale : entry.familyMale;
+    const nextFemale =
+      data.familyFemale !== undefined ? data.familyFemale : entry.familyFemale;
+    const nextTotal =
+      data.familyTotal !== undefined ? data.familyTotal : entry.familyTotal;
+    const nextDeps =
+      data.dependents !== undefined ? data.dependents : entry.dependents;
+    const nextUnauth =
+      data.unauthorizedActivity !== undefined
+        ? data.unauthorizedActivity
+        : entry.unauthorizedActivity;
+    const nextRemark = data.remark !== undefined ? data.remark : entry.remark;
+
+    // Recompute row-level flags
+    const nextFlags = new Set<RegisterFlag>(
+      entry.flags.filter((f): f is RegisterFlag => f === "DUPLICATE_EMPID"),
+    );
+    if (!nextEmpId) nextFlags.add("NO_EMPID");
+    if (!nextOccupantName) nextFlags.add("UNNAMED");
+    if (!nextHouseNo) nextFlags.add("NO_HOUSE_NO");
+    if (
+      nextTotal !== null &&
+      (nextMale !== null || nextFemale !== null) &&
+      nextTotal !== (nextMale ?? 0) + (nextFemale ?? 0)
+    ) {
+      nextFlags.add("TOTAL_MISMATCH");
+    }
+
+    const before: Record<string, unknown> = {
+      occupantName: entry.occupantName,
+      houseNo: entry.houseNo,
+      location: entry.location,
+      department: entry.department,
+      empId: entry.empId,
+      familyMale: entry.familyMale,
+      familyFemale: entry.familyFemale,
+      familyTotal: entry.familyTotal,
+      dependents: entry.dependents,
+      unauthorizedActivity: entry.unauthorizedActivity,
+      remark: entry.remark,
+    };
+    const after: Record<string, unknown> = {
+      occupantName: nextOccupantName,
+      houseNo: nextHouseNo,
+      location: nextLocation,
+      department: nextDept,
+      empId: nextEmpId,
+      familyMale: nextMale,
+      familyFemale: nextFemale,
+      familyTotal: nextTotal,
+      dependents: nextDeps,
+      unauthorizedActivity: nextUnauth,
+      remark: nextRemark,
+    };
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.houseRegisterEntry.update({
+        where: { id: entry.id },
+        data: {
+          occupantName: nextOccupantName,
+          houseNo: nextHouseNo,
+          location: nextLocation,
+          department: nextDept,
+          empId: nextEmpId,
+          familyMale: nextMale,
+          familyFemale: nextFemale,
+          familyTotal: nextTotal,
+          dependents: nextDeps,
+          unauthorizedActivity: nextUnauth,
+          remark: nextRemark,
+          flags: [...nextFlags],
+        },
+      });
+      await createAuditLogWithDiff({
+        tx,
+        userId,
+        action: AUDIT_ACTIONS.UPDATE,
+        entity: AUDIT_ENTITIES.HOUSEHOLD,
+        entityId: entry.id,
+        before,
+        after,
+        details: { module: "house_register_edit" },
+      });
+      return row;
+    });
+
+    return updated;
+  }
+
+  // Fallback: check HouseAllocation (QUEUE source)
+  const allocation = await prisma.houseAllocation.findFirst({
+    where: { id, organizationId },
+  });
+  if (!allocation) {
+    throw new NotFoundError("Allocated house record not found.");
+  }
+
+  const before: Record<string, unknown> = {
+    familyMale: allocation.familyMale,
+    familyFemale: allocation.familyFemale,
+    familyTotal: allocation.familyTotal,
+    dependentsText: allocation.dependentsText,
+    unauthorizedActivities: allocation.unauthorizedActivities,
+    remarks: allocation.remarks,
+  };
+  const nextMale =
+    data.familyMale !== undefined ? data.familyMale : allocation.familyMale;
+  const nextFemale =
+    data.familyFemale !== undefined
+      ? data.familyFemale
+      : allocation.familyFemale;
+  const nextTotal =
+    data.familyTotal !== undefined ? data.familyTotal : allocation.familyTotal;
+  const nextDeps =
+    data.dependents !== undefined ? data.dependents : allocation.dependentsText;
+  const nextUnauth =
+    data.unauthorizedActivity !== undefined
+      ? data.unauthorizedActivity
+      : allocation.unauthorizedActivities;
+  const nextRemark =
+    data.remark !== undefined ? data.remark : allocation.remarks;
+
+  if (
+    (nextMale !== null && nextMale < 0) ||
+    (nextFemale !== null && nextFemale < 0) ||
+    (nextTotal !== null && nextTotal < 0)
+  ) {
+    throw new BadRequestError("Family counts must be non-negative integers.");
+  }
+
+  const after: Record<string, unknown> = {
+    familyMale: nextMale,
+    familyFemale: nextFemale,
+    familyTotal: nextTotal,
+    dependentsText: nextDeps,
+    unauthorizedActivities: nextUnauth,
+    remarks: nextRemark,
+  };
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const row = await tx.houseAllocation.update({
+      where: { id: allocation.id },
+      data: {
+        familyMale: nextMale,
+        familyFemale: nextFemale,
+        familyTotal: nextTotal,
+        dependentsText: nextDeps,
+        unauthorizedActivities: nextUnauth,
+        remarks: nextRemark,
+      },
+    });
+    await tx.allocationRegisterAudit.create({
+      data: {
+        organizationId,
+        allocationId: allocation.id,
+        changedById: userId,
+        changedFields: Object.keys(data),
+        beforeValues: before as never,
+        afterValues: after as never,
+        source: "allocated_drawer_edit",
+      },
+    });
+    await createAuditLogWithDiff({
+      tx,
+      userId,
+      action: AUDIT_ACTIONS.UPDATE,
+      entity: AUDIT_ENTITIES.HOUSE_QUEUE,
+      entityId: allocation.id,
+      before,
+      after,
+      details: { module: "house_register_edit" },
+    });
+    return row;
+  });
+
+  return updated;
+}
+
+export async function getEntryAuditHistory(organizationId: string, id: string) {
+  const [auditLogs, registerAudits] = await Promise.all([
+    prisma.audit_logs.findMany({
+      where: { entityId: id },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+      include: {
+        user: {
+          select: { firstname: true, lastname: true, username: true },
+        },
+      },
+    }),
+    prisma.allocationRegisterAudit.findMany({
+      where: { organizationId, allocationId: id },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+    }),
+  ]);
+
+  return {
+    auditLogs: auditLogs.map((l) => ({
+      id: l.id,
+      action: l.action,
+      createdAt: l.createdAt.toISOString(),
+      actor: l.user
+        ? `${l.user.firstname} ${l.user.lastname}`.trim() || l.user.username
+        : "System",
+      details: l.details,
+    })),
+    registerAudits: registerAudits.map((a) => ({
+      id: a.id,
+      changedFields: a.changedFields,
+      beforeValues: a.beforeValues,
+      afterValues: a.afterValues,
+      source: a.source,
+      createdAt: a.createdAt.toISOString(),
+    })),
+  };
+}
