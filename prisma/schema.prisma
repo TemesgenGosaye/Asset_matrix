@@ -152,8 +152,11 @@ model Organization {
   rentRenterPhones         RentRenterPhone[]
   rentInstallments         RentInstallment[]
   rentPayments             RentPayment[]
-  rentReceiptSequences     RentReceiptSequence[]
-  navigationPreferences    NavigationPreference[]
+   rentReceiptSequences     RentReceiptSequence[]
+   registrationPeriods      RegistrationPeriod[]
+   allocationRegisterAudits AllocationRegisterAudit[]
+   importUnmatchedRows      ImportUnmatchedRow[]
+   navigationPreferences    NavigationPreference[]
   departmentAliases        DepartmentAlias[]
   importRowResults         ImportRowResult[]
 
@@ -2111,6 +2114,8 @@ model Household {
   houseType       String               @db.VarChar(20)
   staffCategory   String?              @db.VarChar(10)
   houseNumber     String               @db.VarChar(50)
+  block           String?              @db.VarChar(120)
+  blockSortOrder  Int                  @default(0)
   rgType          String               @db.VarChar(20)
   locationId      String?              @db.Uuid
   locationName    String?              @db.VarChar(255)
@@ -2155,6 +2160,7 @@ model Household {
   @@index([status])
   @@index([houseType])
   @@index([locationId])
+  @@index([organizationId, block, blockSortOrder])
   @@map("households")
   @@schema("public")
 }
@@ -2202,6 +2208,16 @@ model HouseAllocation {
   movedAt             DateTime? @db.Timestamp(6)
   moveCount           Int       @default(0)
 
+  // MSF Resident Register values. Deliberately stored verbatim: the historical
+  // paper register contains totals that do not equal Male + Female, employee
+  // numbers with leading zeros, and free-text Amharic names/notes.
+  familyMale             Int?   @db.Integer
+  familyFemale           Int?   @db.Integer
+  familyTotal            Int?   @db.Integer
+  dependentsText         String? @db.VarChar(2000)
+  unauthorizedActivities String? @db.VarChar(1000)
+  remarks                String? @db.VarChar(1000)
+
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
 
@@ -2212,6 +2228,7 @@ model HouseAllocation {
   transferHousehold   Household?                @relation("AllocationTransferHousehold", fields: [transferHouseholdId], references: [id], onDelete: SetNull)
   inspection          HouseInspection?
   terminationReceipts HouseTerminationReceipt[]
+  registerAudits      AllocationRegisterAudit[]
 
   @@index([organizationId, employeeId])
   @@index([organizationId])
@@ -2682,5 +2699,76 @@ model RentReceiptSequence {
 
   @@unique([organizationId, year])
   @@map("rent_receipt_sequences")
+  @@schema("public")
+}
+
+/**
+ * Printed period shown in the official resident register header. One row per
+ * organization and budget year, so a register printed for 2025/2026 does not
+ * change when someone edits the 2026/2027 period later.
+ */
+model RegistrationPeriod {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  label          String   @db.VarChar(40)
+  periodFrom     DateTime @db.Date
+  periodTo       DateTime @db.Date
+  createdAt      DateTime @default(now()) @db.Timestamp(6)
+  updatedAt      DateTime @updatedAt @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, label])
+  @@index([organizationId])
+  @@map("registration_periods")
+  @@schema("public")
+}
+
+/**
+ * Explicit before/after trail for inline register edits. The generic audit log
+ * remains the system-wide trail; this table keeps the register's six editable
+ * fields queryable per allocation without parsing JSON.
+ */
+model AllocationRegisterAudit {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  allocationId   String   @db.Uuid
+  changedById    String?  @db.Uuid
+  changedFields  String[]
+  beforeValues   Json
+  afterValues    Json
+  source         String   @default("inline_edit") @db.VarChar(40)
+  createdAt      DateTime @default(now()) @db.Timestamp(6)
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  allocation   HouseAllocation @relation(fields: [allocationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, allocationId, createdAt])
+  @@map("allocation_register_audits")
+  @@schema("public")
+}
+
+/**
+ * Import rejects. A row that cannot be matched exactly is written here and to
+ * CSV; no allocation or employee guess is created for it.
+ */
+model ImportUnmatchedRow {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  importKey      String   @db.VarChar(100)
+  block          String?  @db.VarChar(120)
+  sourceRow      Int
+  employeeName   String?  @db.VarChar(255)
+  employeeId     String?  @db.VarChar(50)
+  houseNumber    String?  @db.VarChar(50)
+  reason         String   @db.VarChar(500)
+  rawRow         Json
+  createdAt      DateTime @default(now()) @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, importKey, sourceRow])
+  @@index([organizationId, importKey])
+  @@map("import_unmatched")
   @@schema("public")
 }

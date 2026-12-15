@@ -18,9 +18,22 @@ const pool = new pg.Pool({
 });
 
 const locationNames = [
-  "Wonji", "Shoa", "Merti", "Abadir", "Awash", "Metehara", "Wonji-Shoa",
-  "North Estate", "South Estate", "East Estate", "West Estate", "Central Block",
-  "Staff Colony A", "Staff Colony B", "Staff Colony C", "Executive Block",
+  "Wonji",
+  "Shoa",
+  "Merti",
+  "Abadir",
+  "Awash",
+  "Metehara",
+  "Wonji-Shoa",
+  "North Estate",
+  "South Estate",
+  "East Estate",
+  "West Estate",
+  "Central Block",
+  "Staff Colony A",
+  "Staff Colony B",
+  "Staff Colony C",
+  "Executive Block",
 ];
 
 function getRandomItem(arr) {
@@ -39,11 +52,13 @@ async function main() {
     console.log(`Using schema: ${dbSchema}`);
 
     const orgResult = await client.query(
-      `SELECT id FROM organizations ORDER BY "createdAt" LIMIT 1`
+      `SELECT id FROM organizations ORDER BY "createdAt" LIMIT 1`,
     );
 
     if (orgResult.rows.length === 0) {
-      throw new Error("No organization found. Please create an organization first.");
+      throw new Error(
+        "No organization found. Please create an organization first.",
+      );
     }
 
     const organizationId = orgResult.rows[0].id;
@@ -53,12 +68,14 @@ async function main() {
     try {
       const locResult = await client.query(
         `SELECT id FROM location WHERE "organizationId" = $1 LIMIT 20`,
-        [organizationId]
+        [organizationId],
       );
       locationIds = locResult.rows.map((r) => r.id);
       console.log(`Found ${locationIds.length} locations`);
     } catch {
-      console.log("Location table not found, households will be created without location IDs");
+      console.log(
+        "Location table not found, households will be created without location IDs",
+      );
     }
 
     // Build the list of valid households to seed:
@@ -89,7 +106,9 @@ async function main() {
       }
     }
 
-    console.log(`Prepared ${plans.length} strictly valid households to insert.`);
+    console.log(
+      `Prepared ${plans.length} strictly valid households to insert.`,
+    );
 
     let inserted = 0;
     let skipped = 0;
@@ -99,7 +118,8 @@ async function main() {
       const hid = `106-90-${String(i + 1).padStart(3, "0")}`;
       const rgType = i % 5 === 0 ? "Guest" : "Regular";
       const locationName = getRandomItem(locationNames);
-      const locationId = locationIds.length > 0 ? getRandomItem(locationIds) : null;
+      const locationId =
+        locationIds.length > 0 ? getRandomItem(locationIds) : null;
 
       const bedCount = generateFurnitureCount();
       const chairsCount = generateFurnitureCount() + 1;
@@ -131,20 +151,23 @@ async function main() {
       try {
         await client.query(
           `INSERT INTO households (
-            id, hid, "houseType", "staffCategory", "houseNumber", "rgType",
-            "locationId", "locationName", status, "bedCount", "chairsCount",
-            "lockerCount", "tablesCount", "damageWindow", "damageDoor",
-            "damageWaterPanel", "damageRoof", "damageWall", "damageElectricity",
-            "damageNotes", "organizationId", "createdAt", "updatedAt"
-          ) VALUES (
-            gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-            $13, $14, $15, $16, $17, $18, $19, $20, NOW(), NOW()
-          )`,
+             id, hid, "houseType", "staffCategory", "houseNumber", "block",
+             "blockSortOrder", "rgType", "locationId", "locationName", status,
+             "bedCount", "chairsCount", "lockerCount", "tablesCount",
+             "damageWindow", "damageDoor", "damageWaterPanel", "damageRoof",
+             "damageWall", "damageElectricity", "damageNotes", "organizationId",
+             "createdAt", "updatedAt"
+           ) VALUES (
+             gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+             $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, NOW(), NOW()
+           )`,
           [
             hid,
             plan.houseType,
             plan.staffCategory,
             plan.houseNumber,
+            `${plan.houseType} Block / ${plan.houseType}-House`,
+            i,
             rgType,
             locationId,
             locationName,
@@ -161,7 +184,7 @@ async function main() {
             damageElectricity,
             damageNotes,
             organizationId,
-          ]
+          ],
         );
         inserted++;
       } catch (err) {
