@@ -101,7 +101,7 @@ BEGIN
   ) THEN
     ALTER TABLE "house_register_entries"
       ADD CONSTRAINT "house_register_entries_employeeId_fkey"
-      FOREIGN KEY ("employeeId") REFERENCES "employees"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+      FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE SET NULL ON UPDATE CASCADE;
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'house_register_entries_householdId_fkey'
