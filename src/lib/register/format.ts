@@ -98,54 +98,11 @@ export interface RegisterPeriod {
   to: string;
 }
 
-export interface StandardAllocationEmployee {
-  id: string;
-  employeeNumber: string;
-  firstname: string;
-  lastname: string;
-  jobGrade: number | null;
-  gender: string | null;
-  maritalStatus: string | null;
-  familySize: number | null;
-  phone: string | null;
-  department: { name: string; code: string | null } | null;
-}
-
-export interface StandardAllocationHouse {
-  id: string;
-  hid: string;
-  houseNumber: string;
-  houseType: string;
-  rgType: string;
-  locationName: string | null;
-  status: string;
-  occupancyStatus: string;
-  bedCount: number;
-  chairsCount: number;
-  lockerCount: number;
-  tablesCount: number;
-}
-
-export interface StandardAllocationRow {
-  allocationId: string;
-  status: string;
-  mcdScore: number | null;
-  priorityRank: number | null;
-  decidedAt: string | null;
-  decidedByName: string | null;
-  awaitingHandback: boolean;
-  house: StandardAllocationHouse | null;
-  employee: StandardAllocationEmployee | null;
-  inspection: null;
-  releaseRequest: null;
-}
-
 export interface ResidentRegisterPayload {
   rows: RegisterRow[];
   blocks: RegisterBlock[];
   summary: RegisterSummary;
   period: RegisterPeriod;
-  standardRows: StandardAllocationRow[];
 }
 
 export interface RegisterFilters {

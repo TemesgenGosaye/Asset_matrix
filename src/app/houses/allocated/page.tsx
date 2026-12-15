@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getOrganizationContext } from "@/lib/organization-context";
+import { listAllocatedHouses } from "@/lib/house-queue/views";
 import { listResidentRegister } from "@/lib/register/service";
 
 export const metadata = {
@@ -35,7 +36,10 @@ export default async function AllocatedHousesPage() {
     redirect("/");
   }
 
-  const initialData = await listResidentRegister(orgId);
+  const [initialData, standardViewRows] = await Promise.all([
+    listResidentRegister(orgId),
+    listAllocatedHouses(orgId),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -48,7 +52,7 @@ export default async function AllocatedHousesPage() {
       />
       <ResidentRegisterClient
         initialData={initialData}
-        standardViewRows={initialData.standardRows}
+        standardViewRows={standardViewRows}
         capabilities={capabilities}
       />
     </div>

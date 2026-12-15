@@ -16,8 +16,8 @@ import {
   type RegisterFilters,
   type RegisterRow,
   type ResidentRegisterPayload,
-  type StandardAllocationRow,
 } from "@/lib/register/format";
+import type { AllocatedHouseView } from "@/lib/house-queue/views";
 import { toExportRows } from "@/lib/register/format";
 import { buildPayload } from "@/lib/register/service";
 import { exportResidentRegister } from "@/lib/register/export";
@@ -28,7 +28,7 @@ import AllocatedHousesClient from "./AllocatedHousesClient";
 
 interface Props {
   initialData: ResidentRegisterPayload;
-  standardViewRows: StandardAllocationRow[];
+  standardViewRows: AllocatedHouseView[];
   capabilities: {
     view: boolean;
     allocate: boolean;

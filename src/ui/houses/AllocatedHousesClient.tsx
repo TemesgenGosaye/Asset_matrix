@@ -48,8 +48,7 @@ import {
   HouseCategoryBadge,
   QueueStatusBadge,
 } from "@/ui/household/house-status";
-import type { StandardAllocationRow } from "@/lib/register/format";
-type AllocatedHouseView = StandardAllocationRow;
+import type { AllocatedHouseView } from "@/lib/house-queue/views";
 import type { HouseQueueCapabilities } from "../house-queue/HouseQueueClient";
 import HouseholdImportWizard from "@/app/import/ui/HouseholdImportWizard";
 

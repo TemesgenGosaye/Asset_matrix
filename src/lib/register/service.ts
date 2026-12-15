@@ -18,14 +18,9 @@ import {
   type RegisterPeriod,
   type RegisterRow,
   type ResidentRegisterPayload,
-  type StandardAllocationRow,
 } from "./format";
 
-export type {
-  RegisterRow,
-  ResidentRegisterPayload,
-  StandardAllocationRow,
-} from "./format";
+export type { RegisterRow, ResidentRegisterPayload } from "./format";
 
 function makeRow(input: {
   allocationId: string | null;
@@ -222,21 +217,7 @@ export async function listResidentRegister(
     );
   }
 
-  const standardRows: StandardAllocationRow[] = allocations.map((a) => ({
-    allocationId: a.id,
-    status: a.status,
-    mcdScore: a.mcdScore ?? null,
-    priorityRank: a.priorityRank ?? null,
-    decidedAt: a.decidedAt?.toISOString() ?? null,
-    decidedByName: null,
-    awaitingHandback: /release_pending/i.test(a.status),
-    house: null,
-    employee: null,
-    inspection: null,
-    releaseRequest: null,
-  }));
-
-  return buildPayload(rows, period, {}, standardRows);
+  return buildPayload(rows, period, {});
 }
 
 export function filterRegisterRows(
@@ -250,7 +231,6 @@ export function buildPayload(
   rows: RegisterRow[],
   period: RegisterPeriod,
   filters: RegisterFilters,
-  standardRows: StandardAllocationRow[] = [],
 ): ResidentRegisterPayload {
   const filtered = filterRegisterRows(rows, filters);
   return {
@@ -258,7 +238,6 @@ export function buildPayload(
     blocks: groupRows(filtered),
     summary: summarizeRows(filtered),
     period,
-    standardRows,
   };
 }
 
