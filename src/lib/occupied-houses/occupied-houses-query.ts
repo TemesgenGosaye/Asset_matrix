@@ -217,12 +217,20 @@ export async function fetchAllAllocatedEntries(
 
     const hasEmployee = Boolean(entry.employeeId && entry.employee);
     const hasHousehold = Boolean(entry.householdId && entry.household);
+    const hasResolvableEmployee =
+      hasEmployee || Boolean((entry.empId ?? "").trim());
+    const hasResolvableHousehold =
+      hasHousehold ||
+      (Boolean((entry.houseNo ?? "").trim()) &&
+        Boolean((entry.location ?? "").trim()));
     const missing: string[] = [];
-    if (!hasEmployee) missing.push("linked employee");
-    if (!hasHousehold) missing.push("linked household");
-    const adoptionBlockedReason =
-      missing.length > 0
-        ? `Cannot adopt: missing ${missing.join(" and ")}. Edit the row to link it first.`
+    if (!hasResolvableEmployee) missing.push("employee (Emp ID)");
+    if (!hasResolvableHousehold)
+      missing.push("household (House No + Location)");
+    const adoptionBlockedReason = entry.allocationId
+      ? "This register row is already linked to an allocation record."
+      : missing.length > 0
+        ? `Cannot adopt: missing ${missing.join(" and ")}.`
         : null;
 
     combined.push({
@@ -253,7 +261,8 @@ export async function fetchAllAllocatedEntries(
       allocationStatus: null,
       awaitingInspection: false,
       canRelease: false,
-      canAdopt: !entry.allocationId && hasEmployee && hasHousehold,
+      canAdopt:
+        !entry.allocationId && hasResolvableEmployee && hasResolvableHousehold,
       adoptionBlockedReason,
       releaseEmployee: entry.employee
         ? {
@@ -871,31 +880,91 @@ export async function adoptOccupiedEntryToAllocation(params: {
     });
 
     if (!entry) throw new NotFoundError("Allocated house record not found.");
-    if (entry.allocationId)
+    if (entry.allocationId) {
       throw new ConflictError(
         "This register row is already linked to a queue allocation.",
       );
-    if (!entry.employeeId || !entry.employee)
+    }
+
+    const norm = (v: string | null | undefined) =>
+      (v ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+
+    let employee = entry.employee;
+    let employeeId = entry.employeeId;
+    if ((!employeeId || !employee) && entry.empId?.trim()) {
+      employee = await tx.employee.findFirst({
+        where: {
+          organizationId,
+          employeeNumber: entry.empId.trim(),
+          deletedAt: null,
+        },
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          employeeNumber: true,
+          jobGrade: true,
+        },
+      });
+      employeeId = employee?.id ?? null;
+    }
+
+    let household = entry.household;
+    let householdId = entry.householdId;
+    if (
+      (!householdId || !household) &&
+      entry.houseNo?.trim() &&
+      entry.location?.trim()
+    ) {
+      const households = await tx.household.findMany({
+        where: { organizationId },
+        select: {
+          id: true,
+          hid: true,
+          houseNumber: true,
+          houseType: true,
+          rgType: true,
+          locationName: true,
+          block: true,
+          status: true,
+          occupancyStatus: true,
+        },
+      });
+      const key = `${norm(entry.location)}::${norm(entry.houseNo)}`;
+      household =
+        households.find(
+          (h) =>
+            `${norm(h.locationName ?? h.block)}::${norm(h.houseNumber)}` ===
+            key,
+        ) ?? null;
+      householdId = household?.id ?? null;
+    }
+
+    if (!employeeId || !employee) {
       throw new BadRequestError(
-        "Cannot adopt: link a valid employee to this register row first.",
+        "Cannot adopt: employee not found. Set a valid Emp ID that exists in Employees.",
       );
-    if (!entry.householdId || !entry.household)
+    }
+    if (!householdId || !household) {
       throw new BadRequestError(
-        "Cannot adopt: link a valid household to this register row first.",
+        "Cannot adopt: household not found. Set matching House No and Location from House Register.",
       );
-    if (entry.household.status !== "Active")
+    }
+    if (household.status !== "Active") {
       throw new BadRequestError(
         "Only Active houses can be adopted into the allocation queue.",
       );
-    if (entry.household.occupancyStatus === "Maintenance")
+    }
+    if (household.occupancyStatus === "Maintenance") {
       throw new BadRequestError(
         "Cannot adopt a house that is under maintenance.",
       );
+    }
 
     const existingEmployeeAlloc = await tx.houseAllocation.findFirst({
       where: {
         organizationId,
-        employeeId: entry.employeeId,
+        employeeId,
         status: { in: [...LIVE_ALLOCATION_STATUSES] },
       },
       select: { id: true, status: true },
@@ -909,15 +978,16 @@ export async function adoptOccupiedEntryToAllocation(params: {
     const conflictingHouseAlloc = await tx.houseAllocation.findFirst({
       where: {
         organizationId,
-        householdId: entry.householdId,
+        householdId,
         status: { in: [...LIVE_ALLOCATION_STATUSES] },
       },
       select: { id: true },
     });
-    if (conflictingHouseAlloc)
+    if (conflictingHouseAlloc) {
       throw new ConflictError(
         "This household already has an active queue allocation.",
       );
+    }
 
     const activeConfig = await getActiveConfig(organizationId).catch(
       () => null,
@@ -925,27 +995,25 @@ export async function adoptOccupiedEntryToAllocation(params: {
     const bandRules = activeConfig
       ? eligibilityBandsToJobGradeRules(activeConfig.bands)
       : undefined;
-    const category = houseCategoryForJobGrade(
-      entry.employee.jobGrade,
-      bandRules,
-    );
-    if (!category)
+    const category = houseCategoryForJobGrade(employee.jobGrade, bandRules);
+    if (!category) {
       throw new BadRequestError(
-        `Employee job grade ${entry.employee.jobGrade ?? "unset"} is not eligible for allocation under current policy.`,
+        `Employee job grade ${employee.jobGrade ?? "unset"} is not eligible for allocation under current policy.`,
       );
-    if (entry.household.houseType !== category) {
+    }
+    if (household.houseType !== category) {
       throw new BadRequestError(
-        `House type ${entry.household.houseType} does not match employee eligible category ${category}.`,
+        `House type ${household.houseType} does not match employee eligible category ${category}.`,
       );
     }
 
     const allocation = await tx.houseAllocation.create({
       data: {
         organizationId,
-        employeeId: entry.employeeId,
-        householdId: entry.householdId,
+        employeeId,
+        householdId,
         status: "allocated",
-        recommendedHouseId: entry.householdId,
+        recommendedHouseId: householdId,
         reason: note?.trim() || "Adopted from Occupied Houses register",
         decidedBy: userId,
         decidedAt: new Date(),
@@ -960,12 +1028,12 @@ export async function adoptOccupiedEntryToAllocation(params: {
     });
 
     await tx.household.update({
-      where: { id: entry.householdId },
+      where: { id: householdId },
       data: { occupancyStatus: "Occupied" },
     });
     await tx.occupiedHouseEntry.update({
       where: { id: entry.id },
-      data: { allocationId: allocation.id },
+      data: { allocationId: allocation.id, employeeId, householdId },
     });
 
     await createAuditLog({
@@ -973,18 +1041,17 @@ export async function adoptOccupiedEntryToAllocation(params: {
       userId,
       action: AUDIT_ACTIONS.APPROVE,
       entity: AUDIT_ENTITIES.HOUSE_QUEUE,
-      entityId: entry.employeeId,
+      entityId: employeeId,
       details: {
         action: "adopt_register_entry",
         entryId: entry.id,
         allocationId: allocation.id,
-        employeeNumber: entry.employee.employeeNumber,
-        employeeName:
-          `${entry.employee.firstname} ${entry.employee.lastname}`.trim(),
-        houseNumber: entry.household.houseNumber,
-        hid: entry.household.hid,
-        houseType: entry.household.houseType,
-        locationName: entry.household.locationName ?? entry.household.block,
+        employeeNumber: employee.employeeNumber,
+        employeeName: `${employee.firstname} ${employee.lastname}`.trim(),
+        houseNumber: household.houseNumber,
+        hid: household.hid,
+        houseType: household.houseType,
+        locationName: household.locationName ?? household.block,
         source: entry.source,
         note: note?.trim() || null,
       },
@@ -993,8 +1060,8 @@ export async function adoptOccupiedEntryToAllocation(params: {
     return {
       allocationId: allocation.id,
       entryId: entry.id,
-      employeeId: entry.employeeId,
-      householdId: entry.householdId,
+      employeeId,
+      householdId,
     };
   });
 
