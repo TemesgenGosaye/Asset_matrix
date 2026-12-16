@@ -17,6 +17,7 @@ import {
   ClipboardCheck,
   ExternalLink,
   History,
+  Link2,
   Loader2,
   Save,
   Undo2,
@@ -59,6 +60,7 @@ export default function AllocatedRowDrawer({
   onUpdated,
 }: AllocatedRowDrawerProps) {
   const [saving, setSaving] = useState(false);
+  const [adopting, setAdopting] = useState(false);
   const [releaseOpen, setReleaseOpen] = useState(false);
   const [history, setHistory] = useState<AuditHistoryResponse | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(Boolean(entry && open));
@@ -158,6 +160,41 @@ export default function AllocatedRowDrawer({
     }
   };
 
+  const handleAdopt = async () => {
+    if (!canRelease || !entry.canAdopt) return;
+    const label =
+      entry.occupantName ?? entry.empId ?? entry.houseNo ?? "this record";
+    const confirmed = window.confirm(
+      `Adopt ${label} into the House Queue allocation ledger?\n\nThis creates a live queue allocation for the linked employee and household so the normal release workflow can be used.`,
+    );
+    if (!confirmed) return;
+    setAdopting(true);
+    try {
+      const res = await fetch(
+        `/api/houses/allocated/${encodeURIComponent(entry.id)}/adopt`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok)
+        throw new Error(data.error ?? "Failed to adopt register record");
+      notify.success(
+        "Register record adopted into House Queue. Release is now available.",
+      );
+      onUpdated();
+      onOpenChange(false);
+    } catch (e) {
+      notify.error(
+        e instanceof Error ? e.message : "Failed to adopt register record",
+      );
+    } finally {
+      setAdopting(false);
+    }
+  };
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -230,7 +267,7 @@ export default function AllocatedRowDrawer({
                     </Link>
                   </Button>
                 )}
-                {canRelease && (
+                {canRelease && entry.source === "QUEUE" && (
                   <Button
                     variant="destructive"
                     size="sm"
@@ -254,6 +291,27 @@ export default function AllocatedRowDrawer({
                       : "Release"}
                   </Button>
                 )}
+                {canRelease &&
+                  entry.source !== "QUEUE" &&
+                  !entry.allocationId && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!entry.canAdopt || adopting}
+                      title={
+                        entry.adoptionBlockedReason ??
+                        "Adopt this register record into House Queue"
+                      }
+                      onClick={() => void handleAdopt()}
+                    >
+                      {adopting ? (
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Link2 className="mr-1.5 h-3.5 w-3.5" />
+                      )}
+                      {adopting ? "Adopting..." : "Adopt to Queue"}
+                    </Button>
+                  )}
               </div>
             </div>
 

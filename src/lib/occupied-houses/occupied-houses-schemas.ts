@@ -90,3 +90,7 @@ export const patchAllocatedEntrySchema = z.object({
 export const rollbackImportSchema = z.object({
   batchId: z.string().uuid(),
 });
+
+export const adoptOccupiedEntrySchema = z.object({
+  note: z.string().max(500).optional(),
+});

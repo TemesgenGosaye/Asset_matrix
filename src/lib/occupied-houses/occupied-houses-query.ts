@@ -1,14 +1,21 @@
-import prisma from "@/lib/prisma";
+﻿import prisma from "@/lib/prisma";
+import { CACHE_DOMAIN, invalidateAssistantCache } from "@/lib/ai/cache";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_ENTITIES,
+  createAuditLog,
+  createAuditLogWithDiff,
+} from "@/lib/audit-log";
+import { BadRequestError, ConflictError, NotFoundError } from "@/lib/api-route";
+import { getActiveConfig } from "@/lib/house-queue/config/service";
+import {
+  eligibilityBandsToJobGradeRules,
+  houseCategoryForJobGrade,
+} from "@/lib/house-queue/eligibility";
 import {
   LIVE_ALLOCATION_STATUSES,
   isReleasePending,
 } from "@/lib/house-queue/state";
-import {
-  AUDIT_ACTIONS,
-  AUDIT_ENTITIES,
-  createAuditLogWithDiff,
-} from "@/lib/audit-log";
-import { BadRequestError, NotFoundError } from "@/lib/api-route";
 import type {
   AllocatedHouseEntryDTO,
   AllocatedHousesSummaryDTO,
@@ -143,6 +150,7 @@ export async function fetchAllAllocatedEntries(
     }),
   ]);
 
+  const liveAllocationIds = new Set(allocations.map((a) => a.id));
   const combined: AllocatedHouseEntryDTO[] = [];
 
   for (const a of allocations) {
@@ -186,6 +194,8 @@ export async function fetchAllAllocatedEntries(
       allocationStatus: a.status,
       awaitingInspection: awaiting,
       canRelease: !awaiting && a.status === "allocated",
+      canAdopt: false,
+      adoptionBlockedReason: null,
       releaseEmployee: {
         id: a.employee.id,
         name: empName,
@@ -201,6 +211,20 @@ export async function fetchAllAllocatedEntries(
   }
 
   for (const entry of registerEntries) {
+    // Adopted entries are represented by the live HouseAllocation row.
+    if (entry.allocationId && liveAllocationIds.has(entry.allocationId))
+      continue;
+
+    const hasEmployee = Boolean(entry.employeeId && entry.employee);
+    const hasHousehold = Boolean(entry.householdId && entry.household);
+    const missing: string[] = [];
+    if (!hasEmployee) missing.push("linked employee");
+    if (!hasHousehold) missing.push("linked household");
+    const adoptionBlockedReason =
+      missing.length > 0
+        ? `Cannot adopt: missing ${missing.join(" and ")}. Edit the row to link it first.`
+        : null;
+
     combined.push({
       id: entry.id,
       source: entry.source,
@@ -229,6 +253,8 @@ export async function fetchAllAllocatedEntries(
       allocationStatus: null,
       awaitingInspection: false,
       canRelease: false,
+      canAdopt: !entry.allocationId && hasEmployee && hasHousehold,
+      adoptionBlockedReason,
       releaseEmployee: entry.employee
         ? {
             id: entry.employee.id,
@@ -751,4 +777,181 @@ export async function getEntryAuditHistory(organizationId: string, id: string) {
       createdAt: a.createdAt.toISOString(),
     })),
   };
+}
+
+export async function adoptOccupiedEntryToAllocation(params: {
+  organizationId: string;
+  entryId: string;
+  userId: string;
+  note?: string | null;
+}): Promise<{
+  allocationId: string;
+  entryId: string;
+  employeeId: string;
+  householdId: string;
+}> {
+  const { organizationId, entryId, userId, note } = params;
+
+  const result = await prisma.$transaction(async (tx) => {
+    const entry = await tx.occupiedHouseEntry.findFirst({
+      where: { id: entryId, organizationId },
+      include: {
+        employee: {
+          select: {
+            id: true,
+            firstname: true,
+            lastname: true,
+            employeeNumber: true,
+            jobGrade: true,
+          },
+        },
+        household: {
+          select: {
+            id: true,
+            hid: true,
+            houseNumber: true,
+            houseType: true,
+            rgType: true,
+            locationName: true,
+            block: true,
+            status: true,
+            occupancyStatus: true,
+          },
+        },
+      },
+    });
+
+    if (!entry) throw new NotFoundError("Allocated house record not found.");
+    if (entry.allocationId)
+      throw new ConflictError(
+        "This register row is already linked to a queue allocation.",
+      );
+    if (!entry.employeeId || !entry.employee)
+      throw new BadRequestError(
+        "Cannot adopt: link a valid employee to this register row first.",
+      );
+    if (!entry.householdId || !entry.household)
+      throw new BadRequestError(
+        "Cannot adopt: link a valid household to this register row first.",
+      );
+    if (entry.household.status !== "Active")
+      throw new BadRequestError(
+        "Only Active houses can be adopted into the allocation queue.",
+      );
+    if (entry.household.occupancyStatus === "Maintenance")
+      throw new BadRequestError(
+        "Cannot adopt a house that is under maintenance.",
+      );
+
+    const existingEmployeeAlloc = await tx.houseAllocation.findFirst({
+      where: {
+        organizationId,
+        employeeId: entry.employeeId,
+        status: { in: [...LIVE_ALLOCATION_STATUSES] },
+      },
+      select: { id: true, status: true },
+    });
+    if (existingEmployeeAlloc) {
+      throw new ConflictError(
+        `Employee already has a live allocation (${existingEmployeeAlloc.status}). Release/reconcile it before adopting this register row.`,
+      );
+    }
+
+    const conflictingHouseAlloc = await tx.houseAllocation.findFirst({
+      where: {
+        organizationId,
+        householdId: entry.householdId,
+        status: { in: [...LIVE_ALLOCATION_STATUSES] },
+      },
+      select: { id: true },
+    });
+    if (conflictingHouseAlloc)
+      throw new ConflictError(
+        "This household already has an active queue allocation.",
+      );
+
+    const activeConfig = await getActiveConfig(organizationId).catch(
+      () => null,
+    );
+    const bandRules = activeConfig
+      ? eligibilityBandsToJobGradeRules(activeConfig.bands)
+      : undefined;
+    const category = houseCategoryForJobGrade(
+      entry.employee.jobGrade,
+      bandRules,
+    );
+    if (!category)
+      throw new BadRequestError(
+        `Employee job grade ${entry.employee.jobGrade ?? "unset"} is not eligible for allocation under current policy.`,
+      );
+    if (entry.household.houseType !== category) {
+      throw new BadRequestError(
+        `House type ${entry.household.houseType} does not match employee eligible category ${category}.`,
+      );
+    }
+
+    const allocation = await tx.houseAllocation.create({
+      data: {
+        organizationId,
+        employeeId: entry.employeeId,
+        householdId: entry.householdId,
+        status: "allocated",
+        recommendedHouseId: entry.householdId,
+        reason: note?.trim() || "Adopted from Occupied Houses register",
+        decidedBy: userId,
+        decidedAt: new Date(),
+        familyMale: entry.familyMale,
+        familyFemale: entry.familyFemale,
+        familyTotal: entry.familyTotal,
+        dependentsText: entry.dependents,
+        unauthorizedActivities: entry.unauthorizedActivity,
+        remarks: entry.remark,
+      },
+      select: { id: true },
+    });
+
+    await tx.household.update({
+      where: { id: entry.householdId },
+      data: { occupancyStatus: "Occupied" },
+    });
+    await tx.occupiedHouseEntry.update({
+      where: { id: entry.id },
+      data: { allocationId: allocation.id },
+    });
+
+    await createAuditLog({
+      tx,
+      userId,
+      action: AUDIT_ACTIONS.APPROVE,
+      entity: AUDIT_ENTITIES.HOUSE_QUEUE,
+      entityId: entry.employeeId,
+      details: {
+        action: "adopt_register_entry",
+        entryId: entry.id,
+        allocationId: allocation.id,
+        employeeNumber: entry.employee.employeeNumber,
+        employeeName:
+          `${entry.employee.firstname} ${entry.employee.lastname}`.trim(),
+        houseNumber: entry.household.houseNumber,
+        hid: entry.household.hid,
+        houseType: entry.household.houseType,
+        locationName: entry.household.locationName ?? entry.household.block,
+        source: entry.source,
+        note: note?.trim() || null,
+      },
+    });
+
+    return {
+      allocationId: allocation.id,
+      entryId: entry.id,
+      employeeId: entry.employeeId,
+      householdId: entry.householdId,
+    };
+  });
+
+  invalidateAssistantCache(organizationId, [
+    CACHE_DOMAIN.housing,
+    CACHE_DOMAIN.queue,
+  ]);
+  return result;
 }

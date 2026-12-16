@@ -14,6 +14,7 @@ import {
   Filter,
   Flag,
   Home,
+  Link2,
   Loader2,
   MapPin,
   RefreshCw,
@@ -234,6 +235,7 @@ export default function AllocatedRegisterClient({
   );
   const [releaseTarget, setReleaseTarget] =
     useState<AllocatedHouseEntryDTO | null>(null);
+  const [adoptingId, setAdoptingId] = useState<string | null>(null);
   const [rollingBack, setRollingBack] = useState(false);
   const isFirstRender = useRef(true);
 
@@ -390,6 +392,40 @@ export default function AllocatedRegisterClient({
       notify.error(e instanceof Error ? e.message : "Rollback failed");
     } finally {
       setRollingBack(false);
+    }
+  };
+
+  const handleAdopt = async (row: AllocatedHouseEntryDTO) => {
+    if (!capabilities.manage || !row.canAdopt) return;
+    const label = row.occupantName ?? row.empId ?? row.houseNo ?? "this record";
+    const confirmed = window.confirm(
+      `Adopt ${label} into the House Queue allocation ledger?\n\nThis will create a live queue allocation for the linked employee and household, then you can release it through the normal inspection workflow.`,
+    );
+    if (!confirmed) return;
+    setAdoptingId(row.id);
+    try {
+      const res = await fetch(
+        `/api/houses/allocated/${encodeURIComponent(row.id)}/adopt`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok)
+        throw new Error(data.error ?? "Failed to adopt register record");
+      notify.success(
+        "Register record adopted into House Queue. Release is now available.",
+      );
+      await fetchData(true);
+      router.refresh();
+    } catch (e) {
+      notify.error(
+        e instanceof Error ? e.message : "Failed to adopt register record",
+      );
+    } finally {
+      setAdoptingId(null);
     }
   };
 
@@ -1204,31 +1240,58 @@ export default function AllocatedRegisterClient({
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <div className="flex items-center justify-end gap-1">
-                                  {capabilities.manage && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      className="h-7 px-2 text-[11px]"
-                                      disabled={
-                                        row.awaitingInspection ||
-                                        !row.canRelease ||
-                                        !row.releaseEmployee
-                                      }
-                                      title={
-                                        row.awaitingInspection
+                                  {capabilities.manage &&
+                                    row.source === "QUEUE" && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-7 px-2 text-[11px]"
+                                        disabled={
+                                          row.awaitingInspection ||
+                                          !row.canRelease ||
+                                          !row.releaseEmployee
+                                        }
+                                        title={
+                                          row.awaitingInspection
+                                            ? "Awaiting Inspection"
+                                            : !row.canRelease
+                                              ? "Only live Queue allocations can be released"
+                                              : "Release house"
+                                        }
+                                        onClick={() => setReleaseTarget(row)}
+                                      >
+                                        <Undo2 className="mr-1 h-3 w-3" />
+                                        {row.awaitingInspection
                                           ? "Awaiting Inspection"
-                                          : !row.canRelease
-                                            ? "Only live Queue allocations can be released"
-                                            : "Release house"
-                                      }
-                                      onClick={() => setReleaseTarget(row)}
-                                    >
-                                      <Undo2 className="mr-1 h-3 w-3" />
-                                      {row.awaitingInspection
-                                        ? "Awaiting Inspection"
-                                        : "Release"}
-                                    </Button>
-                                  )}
+                                          : "Release"}
+                                      </Button>
+                                    )}
+                                  {capabilities.manage &&
+                                    row.source !== "QUEUE" &&
+                                    !row.allocationId && (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-7 px-2 text-[11px]"
+                                        disabled={
+                                          !row.canAdopt || adoptingId === row.id
+                                        }
+                                        title={
+                                          row.adoptionBlockedReason ??
+                                          "Adopt this register record into the House Queue allocation ledger"
+                                        }
+                                        onClick={() => void handleAdopt(row)}
+                                      >
+                                        {adoptingId === row.id ? (
+                                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                                        ) : (
+                                          <Link2 className="mr-1 h-3 w-3" />
+                                        )}
+                                        {adoptingId === row.id
+                                          ? "Adopting..."
+                                          : "Adopt to Queue"}
+                                      </Button>
+                                    )}
                                 </div>
                               </td>
                             );
