@@ -616,6 +616,53 @@ export async function updateAllocatedEntry(params: {
       remark: nextRemark,
     };
 
+    const norm = (v: string | null | undefined) =>
+      (v ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+    let resolvedEmployeeId = entry.employeeId;
+    let resolvedHouseholdId = entry.householdId;
+    if (nextEmpId !== entry.empId || !resolvedEmployeeId) {
+      if (nextEmpId) {
+        const emp = await prisma.employee.findFirst({
+          where: { organizationId, employeeNumber: nextEmpId, deletedAt: null },
+          select: { id: true },
+        });
+        resolvedEmployeeId =
+          emp?.id ?? (nextEmpId === entry.empId ? entry.employeeId : null);
+      } else {
+        resolvedEmployeeId = null;
+      }
+    }
+    if (
+      nextHouseNo !== entry.houseNo ||
+      nextLocation !== entry.location ||
+      !resolvedHouseholdId
+    ) {
+      if (nextHouseNo && nextLocation) {
+        const households = await prisma.household.findMany({
+          where: { organizationId },
+          select: {
+            id: true,
+            houseNumber: true,
+            locationName: true,
+            block: true,
+          },
+        });
+        const key = `${norm(nextLocation)}::${norm(nextHouseNo)}`;
+        const hh = households.find(
+          (h) =>
+            `${norm(h.locationName ?? h.block)}::${norm(h.houseNumber)}` ===
+            key,
+        );
+        resolvedHouseholdId =
+          hh?.id ??
+          (nextHouseNo === entry.houseNo && nextLocation === entry.location
+            ? entry.householdId
+            : null);
+      } else {
+        resolvedHouseholdId = null;
+      }
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       const row = await tx.occupiedHouseEntry.update({
         where: { id: entry.id },
@@ -625,6 +672,8 @@ export async function updateAllocatedEntry(params: {
           location: nextLocation,
           department: nextDept,
           empId: nextEmpId,
+          employeeId: resolvedEmployeeId,
+          householdId: resolvedHouseholdId,
           familyMale: nextMale,
           familyFemale: nextFemale,
           familyTotal: nextTotal,
