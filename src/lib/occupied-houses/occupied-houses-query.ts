@@ -1,4 +1,5 @@
 ﻿import prisma from "@/lib/prisma";
+import { repairMojibakeText } from "./mojibake";
 import { CACHE_DOMAIN, invalidateAssistantCache } from "@/lib/ai/cache";
 import {
   AUDIT_ACTIONS,
@@ -177,17 +178,27 @@ export async function fetchAllAllocatedEntries(
       householdId: a.householdId,
       importBatchId: null,
       rowIndex: null,
-      occupantName: empName || null,
+      occupantName: (repairMojibakeText(empName) as string | null) || null,
       houseNo: a.household?.houseNumber ?? null,
-      location: a.household?.locationName ?? a.household?.block ?? null,
-      department: a.employee.department?.name ?? null,
-      empId: a.employee.employeeNumber ?? null,
+      location:
+        (repairMojibakeText(
+          a.household?.locationName ?? a.household?.block ?? null,
+        ) as string | null) ?? null,
+      department:
+        (repairMojibakeText(a.employee.department?.name ?? null) as
+          string | null) ?? null,
+      empId:
+        (repairMojibakeText(a.employee.employeeNumber ?? null) as
+          string | null) ?? null,
       familyMale: a.familyMale,
       familyFemale: a.familyFemale,
       familyTotal: a.familyTotal,
-      dependents: a.dependentsText,
-      unauthorizedActivity: a.unauthorizedActivities,
-      remark: awaiting ? "Awaiting Inspection" : a.remarks,
+      dependents: repairMojibakeText(a.dependentsText) as string | null,
+      unauthorizedActivity: repairMojibakeText(a.unauthorizedActivities) as
+        string | null,
+      remark: awaiting
+        ? "Awaiting Inspection"
+        : (repairMojibakeText(a.remarks) as string | null),
       flags,
       importRaw: null,
       sharedCount: 1,
@@ -253,17 +264,18 @@ export async function fetchAllAllocatedEntries(
       householdId: entry.householdId,
       importBatchId: entry.importBatchId,
       rowIndex: entry.rowIndex,
-      occupantName: entry.occupantName,
-      houseNo: entry.houseNo,
-      location: entry.location,
-      department: entry.department,
-      empId: entry.empId,
+      occupantName: repairMojibakeText(entry.occupantName) as string | null,
+      houseNo: repairMojibakeText(entry.houseNo) as string | null,
+      location: repairMojibakeText(entry.location) as string | null,
+      department: repairMojibakeText(entry.department) as string | null,
+      empId: repairMojibakeText(entry.empId) as string | null,
       familyMale: entry.familyMale,
       familyFemale: entry.familyFemale,
       familyTotal: entry.familyTotal,
-      dependents: entry.dependents,
-      unauthorizedActivity: entry.unauthorizedActivity,
-      remark: entry.remark,
+      dependents: repairMojibakeText(entry.dependents) as string | null,
+      unauthorizedActivity: repairMojibakeText(entry.unauthorizedActivity) as
+        string | null,
+      remark: repairMojibakeText(entry.remark) as string | null,
       flags: entry.flags,
       importRaw:
         entry.importRaw && typeof entry.importRaw === "object"

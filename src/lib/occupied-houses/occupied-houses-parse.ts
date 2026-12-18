@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import ExcelJS from "exceljs";
+import { repairMojibakeText } from "./mojibake";
 import {
   EXPECTED_SUMMARY_COUNTS,
   REGISTER_FLAGS,
@@ -40,7 +41,8 @@ export function cleanText(value: unknown): string | null {
     raw = String(value);
   }
 
-  const normalized = raw
+  const repaired = (repairMojibakeText(raw) ?? raw) as string;
+  const normalized = repaired
     .normalize("NFKC")
     .replace(/[\u0000-\u001F\u007F]/g, " ")
     .replace(/\s+/g, " ")
