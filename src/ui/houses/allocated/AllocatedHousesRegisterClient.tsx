@@ -95,7 +95,7 @@ interface ColumnDef {
 const TABLE_COLUMNS: ColumnDef[] = [
   {
     key: "serial",
-    am: "á‰°.á‰",
+    am: "ተ.ቁ",
     en: "No.",
     align: "right",
     sticky: true,
@@ -104,7 +104,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "occupantName",
-    am: "á‹¨áˆ áˆ«á‰°áŠ›á‹ áˆ™áˆ‰ áˆµáˆ",
+    am: "የሠራተኛው ሙሉ ስም",
     en: "Employee Full Name",
     sortKey: "occupantName",
     sticky: true,
@@ -113,28 +113,28 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "houseNo",
-    am: "á‹¨á‰¤á‰µ á‰áŒ¥áˆ­",
+    am: "የቤት ቁጥር",
     en: "House No.",
     sortKey: "houseNo",
     widthClass: "w-[120px] min-w-[120px]",
   },
   {
     key: "location",
-    am: "Location / á‹¨áˆ°áˆáˆ­ áˆµáˆ",
+    am: "Location / የሰፈር ስም",
     en: "Neighbourhood",
     sortKey: "location",
     widthClass: "w-[170px] min-w-[170px]",
   },
   {
     key: "department",
-    am: "á‹¨áˆ¥áˆ« áŠ­ááˆ",
+    am: "የሥራ ክፍል",
     en: "Department",
     sortKey: "department",
     widthClass: "w-[180px] min-w-[180px]",
   },
   {
     key: "empId",
-    am: "áˆ˜áˆˆá‹« á‰áŒ¥áˆ­",
+    am: "መለያ ቁጥር",
     en: "Emp ID",
     sortKey: "empId",
     align: "center",
@@ -142,7 +142,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "familyMale",
-    am: "á‹ˆáŠ•á‹µ",
+    am: "ወንድ",
     en: "Male",
     sortKey: "familyMale",
     align: "center",
@@ -150,7 +150,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "familyFemale",
-    am: "áˆ´á‰µ",
+    am: "ሴት",
     en: "Female",
     sortKey: "familyFemale",
     align: "center",
@@ -158,7 +158,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "familyTotal",
-    am: "á‹µáˆáˆ­",
+    am: "ድምር",
     en: "Total",
     sortKey: "familyTotal",
     align: "center",
@@ -166,28 +166,28 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "dependents",
-    am: "á‰ áŒ¥áŒˆáŠáŠá‰µ á‹¨áˆšáŠ–áˆ© áˆ™áˆ‰ áˆµáˆ",
+    am: "በጥገኝነት የሚኖሩ ሙሉ ስም",
     en: "Dependants Living In",
     widthClass: "w-[230px] min-w-[230px]",
   },
   {
     key: "unauthorizedActivity",
-    am: "á‹«áˆá‰°áˆá‰€á‹± áˆ¥áˆ«á‹Žá‰½",
+    am: "ያልተፈቀዱ ሥራዎች",
     en: "Unauthorised Activities",
     widthClass: "w-[180px] min-w-[180px]",
   },
   {
     key: "remark",
-    am: "áˆ˜áŒáˆˆáŒ«",
+    am: "መግለጫ",
     en: "Remarks",
     widthClass: "w-[190px] min-w-[190px]",
   },
   {
     key: "actions",
-    am: "áŠ¥áˆ­áˆáŒƒ",
+    am: "እርምጃ",
     en: "Actions",
-    align: "right",
-    widthClass: "w-[170px] min-w-[170px]",
+    align: "center",
+    widthClass: "w-[110px] min-w-[110px]",
     hideable: false,
   },
 ];
@@ -452,7 +452,7 @@ export default function AllocatedRegisterClient({
           <h1 className="housing-serif flex items-center gap-2 text-2xl font-bold tracking-tight">
             <span>Allocated Houses</span>
             <span className="font-amharic text-brass-500 text-lg font-normal">
-              / á‹¨á‰°á‹«á‹™ á‰¤á‰¶á‰½ áˆ˜á‹áŒˆá‰¥
+              / የተያዙ ቤቶች መዝገብ
             </span>
           </h1>
           <div className="from-brass-400 mt-1 h-0.5 w-20 rounded bg-gradient-to-r to-transparent" />
@@ -514,7 +514,7 @@ export default function AllocatedRegisterClient({
             {summary.totalRecords.toLocaleString()}
           </div>
           <div className="text-muted-foreground mt-0.5 text-[11px]">
-            Queue {summary.queueRecords} Â· Register {summary.registerRecords}
+            Queue {summary.queueRecords} · Register {summary.registerRecords}
           </div>
         </div>
 
@@ -553,7 +553,7 @@ export default function AllocatedRegisterClient({
             {summary.flaggedRows.toLocaleString()}
           </div>
           <div className="text-muted-foreground mt-0.5 text-[11px]">
-            No ID {summary.flagCounts.NO_EMPID ?? 0} Â· Dup{" "}
+            No ID {summary.flagCounts.NO_EMPID ?? 0} · Dup{" "}
             {summary.flagCounts.DUPLICATE_EMPID ?? 0}
           </div>
         </div>
@@ -611,7 +611,7 @@ export default function AllocatedRegisterClient({
                 : "border-border text-muted-foreground hover:bg-muted/50"
             }`}
           >
-            All Â· {summary.totalRecords.toLocaleString()}
+            All · {summary.totalRecords.toLocaleString()}
           </button>
           {summary.locations.map((loc) => {
             const active = selectedLocations.includes(loc.location);
@@ -943,7 +943,7 @@ export default function AllocatedRegisterClient({
                         className="border-border bg-muted border-r border-b px-2 py-2 text-center text-[11px] font-semibold"
                       >
                         <span className="font-amharic text-foreground">
-                          áˆ…áŒ‹á‹Š á‹¨á‰¤á‰°áˆ°á‰¥ á‰¥á‹›á‰µ
+                          ህጋዊ የቤተሰብ ብዛት
                         </span>
                       </th>
                     );
