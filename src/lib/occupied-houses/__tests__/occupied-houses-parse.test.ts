@@ -158,6 +158,8 @@ describe("parseOccupiedHousesWorkbook", () => {
         canRelease: false,
         canAdopt: false,
         adoptionBlockedReason: null,
+        canStartRelease: false,
+        releaseBlockedReason: null,
         releaseEmployee: null,
         houseHid: null,
         houseType: null,

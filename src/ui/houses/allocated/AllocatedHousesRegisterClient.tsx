@@ -1249,7 +1249,6 @@ export default function AllocatedRegisterClient({
                                   {capabilities.manage && (
                                     <>
                                       {row.source !== "QUEUE" &&
-                                        !row.canStartRelease &&
                                         !row.awaitingInspection &&
                                         row.releaseBlockedReason && (
                                           <Button
@@ -1260,7 +1259,7 @@ export default function AllocatedRegisterClient({
                                             onClick={() => setDrawerEntry(row)}
                                           >
                                             <Link2 className="mr-1 h-3 w-3" />
-                                            Link employee / house
+                                            Fix & release
                                           </Button>
                                         )}
                                       <Button
@@ -1273,11 +1272,7 @@ export default function AllocatedRegisterClient({
                                         className="h-7 px-2 text-[11px]"
                                         disabled={
                                           preparingReleaseId === row.id ||
-                                          row.awaitingInspection ||
-                                          (row.source === "QUEUE"
-                                            ? !row.canRelease ||
-                                              !row.releaseEmployee
-                                            : !row.canStartRelease)
+                                          row.awaitingInspection
                                         }
                                         title={
                                           row.awaitingInspection

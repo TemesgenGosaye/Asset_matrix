@@ -43,27 +43,30 @@ export function useReleaseAction(options: {
       if (row.awaitingInspection) return;
 
       if (row.source === "QUEUE") {
-        if (!row.canRelease || !row.releaseEmployee) {
+        const employee =
+          row.releaseEmployee ??
+          (row.employeeId
+            ? {
+                id: row.employeeId,
+                name: row.occupantName || row.empId || "Employee",
+                employeeNumber: row.empId || "-",
+                jobGrade: null,
+              }
+            : null);
+        if (!employee) {
           notify.error(
             row.releaseBlockedReason ??
-              "Release is not available for this row.",
+              "Cannot release: missing employee. Set a valid Emp ID from Employees.",
           );
           return;
         }
         setReleaseTarget({
           allocationId: row.allocationId ?? row.id,
           entryId: row.id,
-          employee: row.releaseEmployee,
+          employee,
           houseNo: row.houseNo,
           houseHid: row.houseHid,
         });
-        return;
-      }
-
-      if (!row.canStartRelease) {
-        notify.error(
-          row.releaseBlockedReason ?? "Release is not available for this row.",
-        );
         return;
       }
 
@@ -86,7 +89,7 @@ export function useReleaseAction(options: {
         if (!res.ok) {
           throw new Error(
             ("error" in data && data.error) ||
-              "Failed to prepare imported/register row for release",
+              "Failed to prepare row for release",
           );
         }
         const prepared = (
@@ -102,9 +105,7 @@ export function useReleaseAction(options: {
         await options.onPrepared?.();
       } catch (e) {
         notify.error(
-          e instanceof Error
-            ? e.message
-            : "Failed to prepare imported/register row for release",
+          e instanceof Error ? e.message : "Failed to prepare row for release",
         );
       } finally {
         setPreparingReleaseId(null);

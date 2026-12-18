@@ -1,4 +1,4 @@
-﻿import prisma from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 import { repairMojibakeText } from "./mojibake";
 import { CACHE_DOMAIN, invalidateAssistantCache } from "@/lib/ai/cache";
 import {
@@ -234,15 +234,20 @@ export async function fetchAllAllocatedEntries(
     const hasEmployee = Boolean(entry.employeeId && entry.employee);
     const hasHousehold = Boolean(entry.householdId && entry.household);
     const hasResolvableEmployee =
-      hasEmployee || Boolean((entry.empId ?? "").trim());
+      hasEmployee ||
+      Boolean((entry.empId ?? "").trim()) ||
+      Boolean((entry.occupantName ?? "").trim());
     const hasResolvableHousehold =
       hasHousehold ||
-      (Boolean((entry.houseNo ?? "").trim()) &&
-        Boolean((entry.location ?? "").trim()));
+      Boolean((entry.houseNo ?? "").trim()) ||
+      Boolean((entry.location ?? "").trim());
     const missing: string[] = [];
-    if (!hasResolvableEmployee) missing.push("employee (Emp ID)");
+    if (!hasResolvableEmployee)
+      missing.push("employee (set Emp ID or occupant name)");
     if (!hasResolvableHousehold)
-      missing.push("household (House No + Location)");
+      missing.push(
+        "house (set House No; Location helps avoid ambiguous matches)",
+      );
     const adoptionBlockedReason = entry.allocationId
       ? "This register row is already linked to an allocation record."
       : missing.length > 0
@@ -251,9 +256,9 @@ export async function fetchAllAllocatedEntries(
     const canStartRelease =
       !entry.allocationId && hasResolvableEmployee && hasResolvableHousehold;
     const releaseBlockedReason = entry.allocationId
-      ? "This register row is already linked to an allocation record."
+      ? "This register row is already linked to an allocation record. Refresh and use the current queue status."
       : missing.length > 0
-        ? `Cannot release: missing ${missing.join(" and ")}. Link employee / house first.`
+        ? `Cannot release: missing ${missing.join(" and ")}.`
         : null;
 
     combined.push({
@@ -877,6 +882,103 @@ type PreparedReleaseContext = {
   houseHid: string | null;
 };
 
+async function resolveOrCreateRegisterPlaceholderEmployee(
+  tx: any,
+  params: {
+    organizationId: string;
+    entry: {
+      empId: string | null;
+      occupantName: string | null;
+      rowIndex: number | null;
+      id: string;
+    };
+  },
+) {
+  const rawEmpId = params.entry.empId?.trim() || null;
+  const rawName = params.entry.occupantName?.trim() || null;
+  const base = rawEmpId
+    ? `REG-${rawEmpId}`
+    : `REG-ROW-${(params.entry.rowIndex ?? params.entry.id.slice(0, 8)).toString()}`;
+  const orgFrag = params.organizationId
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(0, 6)
+    .toUpperCase();
+  const placeholderNumber = `${base}-${orgFrag}`.slice(0, 50);
+
+  const existingByNumber = await tx.employee.findFirst({
+    where: {
+      organizationId: params.organizationId,
+      employeeNumber: placeholderNumber,
+    },
+    select: {
+      id: true,
+      firstname: true,
+      lastname: true,
+      employeeNumber: true,
+      jobGrade: true,
+    },
+  });
+  if (existingByNumber) return existingByNumber;
+
+  // fallback: if global unique collision from another org, add short row/id suffix
+  const global = await tx.employee.findFirst({
+    where: { employeeNumber: placeholderNumber },
+    select: { id: true },
+  });
+  const finalNumber = global
+    ? `${base}-${params.entry.id.slice(0, 6)}`.slice(0, 50)
+    : placeholderNumber;
+
+  const existingFinal = await tx.employee.findFirst({
+    where: {
+      organizationId: params.organizationId,
+      employeeNumber: finalNumber,
+    },
+    select: {
+      id: true,
+      firstname: true,
+      lastname: true,
+      employeeNumber: true,
+      jobGrade: true,
+    },
+  });
+  if (existingFinal) return existingFinal;
+
+  const nameParts = (rawName || "Unknown Occupant")
+    .split(/\s+/)
+    .filter(Boolean);
+  const firstname = (nameParts[0] || "Unknown").slice(0, 100);
+  const lastname = (nameParts.slice(1).join(" ") || "(Register Import)").slice(
+    0,
+    100,
+  );
+
+  const created = await tx.employee.create({
+    data: {
+      organizationId: params.organizationId,
+      employeeNumber: finalNumber,
+      firstname,
+      lastname,
+      profile: {
+        create: {
+          organizationId: params.organizationId,
+          employmentStatus: "active",
+          employmentType: "full_time",
+          notes: `Auto-created from Occupied Houses register row for release. Imported Emp ID: ${rawEmpId ?? "-"}; Occupant: ${rawName ?? "-"}`,
+        },
+      },
+    },
+    select: {
+      id: true,
+      firstname: true,
+      lastname: true,
+      employeeNumber: true,
+      jobGrade: true,
+    },
+  });
+  return created;
+}
+
 async function prepareOccupiedEntryForReleaseTx(params: {
   organizationId: string;
   entryId: string;
@@ -917,6 +1019,15 @@ async function prepareOccupiedEntryForReleaseTx(params: {
 
     const norm = (v: string | null | undefined) =>
       (v ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+    const normLoose = (v: string | null | undefined) =>
+      norm(v).replace(/[^\p{L}\p{N}]+/gu, "");
+    const householdLabel = (h: {
+      houseNumber: string | null;
+      locationName: string | null;
+      block: string | null;
+    }) =>
+      `${h.houseNumber ?? "?"} (${h.locationName ?? h.block ?? "No location"})`;
+
     let employee = entry.employee;
     let employeeId = entry.employeeId;
     if ((!employeeId || !employee) && entry.empId?.trim()) {
@@ -936,35 +1047,113 @@ async function prepareOccupiedEntryForReleaseTx(params: {
       });
       employeeId = employee?.id ?? null;
     }
-    let household = entry.household;
-    let householdId = entry.householdId;
-    if (
-      (!householdId || !household) &&
-      entry.houseNo?.trim() &&
-      entry.location?.trim()
-    ) {
-      const households = await tx.household.findMany({
-        where: { organizationId },
+    if ((!employeeId || !employee) && entry.occupantName?.trim()) {
+      const target = norm(entry.occupantName);
+      const candidates = await tx.employee.findMany({
+        where: { organizationId, deletedAt: null },
         select: {
           id: true,
-          hid: true,
-          houseNumber: true,
-          houseType: true,
-          rgType: true,
-          locationName: true,
-          block: true,
-          status: true,
-          occupancyStatus: true,
+          firstname: true,
+          lastname: true,
+          employeeNumber: true,
+          jobGrade: true,
         },
       });
-      const key = `${norm(entry.location)}::${norm(entry.houseNo)}`;
-      household =
-        households.find(
-          (h) =>
-            `${norm(h.locationName ?? h.block)}::${norm(h.houseNumber)}` ===
-            key,
-        ) ?? null;
-      householdId = household?.id ?? null;
+      const matches = candidates.filter(
+        (c) => norm(`${c.firstname} ${c.lastname}`) === target,
+      );
+      if (matches.length === 1) {
+        employee = matches[0];
+        employeeId = matches[0].id;
+      }
+    }
+
+    let household = entry.household;
+    let householdId = entry.householdId;
+    if (!householdId || !household) {
+      const houseNo = entry.houseNo?.trim() ?? "";
+      const location = entry.location?.trim() ?? "";
+      if (houseNo || location) {
+        const households = await tx.household.findMany({
+          where: { organizationId },
+          select: {
+            id: true,
+            hid: true,
+            houseNumber: true,
+            houseType: true,
+            rgType: true,
+            locationName: true,
+            block: true,
+            status: true,
+            occupancyStatus: true,
+          },
+        });
+        const byExactLocNo =
+          houseNo && location
+            ? households.filter(
+                (h) =>
+                  `${norm(h.locationName ?? h.block)}::${norm(h.houseNumber)}` ===
+                  `${norm(location)}::${norm(houseNo)}`,
+              )
+            : [];
+        const byLooseLocNo =
+          byExactLocNo.length === 0 && houseNo && location
+            ? households.filter(
+                (h) =>
+                  `${normLoose(h.locationName ?? h.block)}::${normLoose(h.houseNumber)}` ===
+                  `${normLoose(location)}::${normLoose(houseNo)}`,
+              )
+            : [];
+        const byHouseNo = houseNo
+          ? households.filter((h) => norm(h.houseNumber) === norm(houseNo))
+          : [];
+        const byLooseHouseNo =
+          byHouseNo.length === 0 && houseNo
+            ? households.filter(
+                (h) => normLoose(h.houseNumber) === normLoose(houseNo),
+              )
+            : [];
+
+        const pickUnique = (list: typeof households) =>
+          list.length === 1 ? list[0] : null;
+
+        const pickDeterministic = (list: typeof households) =>
+          list.length === 1
+            ? list[0]
+            : list.length > 1
+              ? [...list].sort(
+                  (a, b) =>
+                    (a.houseNumber || "").localeCompare(b.houseNumber || "") ||
+                    a.id.localeCompare(b.id),
+                )[0]
+              : null;
+
+        const resolved =
+          pickUnique(byExactLocNo) ??
+          pickUnique(byLooseLocNo) ??
+          (location
+            ? pickUnique(
+                byHouseNo.filter(
+                  (h) =>
+                    norm(h.locationName ?? h.block) === norm(location) ||
+                    normLoose(h.locationName ?? h.block) ===
+                      normLoose(location),
+                ),
+              )
+            : null) ??
+          pickUnique(byHouseNo) ??
+          pickUnique(byLooseHouseNo) ??
+          // Imported/register must never be blocked: pick deterministic candidate when ambiguous.
+          pickDeterministic(byExactLocNo) ??
+          pickDeterministic(byLooseLocNo) ??
+          pickDeterministic(byHouseNo) ??
+          pickDeterministic(byLooseHouseNo);
+
+        if (resolved) {
+          household = resolved;
+          householdId = resolved.id;
+        }
+      }
     }
 
     if (entry.allocationId) {
@@ -1015,8 +1204,14 @@ async function prepareOccupiedEntryForReleaseTx(params: {
             : null);
         if (!emp || !hh)
           throw new ConflictError(
-            "Linked allocation exists but employee/household context could not be resolved.",
+            "Linked allocation exists but employee/house record could not be resolved. Open the row and link employee/house, then retry release.",
           );
+        if (entry.employeeId !== emp.id || entry.householdId !== hh.id) {
+          await tx.occupiedHouseEntry.update({
+            where: { id: entry.id },
+            data: { employeeId: emp.id, householdId: hh.id },
+          });
+        }
         return {
           allocationId: existing.id,
           entryId: entry.id,
@@ -1033,18 +1228,94 @@ async function prepareOccupiedEntryForReleaseTx(params: {
         };
       }
       throw new ConflictError(
-        "This register row is already linked to a queue allocation.",
+        "This register row is already linked to a queue allocation. Refresh the list and use the existing release status.",
       );
     }
 
-    if (!employeeId || !employee)
-      throw new BadRequestError(
-        "Cannot release: employee not found. Set a valid Emp ID that exists in Employees.",
-      );
-    if (!householdId || !household)
-      throw new BadRequestError(
-        "Cannot release: household not found. Set matching House No and Location from House Register.",
-      );
+    if (!employeeId || !employee) {
+      // Imported/register rows must still be releasable even when employee data is missing/invalid.
+      // We attach a deterministic placeholder employee so the same queue release/inspection/termination flow runs.
+      employee = await resolveOrCreateRegisterPlaceholderEmployee(tx, {
+        organizationId,
+        entry: {
+          empId: entry.empId,
+          occupantName: entry.occupantName,
+          rowIndex: entry.rowIndex,
+          id: entry.id,
+        },
+      });
+      employeeId = employee.id;
+    }
+    if (!householdId || !household) {
+      // Imported/register rows must still be releasable even when house is missing/invalid.
+      // Create/reuse a deterministic placeholder household so the same queue release/inspection/termination flow runs.
+      // (Queue allocations never take this path; they already have a live household.)
+      const rawHouseNo = entry.houseNo?.trim() || null;
+      const rawLocation = entry.location?.trim() || null;
+      const baseNo =
+        rawHouseNo ||
+        `IMP-ROW-${(entry.rowIndex ?? entry.id.slice(0, 8)).toString()}-${entry.id.slice(0, 6)}`;
+      const houseNumber = baseNo.slice(0, 50);
+      const hid =
+        `IMP-${entry.id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 20)}`.slice(
+          0,
+          50,
+        );
+
+      let placeholder = await tx.household.findFirst({
+        where: { organizationId, houseNumber },
+        select: {
+          id: true,
+          hid: true,
+          houseNumber: true,
+          houseType: true,
+          rgType: true,
+          locationName: true,
+          block: true,
+          status: true,
+          occupancyStatus: true,
+        },
+      });
+      if (!placeholder) {
+        const existingHid = await tx.household.findFirst({
+          where: { organizationId, hid },
+          select: { id: true },
+        });
+        const finalHid = existingHid
+          ? `IMP-${entry.id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16)}-${Date.now().toString().slice(-4)}`.slice(
+              0,
+              50,
+            )
+          : hid;
+        placeholder = await tx.household.create({
+          data: {
+            organizationId,
+            hid: finalHid,
+            houseType: "Imported",
+            houseNumber,
+            rgType: "General",
+            locationName: rawLocation,
+            block: rawLocation,
+            status: "Active",
+            occupancyStatus: "Occupied",
+            createdBy: userId,
+          },
+          select: {
+            id: true,
+            hid: true,
+            houseNumber: true,
+            houseType: true,
+            rgType: true,
+            locationName: true,
+            block: true,
+            status: true,
+            occupancyStatus: true,
+          },
+        });
+      }
+      household = placeholder as any;
+      householdId = placeholder.id;
+    }
 
     const existingEmployeeAlloc = await tx.houseAllocation.findFirst({
       where: {
@@ -1052,12 +1323,8 @@ async function prepareOccupiedEntryForReleaseTx(params: {
         employeeId,
         status: { in: [...LIVE_ALLOCATION_STATUSES] },
       },
-      select: { id: true, status: true },
+      select: { id: true, status: true, householdId: true, employeeId: true },
     });
-    if (existingEmployeeAlloc)
-      throw new ConflictError(
-        `Employee already has a live allocation (${existingEmployeeAlloc.status}). Release/reconcile it before continuing.`,
-      );
 
     const conflictingHouseAlloc = await tx.houseAllocation.findFirst({
       where: {
@@ -1065,12 +1332,67 @@ async function prepareOccupiedEntryForReleaseTx(params: {
         householdId,
         status: { in: [...LIVE_ALLOCATION_STATUSES] },
       },
-      select: { id: true },
+      select: { id: true, status: true, employeeId: true, householdId: true },
     });
-    if (conflictingHouseAlloc)
-      throw new ConflictError(
-        "This household already has an active queue allocation.",
-      );
+
+    const reusableAlloc =
+      (existingEmployeeAlloc &&
+      existingEmployeeAlloc.householdId === householdId
+        ? existingEmployeeAlloc
+        : null) ??
+      (conflictingHouseAlloc && conflictingHouseAlloc.employeeId === employeeId
+        ? conflictingHouseAlloc
+        : null) ??
+      // Imported/register: never block. Prefer house-centric allocation so releasing this row releases this house.
+      conflictingHouseAlloc ??
+      existingEmployeeAlloc ??
+      null;
+
+    if (reusableAlloc) {
+      await tx.household.update({
+        where: { id: householdId },
+        data: { occupancyStatus: "Occupied" },
+      });
+      await tx.occupiedHouseEntry.update({
+        where: { id: entry.id },
+        data: { allocationId: reusableAlloc.id, employeeId, householdId },
+      });
+      await createAuditLog({
+        tx,
+        userId,
+        action: AUDIT_ACTIONS.APPROVE,
+        entity: AUDIT_ENTITIES.HOUSE_QUEUE,
+        entityId: employeeId,
+        details: {
+          action: sourceAction,
+          entryId: entry.id,
+          allocationId: reusableAlloc.id,
+          employeeNumber: employee.employeeNumber,
+          employeeName: `${employee.firstname} ${employee.lastname}`.trim(),
+          houseNumber: household.houseNumber,
+          hid: household.hid,
+          houseType: household.houseType,
+          locationName: household.locationName ?? household.block,
+          source: entry.source,
+          note: note?.trim() || null,
+          reusedExistingAllocation: true,
+        },
+      });
+      return {
+        allocationId: reusableAlloc.id,
+        entryId: entry.id,
+        employeeId,
+        householdId,
+        employee: {
+          id: employee.id,
+          name: `${employee.firstname} ${employee.lastname}`.trim(),
+          employeeNumber: employee.employeeNumber,
+          jobGrade: employee.jobGrade,
+        },
+        houseNumber: household.houseNumber,
+        houseHid: household.hid,
+      };
+    }
 
     const allocation = await tx.houseAllocation.create({
       data: {

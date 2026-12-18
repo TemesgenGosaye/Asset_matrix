@@ -273,37 +273,33 @@ export default function AllocatedRowDrawer({
                     </Link>
                   </Button>
                 )}
-                {canRelease &&
-                  (entry.source === "QUEUE" || entry.canStartRelease) && (
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      disabled={
-                        preparingReleaseId === entry.id ||
-                        entry.awaitingInspection ||
-                        (entry.source === "QUEUE"
-                          ? !entry.canRelease || !entry.releaseEmployee
-                          : !entry.canStartRelease)
-                      }
-                      title={
-                        entry.awaitingInspection
-                          ? "Awaiting Inspection"
-                          : (entry.releaseBlockedReason ?? undefined)
-                      }
-                      onClick={() => void openRelease(entry)}
-                    >
-                      {preparingReleaseId === entry.id ? (
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Undo2 className="mr-1.5 h-3.5 w-3.5" />
-                      )}
-                      {preparingReleaseId === entry.id
-                        ? "Preparing..."
-                        : entry.awaitingInspection
-                          ? "Awaiting Inspection"
-                          : "Release"}
-                    </Button>
-                  )}
+                {canRelease && (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    disabled={
+                      preparingReleaseId === entry.id ||
+                      entry.awaitingInspection
+                    }
+                    title={
+                      entry.awaitingInspection
+                        ? "Awaiting Inspection"
+                        : (entry.releaseBlockedReason ?? "Release house")
+                    }
+                    onClick={() => void openRelease(entry)}
+                  >
+                    {preparingReleaseId === entry.id ? (
+                      <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                    )}
+                    {preparingReleaseId === entry.id
+                      ? "Preparing..."
+                      : entry.awaitingInspection
+                        ? "Awaiting Inspection"
+                        : "Release"}
+                  </Button>
+                )}
                 {canRelease &&
                   entry.source !== "QUEUE" &&
                   !entry.allocationId && (

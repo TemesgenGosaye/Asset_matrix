@@ -93,6 +93,7 @@ interface ReleaseWorkflowDialogProps {
   onOpenChange: (open: boolean) => void;
   onComplete: () => void;
   employee: ReleaseWorkflowEmployee;
+  allocationId?: string | null;
   currentHouseNumber: string | null;
   currentHid: string | null;
   initialStep?: 1 | 2 | 3;
@@ -141,6 +142,7 @@ export default function ReleaseWorkflowDialog({
   onOpenChange,
   onComplete,
   employee,
+  allocationId,
   currentHouseNumber,
   currentHid,
   initialStep = 1,
@@ -164,6 +166,7 @@ export default function ReleaseWorkflowDialog({
 
   useEffect(() => {
     if (open) {
+      /* eslint-disable react-hooks/set-state-in-effect -- reset dialog-local draft state when opened */
       setStep(initialStep);
       setBranch(null);
       setNote("");
@@ -174,6 +177,7 @@ export default function ReleaseWorkflowDialog({
       setExecResult(null);
       setHousesError(null);
       setSubmitError(null);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [open, initialStep]);
 
@@ -203,6 +207,7 @@ export default function ReleaseWorkflowDialog({
 
   useEffect(() => {
     if (open && step === 2 && branch === "TRANSFER") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- load houses when transfer step is reached
       void loadHouses();
     }
   }, [open, step, branch, loadHouses]);
@@ -224,6 +229,7 @@ export default function ReleaseWorkflowDialog({
         body: JSON.stringify({
           step: "request",
           employeeId: employee.id,
+          allocationId: allocationId ?? undefined,
           branch,
           reason: note.trim() || undefined,
           effectiveDate: effectiveDate || undefined,
@@ -352,7 +358,7 @@ export default function ReleaseWorkflowDialog({
               </div>
 
               {submitError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                   {submitError}
                 </p>
               )}
@@ -431,7 +437,7 @@ export default function ReleaseWorkflowDialog({
               )}
 
               {submitError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                   {submitError}
                 </p>
               )}
@@ -474,14 +480,14 @@ export default function ReleaseWorkflowDialog({
                   <div className="text-muted-foreground text-[11px] font-semibold">
                     Allocation target state
                   </div>
-                  <p className="mt-1 font-semibold text-amber-600 ">
+                  <p className="mt-1 font-semibold text-amber-600">
                     RELEASE_PENDING_INSPECTION
                   </p>
                 </div>
               </div>
 
               {submitError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                   {submitError}
                 </p>
               )}
@@ -491,13 +497,13 @@ export default function ReleaseWorkflowDialog({
           {/* ─── Step 3: Confirmation & Next Steps ─── */}
           {step === 3 && (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4  ">
+              <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4">
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                 <div className="text-sm">
-                  <p className="font-semibold text-amber-900 ">
+                  <p className="font-semibold text-amber-900">
                     Release Requested — Awaiting Inspection
                   </p>
-                  <p className="mt-1 text-xs text-amber-800 ">
+                  <p className="mt-1 text-xs text-amber-800">
                     House{" "}
                     <strong>
                       {execResult?.houseNumber ?? currentHouseNumber ?? "—"}
