@@ -25,6 +25,7 @@ import {
 import { notify } from "@/lib/feedback/notify";
 import type { AllocatedHouseEntryDTO } from "@/lib/occupied-houses/occupied-houses-types";
 import ReleaseWorkflowDialog from "@/ui/house-queue/ReleaseWorkflowDialog";
+import { useReleaseAction } from "./useReleaseAction";
 
 interface AuditHistoryResponse {
   auditLogs: Array<{
@@ -61,9 +62,14 @@ export default function AllocatedRowDrawer({
 }: AllocatedRowDrawerProps) {
   const [saving, setSaving] = useState(false);
   const [adopting, setAdopting] = useState(false);
-  const [releaseOpen, setReleaseOpen] = useState(false);
   const [history, setHistory] = useState<AuditHistoryResponse | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(Boolean(entry && open));
+  const { preparingReleaseId, releaseTarget, setReleaseTarget, openRelease } =
+    useReleaseAction({
+      onPrepared: async () => {
+        onUpdated();
+      },
+    });
 
   const [occupantName, setOccupantName] = useState(entry?.occupantName ?? "");
   const [houseNo, setHouseNo] = useState(entry?.houseNo ?? "");
@@ -267,30 +273,37 @@ export default function AllocatedRowDrawer({
                     </Link>
                   </Button>
                 )}
-                {canRelease && entry.source === "QUEUE" && (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    disabled={
-                      entry.awaitingInspection ||
-                      !entry.canRelease ||
-                      !entry.releaseEmployee
-                    }
-                    title={
-                      entry.awaitingInspection
-                        ? "Awaiting Inspection"
-                        : !entry.canRelease
-                          ? "Only live Queue allocations can be released"
-                          : undefined
-                    }
-                    onClick={() => setReleaseOpen(true)}
-                  >
-                    <Undo2 className="mr-1.5 h-3.5 w-3.5" />
-                    {entry.awaitingInspection
-                      ? "Awaiting Inspection"
-                      : "Release"}
-                  </Button>
-                )}
+                {canRelease &&
+                  (entry.source === "QUEUE" || entry.canStartRelease) && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={
+                        preparingReleaseId === entry.id ||
+                        entry.awaitingInspection ||
+                        (entry.source === "QUEUE"
+                          ? !entry.canRelease || !entry.releaseEmployee
+                          : !entry.canStartRelease)
+                      }
+                      title={
+                        entry.awaitingInspection
+                          ? "Awaiting Inspection"
+                          : (entry.releaseBlockedReason ?? undefined)
+                      }
+                      onClick={() => void openRelease(entry)}
+                    >
+                      {preparingReleaseId === entry.id ? (
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                      )}
+                      {preparingReleaseId === entry.id
+                        ? "Preparing..."
+                        : entry.awaitingInspection
+                          ? "Awaiting Inspection"
+                          : "Release"}
+                    </Button>
+                  )}
                 {canRelease &&
                   entry.source !== "QUEUE" &&
                   !entry.allocationId && (
@@ -504,15 +517,18 @@ export default function AllocatedRowDrawer({
         </DialogContent>
       </Dialog>
 
-      {releaseOpen && entry.releaseEmployee && (
+      {releaseTarget && (
         <ReleaseWorkflowDialog
-          open={releaseOpen}
-          onOpenChange={setReleaseOpen}
-          employee={entry.releaseEmployee}
-          currentHouseNumber={entry.houseNo}
-          currentHid={entry.houseHid}
+          open={Boolean(releaseTarget)}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) setReleaseTarget(null);
+          }}
+          employee={releaseTarget.employee}
+          allocationId={releaseTarget.allocationId}
+          currentHouseNumber={releaseTarget.houseNo}
+          currentHid={releaseTarget.houseHid}
           onComplete={() => {
-            setReleaseOpen(false);
+            setReleaseTarget(null);
             onOpenChange(false);
             onUpdated();
           }}

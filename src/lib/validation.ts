@@ -971,13 +971,32 @@ export const houseInspectionReasons = [
  * (Transfer, employee leave or retirement) with reason note, effective date,
  * and optional transfer replacement house.
  */
-export const houseQueueReleaseRequestSchema = z.object({
-  employeeId: uuidField,
-  branch: z.enum(houseInspectionReasons),
-  reason: optionalLimited(500),
-  effectiveDate: z.string().optional().nullable(),
-  transferHouseholdId: uuidField.optional().nullable(),
-});
+export const houseQueueReleaseRequestSchema = z
+  .object({
+    employeeId: uuidField.optional(),
+    allocationId: uuidField.optional(),
+    entryId: uuidField.optional(),
+    branch: z.enum(houseInspectionReasons),
+    reason: optionalLimited(500),
+    effectiveDate: z.string().optional().nullable(),
+    transferHouseholdId: uuidField.optional().nullable(),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.employeeId && !value.allocationId && !value.entryId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["allocationId"],
+        message: "allocationId, employeeId, or entryId is required.",
+      });
+    }
+    if (value.branch === "TRANSFER" && !value.transferHouseholdId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["transferHouseholdId"],
+        message: "A replacement house is required for transfer.",
+      });
+    }
+  });
 
 export const houseQueueReleaseInitiateSchema = z.object({
   employeeId: uuidField,

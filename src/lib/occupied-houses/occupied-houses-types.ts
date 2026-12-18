@@ -104,6 +104,8 @@ export interface AllocatedHouseEntryDTO {
   canRelease: boolean;
   canAdopt: boolean;
   adoptionBlockedReason: string | null;
+  canStartRelease: boolean;
+  releaseBlockedReason: string | null;
   releaseEmployee: {
     id: string;
     name: string;

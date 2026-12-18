@@ -73,6 +73,7 @@ import {
 } from "./damage";
 import { CACHE_DOMAIN, invalidateAssistantCache } from "@/lib/ai/cache";
 import { compareHouses } from "./recommendation";
+import { prepareOccupiedEntryForRelease } from "@/lib/occupied-houses/occupied-houses-query";
 import {
   type AllocationStatus,
   ARCHIVED_TERMINAL_STATUSES,
@@ -822,6 +823,82 @@ export interface ExecuteReleaseResult {
   scheduledDate: string;
 }
 
+export interface RequestReleaseParams {
+  organizationId: string;
+  decidedBy: string;
+  branch: ReleaseReason;
+  reason?: string | null;
+  effectiveDate?: string | null;
+  transferHouseholdId?: string | null;
+  employeeId?: string | null;
+  allocationId?: string | null;
+  entryId?: string | null;
+}
+
+export async function requestRelease(
+  params: RequestReleaseParams,
+): Promise<ExecuteReleaseResult & { entryId?: string | null }> {
+  const {
+    organizationId,
+    decidedBy,
+    branch,
+    reason,
+    effectiveDate,
+    transferHouseholdId,
+    employeeId,
+    allocationId,
+    entryId,
+  } = params;
+
+  let resolvedEmployeeId = employeeId ?? null;
+  let resolvedEntryId = entryId ?? null;
+
+  if (allocationId) {
+    const allocation = await prisma.houseAllocation.findFirst({
+      where: { id: allocationId, organizationId },
+      select: {
+        id: true,
+        employeeId: true,
+        status: true,
+        occupiedHouseEntry: { select: { id: true } },
+      },
+    });
+    if (!allocation) {
+      throw new NotFoundError("Allocation not found in this organization.");
+    }
+    resolvedEmployeeId = allocation.employeeId;
+    resolvedEntryId = allocation.occupiedHouseEntry?.id ?? resolvedEntryId;
+  }
+
+  if (!resolvedEmployeeId && resolvedEntryId) {
+    const prepared = await prepareOccupiedEntryForRelease({
+      organizationId,
+      entryId: resolvedEntryId,
+      userId: decidedBy,
+      note: reason ?? null,
+    });
+    resolvedEmployeeId = prepared.employeeId;
+  }
+
+  if (!resolvedEmployeeId) {
+    throw new BadRequestError(
+      "allocationId, employeeId, or entryId is required to request release.",
+    );
+  }
+
+  const result = await executeRelease({
+    organizationId,
+    employeeId: resolvedEmployeeId,
+    decidedBy,
+    branch,
+    reason,
+    effectiveDate,
+    transferHouseholdId,
+  });
+
+  return { ...result, entryId: resolvedEntryId };
+}
+
 /**
  * Release Workflow — Step 1 (Request Release). Atomically:
  *  - compare-and-set the live allocation → RELEASE_PENDING_INSPECTION,
@@ -1427,6 +1504,13 @@ export async function completeInspection(
       tx,
     });
 
+    if (tx.occupiedHouseEntry?.updateMany) {
+      await tx.occupiedHouseEntry.updateMany({
+        where: { organizationId, allocationId: inspection.allocationId },
+        data: { employeeId: null },
+      });
+    }
+
     await createAuditLog({
       userId: decidedBy,
       action: AUDIT_ACTIONS.RELEASE,
@@ -1825,6 +1909,11 @@ export async function finalizeRelease(
         tx,
       });
     }
+
+    await tx.occupiedHouseEntry.updateMany({
+      where: { organizationId, allocationId: allocation.id },
+      data: { employeeId: null },
+    });
 
     // 4. Release finalization audit log
     await createAuditLog({

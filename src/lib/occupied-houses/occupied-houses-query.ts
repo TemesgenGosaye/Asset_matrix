@@ -196,6 +196,12 @@ export async function fetchAllAllocatedEntries(
       canRelease: !awaiting && a.status === "allocated",
       canAdopt: false,
       adoptionBlockedReason: null,
+      canStartRelease: !awaiting && a.status === "allocated",
+      releaseBlockedReason: awaiting
+        ? "Release already requested. Awaiting inspection."
+        : a.status !== "allocated"
+          ? "Only active allocations can be released."
+          : null,
       releaseEmployee: {
         id: a.employee.id,
         name: empName,
@@ -211,9 +217,8 @@ export async function fetchAllAllocatedEntries(
   }
 
   for (const entry of registerEntries) {
-    // Adopted entries are represented by the live HouseAllocation row.
-    if (entry.allocationId && liveAllocationIds.has(entry.allocationId))
-      continue;
+    // Linked entries are represented by the allocation ledger (live or finalized).
+    if (entry.allocationId) continue;
 
     const hasEmployee = Boolean(entry.employeeId && entry.employee);
     const hasHousehold = Boolean(entry.householdId && entry.household);
@@ -231,6 +236,13 @@ export async function fetchAllAllocatedEntries(
       ? "This register row is already linked to an allocation record."
       : missing.length > 0
         ? `Cannot adopt: missing ${missing.join(" and ")}.`
+        : null;
+    const canStartRelease =
+      !entry.allocationId && hasResolvableEmployee && hasResolvableHousehold;
+    const releaseBlockedReason = entry.allocationId
+      ? "This register row is already linked to an allocation record."
+      : missing.length > 0
+        ? `Cannot release: missing ${missing.join(" and ")}. Link employee / house first.`
         : null;
 
     combined.push({
@@ -261,9 +273,10 @@ export async function fetchAllAllocatedEntries(
       allocationStatus: null,
       awaitingInspection: false,
       canRelease: false,
-      canAdopt:
-        !entry.allocationId && hasResolvableEmployee && hasResolvableHousehold,
+      canAdopt: canStartRelease,
       adoptionBlockedReason,
+      canStartRelease,
+      releaseBlockedReason,
       releaseEmployee: entry.employee
         ? {
             id: entry.employee.id,
@@ -837,20 +850,30 @@ export async function getEntryAuditHistory(organizationId: string, id: string) {
   };
 }
 
-export async function adoptOccupiedEntryToAllocation(params: {
-  organizationId: string;
-  entryId: string;
-  userId: string;
-  note?: string | null;
-}): Promise<{
+type PreparedReleaseContext = {
   allocationId: string;
   entryId: string;
   employeeId: string;
   householdId: string;
-}> {
-  const { organizationId, entryId, userId, note } = params;
+  employee: {
+    id: string;
+    name: string;
+    employeeNumber: string;
+    jobGrade: number | null;
+  };
+  houseNumber: string | null;
+  houseHid: string | null;
+};
 
-  const result = await prisma.$transaction(async (tx) => {
+async function prepareOccupiedEntryForReleaseTx(params: {
+  organizationId: string;
+  entryId: string;
+  userId: string;
+  note?: string | null;
+  sourceAction: "adopt_register_entry" | "prepare_release_register_entry";
+}): Promise<PreparedReleaseContext> {
+  const { organizationId, entryId, userId, note, sourceAction } = params;
+  return prisma.$transaction(async (tx) => {
     const entry = await tx.occupiedHouseEntry.findFirst({
       where: { id: entryId, organizationId },
       include: {
@@ -878,17 +901,10 @@ export async function adoptOccupiedEntryToAllocation(params: {
         },
       },
     });
-
     if (!entry) throw new NotFoundError("Allocated house record not found.");
-    if (entry.allocationId) {
-      throw new ConflictError(
-        "This register row is already linked to a queue allocation.",
-      );
-    }
 
     const norm = (v: string | null | undefined) =>
       (v ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
-
     let employee = entry.employee;
     let employeeId = entry.employeeId;
     if ((!employeeId || !employee) && entry.empId?.trim()) {
@@ -908,7 +924,6 @@ export async function adoptOccupiedEntryToAllocation(params: {
       });
       employeeId = employee?.id ?? null;
     }
-
     let household = entry.household;
     let householdId = entry.householdId;
     if (
@@ -940,26 +955,84 @@ export async function adoptOccupiedEntryToAllocation(params: {
       householdId = household?.id ?? null;
     }
 
-    if (!employeeId || !employee) {
-      throw new BadRequestError(
-        "Cannot adopt: employee not found. Set a valid Emp ID that exists in Employees.",
+    if (entry.allocationId) {
+      const existing = await tx.houseAllocation.findFirst({
+        where: { id: entry.allocationId, organizationId },
+        select: { id: true, status: true, employeeId: true, householdId: true },
+      });
+      if (
+        existing &&
+        !isReleasePending(existing.status) &&
+        existing.status === "allocated"
+      ) {
+        const emp =
+          employee ??
+          (existing.employeeId
+            ? await tx.employee.findFirst({
+                where: {
+                  id: existing.employeeId,
+                  organizationId,
+                  deletedAt: null,
+                },
+                select: {
+                  id: true,
+                  firstname: true,
+                  lastname: true,
+                  employeeNumber: true,
+                  jobGrade: true,
+                },
+              })
+            : null);
+        const hh =
+          household ??
+          (existing.householdId
+            ? await tx.household.findFirst({
+                where: { id: existing.householdId, organizationId },
+                select: {
+                  id: true,
+                  hid: true,
+                  houseNumber: true,
+                  houseType: true,
+                  rgType: true,
+                  locationName: true,
+                  block: true,
+                  status: true,
+                  occupancyStatus: true,
+                },
+              })
+            : null);
+        if (!emp || !hh)
+          throw new ConflictError(
+            "Linked allocation exists but employee/household context could not be resolved.",
+          );
+        return {
+          allocationId: existing.id,
+          entryId: entry.id,
+          employeeId: emp.id,
+          householdId: hh.id,
+          employee: {
+            id: emp.id,
+            name: `${emp.firstname} ${emp.lastname}`.trim(),
+            employeeNumber: emp.employeeNumber,
+            jobGrade: emp.jobGrade,
+          },
+          houseNumber: hh.houseNumber,
+          houseHid: hh.hid,
+        };
+      }
+      throw new ConflictError(
+        "This register row is already linked to a queue allocation.",
       );
     }
-    if (!householdId || !household) {
+
+    if (!employeeId || !employee)
       throw new BadRequestError(
-        "Cannot adopt: household not found. Set matching House No and Location from House Register.",
+        "Cannot release: employee not found. Set a valid Emp ID that exists in Employees.",
       );
-    }
-    if (household.status !== "Active") {
+    if (!householdId || !household)
       throw new BadRequestError(
-        "Only Active houses can be adopted into the allocation queue.",
+        "Cannot release: household not found. Set matching House No and Location from House Register.",
       );
-    }
-    if (household.occupancyStatus === "Maintenance") {
-      throw new BadRequestError(
-        "Cannot adopt a house that is under maintenance.",
-      );
-    }
 
     const existingEmployeeAlloc = await tx.houseAllocation.findFirst({
       where: {
@@ -969,11 +1042,10 @@ export async function adoptOccupiedEntryToAllocation(params: {
       },
       select: { id: true, status: true },
     });
-    if (existingEmployeeAlloc) {
+    if (existingEmployeeAlloc)
       throw new ConflictError(
-        `Employee already has a live allocation (${existingEmployeeAlloc.status}). Release/reconcile it before adopting this register row.`,
+        `Employee already has a live allocation (${existingEmployeeAlloc.status}). Release/reconcile it before continuing.`,
       );
-    }
 
     const conflictingHouseAlloc = await tx.houseAllocation.findFirst({
       where: {
@@ -983,29 +1055,10 @@ export async function adoptOccupiedEntryToAllocation(params: {
       },
       select: { id: true },
     });
-    if (conflictingHouseAlloc) {
+    if (conflictingHouseAlloc)
       throw new ConflictError(
         "This household already has an active queue allocation.",
       );
-    }
-
-    const activeConfig = await getActiveConfig(organizationId).catch(
-      () => null,
-    );
-    const bandRules = activeConfig
-      ? eligibilityBandsToJobGradeRules(activeConfig.bands)
-      : undefined;
-    const category = houseCategoryForJobGrade(employee.jobGrade, bandRules);
-    if (!category) {
-      throw new BadRequestError(
-        `Employee job grade ${employee.jobGrade ?? "unset"} is not eligible for allocation under current policy.`,
-      );
-    }
-    if (household.houseType !== category) {
-      throw new BadRequestError(
-        `House type ${household.houseType} does not match employee eligible category ${category}.`,
-      );
-    }
 
     const allocation = await tx.houseAllocation.create({
       data: {
@@ -1014,7 +1067,8 @@ export async function adoptOccupiedEntryToAllocation(params: {
         householdId,
         status: "allocated",
         recommendedHouseId: householdId,
-        reason: note?.trim() || "Adopted from Occupied Houses register",
+        reason:
+          note?.trim() || "Prepared from Occupied Houses register for release",
         decidedBy: userId,
         decidedAt: new Date(),
         familyMale: entry.familyMale,
@@ -1035,7 +1089,6 @@ export async function adoptOccupiedEntryToAllocation(params: {
       where: { id: entry.id },
       data: { allocationId: allocation.id, employeeId, householdId },
     });
-
     await createAuditLog({
       tx,
       userId,
@@ -1043,7 +1096,7 @@ export async function adoptOccupiedEntryToAllocation(params: {
       entity: AUDIT_ENTITIES.HOUSE_QUEUE,
       entityId: employeeId,
       details: {
-        action: "adopt_register_entry",
+        action: sourceAction,
         entryId: entry.id,
         allocationId: allocation.id,
         employeeNumber: employee.employeeNumber,
@@ -1062,10 +1115,56 @@ export async function adoptOccupiedEntryToAllocation(params: {
       entryId: entry.id,
       employeeId,
       householdId,
+      employee: {
+        id: employee.id,
+        name: `${employee.firstname} ${employee.lastname}`.trim(),
+        employeeNumber: employee.employeeNumber,
+        jobGrade: employee.jobGrade,
+      },
+      houseNumber: household.houseNumber,
+      houseHid: household.hid,
     };
   });
+}
 
-  invalidateAssistantCache(organizationId, [
+export async function adoptOccupiedEntryToAllocation(params: {
+  organizationId: string;
+  entryId: string;
+  userId: string;
+  note?: string | null;
+}): Promise<{
+  allocationId: string;
+  entryId: string;
+  employeeId: string;
+  householdId: string;
+}> {
+  const result = await prepareOccupiedEntryForReleaseTx({
+    ...params,
+    sourceAction: "adopt_register_entry",
+  });
+  invalidateAssistantCache(params.organizationId, [
+    CACHE_DOMAIN.housing,
+    CACHE_DOMAIN.queue,
+  ]);
+  return {
+    allocationId: result.allocationId,
+    entryId: result.entryId,
+    employeeId: result.employeeId,
+    householdId: result.householdId,
+  };
+}
+
+export async function prepareOccupiedEntryForRelease(params: {
+  organizationId: string;
+  entryId: string;
+  userId: string;
+  note?: string | null;
+}): Promise<PreparedReleaseContext> {
+  const result = await prepareOccupiedEntryForReleaseTx({
+    ...params,
+    sourceAction: "prepare_release_register_entry",
+  });
+  invalidateAssistantCache(params.organizationId, [
     CACHE_DOMAIN.housing,
     CACHE_DOMAIN.queue,
   ]);

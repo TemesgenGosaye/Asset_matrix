@@ -9,8 +9,8 @@ import {
 } from "@/lib/validation";
 import {
   cancelReleaseRequest,
-  executeRelease,
   finalizeRelease,
+  requestRelease,
 } from "@/lib/house-queue/service";
 import { notifyOrgAdmins } from "@/lib/notify";
 
@@ -40,9 +40,11 @@ export async function POST(req: NextRequest) {
       const data = validateBody(houseQueueReleaseRequestSchema, body);
       if (data instanceof NextResponse) return data;
 
-      const result = await executeRelease({
+      const result = await requestRelease({
         organizationId: orgId,
         employeeId: data.employeeId,
+        allocationId: data.allocationId,
+        entryId: data.entryId,
         branch: data.branch,
         reason: data.reason,
         effectiveDate: data.effectiveDate,

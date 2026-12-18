@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import type { AllocatedHousesFilterParams } from "./occupied-houses-query";
 
 export const allocatedQuerySchema = z.object({
@@ -92,5 +92,9 @@ export const rollbackImportSchema = z.object({
 });
 
 export const adoptOccupiedEntrySchema = z.object({
+  note: z.string().max(500).optional(),
+});
+
+export const prepareReleaseOccupiedEntrySchema = z.object({
   note: z.string().max(500).optional(),
 });

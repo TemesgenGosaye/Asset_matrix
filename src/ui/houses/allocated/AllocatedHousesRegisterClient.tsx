@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -64,6 +64,7 @@ import type { HouseQueueCapabilities } from "@/ui/house-queue/HouseQueueClient";
 import ReleaseWorkflowDialog from "@/ui/house-queue/ReleaseWorkflowDialog";
 import AllocatedHousesImportDialog from "./AllocatedHousesImportDialog";
 import AllocatedHouseRowDrawer from "./AllocatedHouseRowDrawer";
+import { useReleaseAction } from "./useReleaseAction";
 
 interface InitialListResponse {
   items: AllocatedHouseEntryDTO[];
@@ -94,7 +95,7 @@ interface ColumnDef {
 const TABLE_COLUMNS: ColumnDef[] = [
   {
     key: "serial",
-    am: "ተ.ቁ",
+    am: "á‰°.á‰",
     en: "No.",
     align: "right",
     sticky: true,
@@ -103,7 +104,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "occupantName",
-    am: "የሠራተኛው ሙሉ ስም",
+    am: "á‹¨áˆ áˆ«á‰°áŠ›á‹ áˆ™áˆ‰ áˆµáˆ",
     en: "Employee Full Name",
     sortKey: "occupantName",
     sticky: true,
@@ -112,28 +113,28 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "houseNo",
-    am: "የቤት ቁጥር",
+    am: "á‹¨á‰¤á‰µ á‰áŒ¥áˆ­",
     en: "House No.",
     sortKey: "houseNo",
     widthClass: "w-[120px] min-w-[120px]",
   },
   {
     key: "location",
-    am: "Location / የሰፈር ስም",
+    am: "Location / á‹¨áˆ°áˆáˆ­ áˆµáˆ",
     en: "Neighbourhood",
     sortKey: "location",
     widthClass: "w-[170px] min-w-[170px]",
   },
   {
     key: "department",
-    am: "የሥራ ክፍል",
+    am: "á‹¨áˆ¥áˆ« áŠ­ááˆ",
     en: "Department",
     sortKey: "department",
     widthClass: "w-[180px] min-w-[180px]",
   },
   {
     key: "empId",
-    am: "መለያ ቁጥር",
+    am: "áˆ˜áˆˆá‹« á‰áŒ¥áˆ­",
     en: "Emp ID",
     sortKey: "empId",
     align: "center",
@@ -141,7 +142,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "familyMale",
-    am: "ወንድ",
+    am: "á‹ˆáŠ•á‹µ",
     en: "Male",
     sortKey: "familyMale",
     align: "center",
@@ -149,7 +150,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "familyFemale",
-    am: "ሴት",
+    am: "áˆ´á‰µ",
     en: "Female",
     sortKey: "familyFemale",
     align: "center",
@@ -157,7 +158,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "familyTotal",
-    am: "ድምር",
+    am: "á‹µáˆáˆ­",
     en: "Total",
     sortKey: "familyTotal",
     align: "center",
@@ -165,25 +166,25 @@ const TABLE_COLUMNS: ColumnDef[] = [
   },
   {
     key: "dependents",
-    am: "በጥገኝነት የሚኖሩ ሙሉ ስም",
+    am: "á‰ áŒ¥áŒˆáŠáŠá‰µ á‹¨áˆšáŠ–áˆ© áˆ™áˆ‰ áˆµáˆ",
     en: "Dependants Living In",
     widthClass: "w-[230px] min-w-[230px]",
   },
   {
     key: "unauthorizedActivity",
-    am: "ያልተፈቀዱ ሥራዎች",
+    am: "á‹«áˆá‰°áˆá‰€á‹± áˆ¥áˆ«á‹Žá‰½",
     en: "Unauthorised Activities",
     widthClass: "w-[180px] min-w-[180px]",
   },
   {
     key: "remark",
-    am: "መግለጫ",
+    am: "áˆ˜áŒáˆˆáŒ«",
     en: "Remarks",
     widthClass: "w-[190px] min-w-[190px]",
   },
   {
     key: "actions",
-    am: "እርምጃ",
+    am: "áŠ¥áˆ­áˆáŒƒ",
     en: "Actions",
     align: "right",
     widthClass: "w-[170px] min-w-[170px]",
@@ -192,7 +193,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
 ];
 
 function MutedDash() {
-  return <span className="text-muted-foreground/60 select-none">–</span>;
+  return <span className="text-muted-foreground/60 select-none">â€“</span>;
 }
 
 export default function AllocatedRegisterClient({
@@ -233,11 +234,16 @@ export default function AllocatedRegisterClient({
   const [drawerEntry, setDrawerEntry] = useState<AllocatedHouseEntryDTO | null>(
     null,
   );
-  const [releaseTarget, setReleaseTarget] =
-    useState<AllocatedHouseEntryDTO | null>(null);
   const [adoptingId, setAdoptingId] = useState<string | null>(null);
   const [rollingBack, setRollingBack] = useState(false);
   const isFirstRender = useRef(true);
+  const { preparingReleaseId, releaseTarget, setReleaseTarget, openRelease } =
+    useReleaseAction({
+      onPrepared: async () => {
+        await fetchData(true);
+        router.refresh();
+      },
+    });
 
   const buildQueryString = useCallback(
     (overrides?: { page?: number; pageSize?: number }) => {
@@ -446,7 +452,7 @@ export default function AllocatedRegisterClient({
           <h1 className="housing-serif flex items-center gap-2 text-2xl font-bold tracking-tight">
             <span>Allocated Houses</span>
             <span className="font-amharic text-brass-500 text-lg font-normal">
-              / የተያዙ ቤቶች መዝገብ
+              / á‹¨á‰°á‹«á‹™ á‰¤á‰¶á‰½ áˆ˜á‹áŒˆá‰¥
             </span>
           </h1>
           <div className="from-brass-400 mt-1 h-0.5 w-20 rounded bg-gradient-to-r to-transparent" />
@@ -508,7 +514,7 @@ export default function AllocatedRegisterClient({
             {summary.totalRecords.toLocaleString()}
           </div>
           <div className="text-muted-foreground mt-0.5 text-[11px]">
-            Queue {summary.queueRecords} · Register {summary.registerRecords}
+            Queue {summary.queueRecords} Â· Register {summary.registerRecords}
           </div>
         </div>
 
@@ -547,7 +553,7 @@ export default function AllocatedRegisterClient({
             {summary.flaggedRows.toLocaleString()}
           </div>
           <div className="text-muted-foreground mt-0.5 text-[11px]">
-            No ID {summary.flagCounts.NO_EMPID ?? 0} · Dup{" "}
+            No ID {summary.flagCounts.NO_EMPID ?? 0} Â· Dup{" "}
             {summary.flagCounts.DUPLICATE_EMPID ?? 0}
           </div>
         </div>
@@ -605,7 +611,7 @@ export default function AllocatedRegisterClient({
                 : "border-border text-muted-foreground hover:bg-muted/50"
             }`}
           >
-            All · {summary.totalRecords.toLocaleString()}
+            All Â· {summary.totalRecords.toLocaleString()}
           </button>
           {summary.locations.map((loc) => {
             const active = selectedLocations.includes(loc.location);
@@ -808,7 +814,7 @@ export default function AllocatedRegisterClient({
                   variant="secondary"
                   className="ml-1.5 px-1.5 text-[10px]"
                 >
-                  {familyMin || "0"}–{familyMax || "∞"}
+                  {familyMin || "0"}â€“{familyMax || "âˆž"}
                 </Badge>
               )}
             </Button>
@@ -937,7 +943,7 @@ export default function AllocatedRegisterClient({
                         className="border-border bg-muted border-r border-b px-2 py-2 text-center text-[11px] font-semibold"
                       >
                         <span className="font-amharic text-foreground">
-                          ህጋዊ የቤተሰብ ብዛት
+                          áˆ…áŒ‹á‹Š á‹¨á‰¤á‰°áˆ°á‰¥ á‰¥á‹›á‰µ
                         </span>
                       </th>
                     );
@@ -1240,58 +1246,60 @@ export default function AllocatedRegisterClient({
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <div className="flex items-center justify-end gap-1">
-                                  {capabilities.manage &&
-                                    row.source === "QUEUE" && (
+                                  {capabilities.manage && (
+                                    <>
+                                      {row.source !== "QUEUE" &&
+                                        !row.canStartRelease &&
+                                        !row.awaitingInspection &&
+                                        row.releaseBlockedReason && (
+                                          <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 px-2 text-[11px]"
+                                            title={row.releaseBlockedReason}
+                                            onClick={() => setDrawerEntry(row)}
+                                          >
+                                            <Link2 className="mr-1 h-3 w-3" />
+                                            Link employee / house
+                                          </Button>
+                                        )}
                                       <Button
-                                        variant="ghost"
+                                        variant={
+                                          row.source === "QUEUE"
+                                            ? "ghost"
+                                            : "outline"
+                                        }
                                         size="sm"
                                         className="h-7 px-2 text-[11px]"
                                         disabled={
+                                          preparingReleaseId === row.id ||
                                           row.awaitingInspection ||
-                                          !row.canRelease ||
-                                          !row.releaseEmployee
+                                          (row.source === "QUEUE"
+                                            ? !row.canRelease ||
+                                              !row.releaseEmployee
+                                            : !row.canStartRelease)
                                         }
                                         title={
                                           row.awaitingInspection
                                             ? "Awaiting Inspection"
-                                            : !row.canRelease
-                                              ? "Only live Queue allocations can be released"
-                                              : "Release house"
+                                            : (row.releaseBlockedReason ??
+                                              "Release house")
                                         }
-                                        onClick={() => setReleaseTarget(row)}
+                                        onClick={() => void openRelease(row)}
                                       >
-                                        <Undo2 className="mr-1 h-3 w-3" />
-                                        {row.awaitingInspection
-                                          ? "Awaiting Inspection"
-                                          : "Release"}
-                                      </Button>
-                                    )}
-                                  {capabilities.manage &&
-                                    row.source !== "QUEUE" &&
-                                    !row.allocationId && (
-                                      <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-7 px-2 text-[11px]"
-                                        disabled={
-                                          !row.canAdopt || adoptingId === row.id
-                                        }
-                                        title={
-                                          row.adoptionBlockedReason ??
-                                          "Adopt this register record into the House Queue allocation ledger"
-                                        }
-                                        onClick={() => void handleAdopt(row)}
-                                      >
-                                        {adoptingId === row.id ? (
+                                        {preparingReleaseId === row.id ? (
                                           <Loader2 className="mr-1 h-3 w-3 animate-spin" />
                                         ) : (
-                                          <Link2 className="mr-1 h-3 w-3" />
+                                          <Undo2 className="mr-1 h-3 w-3" />
                                         )}
-                                        {adoptingId === row.id
-                                          ? "Adopting..."
-                                          : "Adopt to Queue"}
+                                        {preparingReleaseId === row.id
+                                          ? "Preparing..."
+                                          : row.awaitingInspection
+                                            ? "Awaiting Inspection"
+                                            : "Release"}
                                       </Button>
-                                    )}
+                                    </>
+                                  )}
                                 </div>
                               </td>
                             );
@@ -1315,7 +1323,7 @@ export default function AllocatedRegisterClient({
               <strong className="text-foreground">
                 {total === 0 ? 0 : (page - 1) * pageSize + 1}
               </strong>
-              –
+              â€“
               <strong className="text-foreground">
                 {Math.min(page * pageSize, total)}
               </strong>{" "}
@@ -1397,13 +1405,14 @@ export default function AllocatedRegisterClient({
         }}
       />
 
-      {releaseTarget && releaseTarget.releaseEmployee && (
+      {releaseTarget && (
         <ReleaseWorkflowDialog
           open={Boolean(releaseTarget)}
           onOpenChange={(open) => {
             if (!open) setReleaseTarget(null);
           }}
-          employee={releaseTarget.releaseEmployee}
+          employee={releaseTarget.employee}
+          allocationId={releaseTarget.allocationId}
           currentHouseNumber={releaseTarget.houseNo}
           currentHid={releaseTarget.houseHid}
           onComplete={() => {
