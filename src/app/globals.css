@@ -6,7 +6,7 @@
   /*
    * Geist carries no Ethiopic glyphs. The organisation name in the app chrome
    * (sidebar, top bar, mobile sheet) is Amharic, so without an explicit Ethiopic
-   * fallback those characters resolve against whatever the OS happens to pick â€”
+   * fallback those characters resolve against whatever the OS happens to pick —
    * correct on one machine, tofu or a mismatched face on another. Naming the
    * Ethiopic faces here makes the brand render identically everywhere, and
    * mirrors the stack the printed receipts already use (see
@@ -38,7 +38,7 @@
   --color-card-foreground: hsl(var(--card-foreground));
 
   /*
-   * APP CHROME â€” the navigation frame around the page.
+   * APP CHROME — the navigation frame around the page.
    *
    * The shell is three deliberate surfaces, not three different backgrounds:
    *
@@ -49,7 +49,7 @@
    * Chrome had no token of its own. It was painted either with `--card`, which
    * is the SAME value as the canvas in the light themes and so left the rail
    * invisible against the page, or with hard-coded emerald hex (`#071913` /
-   * `#132d23` and `emerald-*` text), which ignored the active theme entirely â€”
+   * `#132d23` and `emerald-*` text), which ignored the active theme entirely —
    * a black-green frame bolted onto a white Light or Paper page. Meanwhile
    * MobileNav, already on `--background`, followed the theme correctly. Two
    * different navigation backgrounds in one layout, only one of them right.
@@ -186,13 +186,13 @@
   }
 
   /*
-   * The navigation frame â€” one shared surface for the sidebar rail, the top
+   * The navigation frame — one shared surface for the sidebar rail, the top
    * bar, the mobile bar and the mobile sheet.
    *
    * All four carry `bg-chrome` and the same hairline, which is the whole point:
    * the frame is one continuous object, so it does not matter whether a given
    * pixel belongs to the rail or the bar. Elevation is left to the border and
-   * the shadow on each element, not to a per-surface tint â€” a gradient here
+   * the shadow on each element, not to a per-surface tint — a gradient here
    * would reintroduce exactly the "three different backgrounds" problem this
    * replaces, just harder to see.
    *
@@ -258,6 +258,18 @@
   .sidebar-scroll::-webkit-scrollbar-thumb {
     background: var(--sidebar-scroll-thumb);
     border-radius: var(--shell-radius-pill);
+  }
+
+  /* Active navigation indicator: a slim brand-blue bar at the leading edge. */
+  .sidebar-nav-item[data-active="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 var(--shell-radius-pill) var(--shell-radius-pill) 0;
+    background: var(--sidebar-active-text);
   }
 }
 
@@ -335,14 +347,14 @@
     --nav-chip-bg: #ffffff;
     --nav-chip-text: #2563eb;
 
-    --sidebar-bg: #f7f7f8;
-    --sidebar-text: #1f2937;
-    --sidebar-icon: #4b5563;
-    --sidebar-hover-bg: #eceef2;
-    --sidebar-active-bg: #d7e1f7;
-    --sidebar-active-text: #0f2a6b;
-    --sidebar-divider: #e3e5ea;
-    --sidebar-scroll-thumb: #cfd3da;
+    --sidebar-bg: #f8fafc;
+    --sidebar-text: #1e293b;
+    --sidebar-icon: #475569;
+    --sidebar-hover-bg: #eef2f7;
+    --sidebar-active-bg: #e8f0fe;
+    --sidebar-active-text: #1d4ed8;
+    --sidebar-divider: #e2e8f0;
+    --sidebar-scroll-thumb: #cbd5e1;
 
     --content-bg: #ffffff;
     --shell-accent: #2563eb;
@@ -510,7 +522,7 @@
   background: hsl(var(--accent));
 }
 
-/* â”€â”€ Login page animations â”€â”€ */
+/* ── Login page animations ── */
 
 @keyframes fade-in {
   from {
@@ -573,7 +585,7 @@
   }
 }
 
-/* â”€â”€ Utility classes â”€â”€ */
+/* ── Utility classes ── */
 
 /*
  * Indeterminate progress bar.
@@ -996,7 +1008,7 @@
   animation: login-shake 0.4s ease-in-out;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ──────────────────────────────────────────────────────────────────────────
    Feedback toasts.
 
    One centre-screen card, one style, every variant. Everything a toast needs
@@ -1007,9 +1019,9 @@
    The surface tokens are declared once for light and overridden once for the
    dark appearance (the selector list matches `@custom-variant dark` at the top
    of this file). A toast is therefore built from the same material as the page
-   it appears over, in both themes ï¿½?" rather than being a hard-coded black
+   it appears over, in both themes — rather than being a hard-coded black
    card that reads as a foreign object on a light page.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ────────────────────────────────────────────────────────────────────────── */
 
 :root {
   --fb-surface: 0 0% 100%;
@@ -1038,7 +1050,7 @@
     0 18px 40px -12px rgb(0 0 0 / 0.55), 0 32px 64px -24px rgb(0 0 0 / 0.6);
 }
 
-/* â”€â”€ Card surface â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Card surface ──────────────────────────────────────────────────────── */
 
 .fb-card {
   background-color: hsl(var(--fb-surface) / var(--fb-surface-alpha));
@@ -1048,7 +1060,7 @@
 }
 
 /*
- * The card is a true square â€” width and height locked to the same value â€” so
+ * The card is a true square — width and height locked to the same value — so
  * every toast reads as the same shape regardless of how long its text is.
  *
  * The edge length is `min()` of a viewport width, a comfortable reading cap and
@@ -1060,7 +1072,7 @@
   aspect-ratio: 1 / 1;
 }
 
-/* â”€â”€ Icon animation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Icon animation ─────────────────────────────────────────────────────── */
 
 /*
  * The icon is the loudest thing in the card, so it gets a three-part entrance
@@ -1094,7 +1106,7 @@
   animation: toast-ripple 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both;
 }
 
-/* â”€â”€ Variant gradients â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Variant gradients ─────────────────────────────────────────────────── */
 
 /* Icon badge */
 .toast-badge {
@@ -1166,10 +1178,10 @@
   background-image: linear-gradient(90deg, #52525b, #a1a1aa);
 }
 
-/* â”€â”€ Motion â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Motion ────────────────────────────────────────────────────────────── */
 
 /*
- * Entrance â€” a short spring with a single overshoot plus a blur that resolves
+ * Entrance — a short spring with a single overshoot plus a blur that resolves
  * inside the first third. The overshoot is the part that reads as physical:
  * the card arrives, settles past its resting size, and comes back.
  */
@@ -1194,7 +1206,7 @@
 }
 
 /*
- * Exit â€” lifts and dissolves. Deliberately faster than the entrance: the
+ * Exit — lifts and dissolves. Deliberately faster than the entrance: the
  * entrance is what the user watches, the dismissal only has to feel instant.
  */
 @keyframes toast-out {
@@ -1211,7 +1223,7 @@
 }
 
 /*
- * Check mark drawn by its own stroke â€” the dashoffset technique behind every
+ * Check mark drawn by its own stroke — the dashoffset technique behind every
  * professional icon animation. The path carries `pathLength="1"`, which
  * normalises its measured length to exactly 1 unit, so both the dasharray and
  * the starting offset are literal 1s regardless of the path's real geometry.
@@ -1244,7 +1256,7 @@
 }
 
 /*
- * Both strokes of the Ã— draw simultaneously. Normalised with `pathLength="1"`
+ * Both strokes of the × draw simultaneously. Normalised with `pathLength="1"`
  * on each path, for the same reason as the check mark.
  */
 @keyframes toast-x-draw {
@@ -1297,7 +1309,7 @@
   }
 }
 
-/* â”€â”€ Wiring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Wiring ────────────────────────────────────────────────────────────── */
 
 .toast-enter {
   animation: toast-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1311,7 +1323,7 @@
  * badge's own inset/drop-shadow stack also sets. Two animations on one element
  * both writing box-shadow would fight; splitting them across two nested
  * elements would cost a wrapper. Instead the badge keeps its shadow and only
- * the ring-in/shake (transform + opacity) is animated here â€” the halo is
+ * the ring-in/shake (transform + opacity) is animated here — the halo is
  * carried by the card-level `--fb-shadow`, which already carries a coloured
  * 1px halo per variant.
  */
@@ -1360,7 +1372,7 @@
   }
 }
 
-/* â”€â”€ Assistant (Meri) surfaces â”€â”€ */
+/* ── Assistant (Meri) surfaces ── */
 
 @keyframes assistant-rise {
   from {
@@ -1399,14 +1411,14 @@
  *
  * Lives here rather than as a wall of arbitrary selectors on the element because
  * a reasoning answer is mostly markdown, and markdown needs real typographic
- * rules â€” headings, code, quotes, rules, tables. They also need to survive a
+ * rules — headings, code, quotes, rules, tables. They also need to survive a
  * design change: one class to restyle beats forty utility classes to hunt down.
  */
 .assistant-prose {
   /*
    * The assistant wears the system accent. Text needs more contrast than a
    * 13px interactive label does, so the accent is mixed toward
-   * `--assist-mix-target` â€” which every theme sets to black or white â€” rather
+   * `--assist-mix-target` — which every theme sets to black or white — rather
    * than used raw. Same hue family, readable on all seven appearances, and it
    * still follows `--primary` if the brand colour ever changes.
    *
@@ -1443,7 +1455,7 @@
   color: var(--color-foreground);
 }
 
-/* Accent headings, serif â€” the app's convention for display type. */
+/* Accent headings, serif — the app's convention for display type. */
 .assistant-prose h1,
 .assistant-prose h2,
 .assistant-prose h3,
@@ -1490,7 +1502,7 @@
   color: var(--assist-accent);
 }
 
-/* Quotes read as cited guidance â€” the assistant restating a policy. */
+/* Quotes read as cited guidance — the assistant restating a policy. */
 .assistant-prose blockquote {
   margin: 0.6rem 0;
   border-left: 2px solid var(--assist-rule);
@@ -1560,7 +1572,7 @@
   border-bottom: 0;
 }
 
-/* â”€â”€ Print: allocation receipt (Original + Duplicate) â”€â”€ */
+/* ── Print: allocation receipt (Original + Duplicate) ── */
 .allocation-receipt-print {
   display: none;
 }
@@ -1667,8 +1679,8 @@
  * House Request acknowledgement print output.
  *
  * A confirmation the employee can be handed. Same mechanism as the two receipts
- * above â€” the printable copy is portalled into <body> and everything else is
- * hidden while printing â€” so the browser's print dialog sees only the document.
+ * above — the printable copy is portalled into <body> and everything else is
+ * hidden while printing — so the browser's print dialog sees only the document.
  *
  * Deliberately NOT a Tailwind component: the whole document is inline
  * `React.CSSProperties`, because it is also rasterised to PDF through
@@ -1702,10 +1714,10 @@
   }
 }
 
-/* â”€â”€ Reduced motion â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ── Reduced motion ──────────────────────────────────────────────────────────
    The feedback viewport animates two things: the toast's own entrance and the
-   progress bar's sweep. Neither is load-bearing â€” the bar still reports the
-   remaining time, stepped rather than swept â€” so both are simply stopped rather
+   progress bar's sweep. Neither is load-bearing — the bar still reports the
+   remaining time, stepped rather than swept — so both are simply stopped rather
    than replaced with something slower, which is the usual way this preference
    ends up half-honoured. */
 @media (prefers-reduced-motion: reduce) {

@@ -179,4 +179,33 @@ describe("parseOccupiedHousesWorkbook", () => {
     expect(reimported.rows[0]!.familyTotal).toBe(4);
     expect(reimported.rows[0]!.remark).toBe("ጡረተኛ");
   });
+
+  it("repairs CP1252-mojibake cells in imported register workbooks", async () => {
+    const cp1252 = (value: string) =>
+      new TextDecoder("windows-1252").decode(Buffer.from(value, "utf8"));
+    const buffer = await buildSampleWorkbookBuffer([
+      [
+        1,
+        cp1252("አበበ ከበደ"),
+        "D-01",
+        "D-House",
+        cp1252("ፋብሪካ ኦፕሬሽን"),
+        "00872",
+        2,
+        3,
+        5,
+        "-",
+        "-",
+        cp1252("ጡረተኛ"),
+      ],
+    ]);
+
+    const parsed = await parseOccupiedHousesWorkbook(buffer);
+    const row = parsed.rows[0]!;
+    expect(row.occupantName).toBe("አበበ ከበደ");
+    expect(row.department).toBe("ፋብሪካ ኦፕሬሽን");
+    expect(row.remark).toBe("ጡረተኛ");
+    expect(row.importRaw.occupantName).toBe("አበበ ከበደ");
+    expect(row.importRaw.department).toBe("ፋብሪካ ኦፕሬሽን");
+  });
 });

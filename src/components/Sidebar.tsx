@@ -115,14 +115,18 @@ const Sidebar = React.memo(function Sidebar({
     const active = activeMap.get(item.key);
     const label = labelFor(item);
     const linkClasses = cn(
-      "group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
+      "sidebar-nav-item group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
       collapsed && "justify-center px-2",
       active
         ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)] font-medium"
         : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
     );
     const content = (
-      <Link href={item.href} className={linkClasses}>
+      <Link
+        href={item.href}
+        className={linkClasses}
+        data-active={active ? "true" : undefined}
+      >
         <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
         {!collapsed && <span className="truncate">{label}</span>}
       </Link>
@@ -164,11 +168,12 @@ const Sidebar = React.memo(function Sidebar({
                       setExpanded((prev) => new Set(prev).add(item.key));
                     }}
                     className={cn(
-                      "group relative flex h-10 w-full items-center justify-center rounded px-2 text-sm font-normal transition-colors duration-150",
+                      "sidebar-nav-item group relative flex h-10 w-full items-center justify-center rounded px-2 text-sm font-normal transition-colors duration-150",
                       active
                         ? "bg-[var(--sidebar-active-bg)] font-medium text-[var(--sidebar-active-text)]"
                         : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
                     )}
+                    data-active={active ? "true" : undefined}
                     aria-label={label}
                   >
                     <Icon
@@ -192,11 +197,12 @@ const Sidebar = React.memo(function Sidebar({
             >
               <CollapsibleTrigger
                 className={cn(
-                  "group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
+                  "sidebar-nav-item group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
                   active
                     ? "font-medium text-[var(--sidebar-active-text)]"
                     : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
                 )}
+                data-active={active ? "true" : undefined}
               >
                 <Icon
                   className="h-[18px] w-[18px] shrink-0"

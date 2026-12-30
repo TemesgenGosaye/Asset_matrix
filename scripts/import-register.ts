@@ -6,8 +6,9 @@ import ExcelJS from "exceljs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import pg from "pg";
+import { repairMojibakeText } from "../src/lib/occupied-houses/mojibake.ts";
 
-type ImportType = "occupied" | "free";
+type ImportType = "occupied";
 type Args = {
   file: string;
   type: ImportType;
@@ -71,9 +72,10 @@ function usage(): never {
   console.log(
     [
       "Usage:",
-      "  node --experimental-strip-types scripts/import-register.ts --file <path> --type occupied|free --org <id-or-slug> [--commit] [--period 2025/2026] [--import-key key] [--report out.csv]",
+      "  node --experimental-strip-types scripts/import-register.ts --file <path> --org <id-or-slug> [--commit] [--period 2025/2026] [--import-key key] [--report out.csv]",
       "",
       "Default is dry-run. Pass --commit to write.",
+      "Allocated-house import accepts OCCUPIED houses only. Free-house rows are rejected.",
       "Import is additive and writes into existing HouseAllocation/Household records (no parallel register table).",
     ].join("\n"),
   );
@@ -95,9 +97,11 @@ function parseArgs(argv: string[]): Args {
     else if (arg.startsWith("--file=")) args.file = arg.slice("--file=".length);
     else if (arg.startsWith("--type=")) {
       const v = arg.slice("--type=".length);
-      if (v !== "occupied" && v !== "free")
-        throw new Error("--type must be occupied or free");
-      args.type = v;
+      if (v !== "occupied")
+        throw new Error(
+          "Allocated-house import accepts occupied houses only (--type=occupied).",
+        );
+      args.type = "occupied";
     } else if (arg.startsWith("--org=")) args.org = arg.slice("--org=".length);
     else if (arg.startsWith("--period="))
       args.period = arg.slice("--period=".length);
@@ -113,38 +117,34 @@ function parseArgs(argv: string[]): Args {
 }
 
 function normalizeCellText(value: unknown): string {
+  // Repair CP1252/Latin-1 mojibake BEFORE NFKC: NFKC decomposes characters
+  // like U+00A8 and U+00BA that are needed to reconstruct UTF-8 bytes.
+  const repaired = repairMojibakeText(normalizeCellTextRaw(value));
+  return repaired
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeCellTextRaw(value: unknown): string {
   if (value == null) return "";
-  if (typeof value === "string")
-    return value
-      .normalize("NFKC")
-      .replace(/[\u0000-\u001F\u007F]/g, "")
-      .trim();
+  if (typeof value === "string") return value;
   if (typeof value === "number") return String(value);
   if (typeof value === "boolean") return value ? "true" : "false";
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   if (typeof value === "object" && value && "richText" in value) {
     const rich =
       (value as { richText?: Array<{ text?: string }> }).richText ?? [];
-    return rich
-      .map((r) => r.text ?? "")
-      .join("")
-      .normalize("NFKC")
-      .replace(/[\u0000-\u001F\u007F]/g, "")
-      .trim();
+    return rich.map((r) => r.text ?? "").join("");
   }
   if (typeof value === "object" && value && "text" in value) {
-    return String((value as { text?: string }).text ?? "")
-      .normalize("NFKC")
-      .replace(/[\u0000-\u001F\u007F]/g, "")
-      .trim();
+    return String((value as { text?: string }).text ?? "");
   }
   if (typeof value === "object" && value && "result" in value) {
-    return normalizeCellText((value as { result?: unknown }).result);
+    return normalizeCellTextRaw((value as { result?: unknown }).result);
   }
-  return String(value)
-    .normalize("NFKC")
-    .replace(/[\u0000-\u001F\u007F]/g, "")
-    .trim();
+  return String(value);
 }
 
 function normalizeKey(value: string): string {
@@ -166,7 +166,20 @@ function parseCount(value: string | null): number | null | "invalid" {
 function isFreeRowName(name: string | null, remarks: string | null): boolean {
   const n = (name ?? "").trim();
   const r = (remarks ?? "").trim();
-  return !n || n.includes("??") || r.includes("??");
+  // "ባዶ" ("vacant") marks a free house in the Amharic source workbooks.
+  return !n || n.includes("ባዶ") || r.includes("ባዶ");
+}
+
+function isRegisterHeaderRow(values: string[]): boolean {
+  const at = (i: number) => normalizeKey(values[i] ?? "");
+  const hasSerial = at(0).includes("ተ.ቁ") || at(0).includes("no");
+  const hasName =
+    at(1).includes("ሙሉ ስም") ||
+    at(1).includes("employee") ||
+    at(1).includes("full name");
+  const hasHouse = at(2).includes("ቤት") || at(2).includes("house");
+  const hasLocation = at(3).includes("location") || at(3).includes("ሰፈር");
+  return (hasSerial && hasName) || (hasHouse && hasLocation);
 }
 function csvEscape(value: unknown): string {
   const text = value == null ? "" : String(value);
@@ -242,12 +255,7 @@ async function main() {
     const values: string[] = [];
     for (let i = 1; i <= 12; i += 1)
       values.push(normalizeCellText(row.getCell(i).value));
-    const joined = normalizeKey(values.join(" "));
-    if (
-      joined.includes("employee") ||
-      joined.includes("?? ??") ||
-      joined.includes("house")
-    ) {
+    if (isRegisterHeaderRow(values)) {
       headerRowNumber = rowNumber;
       headers = values;
     }
@@ -271,11 +279,7 @@ async function main() {
     if (values.every((v) => normalizeCellText(v) === "")) return;
     // skip repeated header rows
     const probe = values.map((v) => normalizeCellText(v));
-    if (
-      normalizeKey(probe.join(" ")).includes("employee full name") ||
-      normalizeKey(probe.join(" ")).includes("?? ??")
-    )
-      return;
+    if (isRegisterHeaderRow(probe)) return;
     rows.push(parseRow(values, rowNumber));
   });
 
@@ -294,17 +298,9 @@ async function main() {
         `Row ${row.sourceRow}: invalid numeric family count (raw kept as text)`,
       );
     }
-    if (
-      args.type === "occupied" &&
-      isFreeRowName(row.employeeName, row.remarks)
-    ) {
+    if (isFreeRowName(row.employeeName, row.remarks)) {
       warnings.push(
-        `Row ${row.sourceRow}: occupied import row looks free/blank`,
-      );
-    }
-    if (args.type === "free" && !isFreeRowName(row.employeeName, row.remarks)) {
-      warnings.push(
-        `Row ${row.sourceRow}: free import row contains occupant name`,
+        `Row ${row.sourceRow}: free/blank row rejected (Allocated Houses import accepts occupied houses only)`,
       );
     }
     const hl = `${normalizeKey(row.location)}::${normalizeKey(row.houseNo ?? "")}`;
@@ -419,42 +415,12 @@ async function main() {
             ) === nameKey,
         );
       }
-      if (candidates.length === 0 && args.type === "free") {
-        // Free rows are reconciled by house; they do not require an active allocation.
-        const household = await prisma.household.findFirst({
-          where: {
-            organizationId: org.id,
-            houseNumber: {
-              equals: row.houseNo ?? undefined,
-              mode: "insensitive",
-            } as never,
-          },
-          select: { id: true, block: true },
+      if (isFreeRowName(row.employeeName, row.remarks)) {
+        unmatched.push({
+          row,
+          reason:
+            "Free/blank row rejected: Allocated Houses import accepts occupied houses only",
         });
-        if (!household) {
-          missingHousehold += 1;
-          unmatched.push({
-            row,
-            reason: "Free-house row: household not found",
-          });
-          continue;
-        }
-        const needsBlock =
-          !household.block &&
-          row.location &&
-          row.location !== "Unassigned Location";
-        if (needsBlock) {
-          wouldUpdate += 1;
-          if (args.commit) {
-            await prisma.household.update({
-              where: { id: household.id },
-              data: { block: row.location },
-            });
-            updated += 1;
-          }
-        } else {
-          unchanged += 1;
-        }
         continue;
       }
 
@@ -618,7 +584,8 @@ async function main() {
           .map(csvEscape)
           .join(","),
       );
-    fs.writeFileSync(reportPath, lines.join("\n"), "utf8");
+    // UTF-8 BOM keeps Windows Excel from decoding Amharic as Windows-1252.
+    fs.writeFileSync(reportPath, `\uFEFF${lines.join("\n")}`, "utf8");
 
     const perLocation = [...byLocation.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))

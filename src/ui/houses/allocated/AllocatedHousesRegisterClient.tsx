@@ -193,7 +193,7 @@ const TABLE_COLUMNS: ColumnDef[] = [
 ];
 
 function MutedDash() {
-  return <span className="text-muted-foreground/60 select-none">â€“</span>;
+  return <span className="text-muted-foreground/60 select-none">–</span>;
 }
 
 export default function AllocatedRegisterClient({
@@ -814,7 +814,7 @@ export default function AllocatedRegisterClient({
                   variant="secondary"
                   className="ml-1.5 px-1.5 text-[10px]"
                 >
-                  {familyMin || "0"}â€“{familyMax || "âˆž"}
+                  {familyMin || "0"}–{familyMax || "∞"}
                 </Badge>
               )}
             </Button>
@@ -1318,7 +1318,7 @@ export default function AllocatedRegisterClient({
               <strong className="text-foreground">
                 {total === 0 ? 0 : (page - 1) * pageSize + 1}
               </strong>
-              â€“
+              –
               <strong className="text-foreground">
                 {Math.min(page * pageSize, total)}
               </strong>{" "}

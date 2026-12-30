@@ -7,7 +7,7 @@
  *
  *  - approve / reassign an employee to a house,
  *  - skip (permanently exclude) or defer (temporarily exclude) an employee,
- *  - the Release Workflow (initiate â†’ execute â†’ schedule inspection â†’
+ *  - the Release Workflow (initiate → execute → schedule inspection →
  *    complete inspection), replacing the flat reason-coded release, and
  *  - recalculate the queue (audit-marked), and
  *  - read the audit trail for an employee.
@@ -118,7 +118,7 @@ export async function activeEligibilityBands(
  *
  * The assistant's fast lane reads a short-TTL cache of the housing overview and
  * of the full MCDA queue so a count does not have to recompute the ranking. That
- * cache is a latency optimisation, not a second source of truth â€” so the moment
+ * cache is a latency optimisation, not a second source of truth — so the moment
  * a decision lands, the aggregates it could have changed are dropped, and the
  * next question recomputes rather than quoting a number that is already wrong.
  *
@@ -456,7 +456,7 @@ export async function approveAllocation(
 
   const saved = await prisma.$transaction(async (tx) => {
     // Reassign: the previously occupied house returns to the available pool
-    // and its identity is captured for move prints / audits (former â†’ new).
+    // and its identity is captured for move prints / audits (former → new).
     const previousHouse =
       isReassign && existing.householdId
         ? await tx.household.update({
@@ -661,18 +661,18 @@ export async function setSkipOrDefer(
 }
 
 // ---------------------------------------------------------------------------
-// Release Workflow (initiate â†’ execute â†’ schedule inspection â†’ complete)
+// Release Workflow (initiate → execute → schedule inspection → complete)
 // ---------------------------------------------------------------------------
 
 /**
- * A release (EMPLOYEE_LEAVE / RETIREMENT only â€” a TRANSFER is a Reassign and
+ * A release (EMPLOYEE_LEAVE / RETIREMENT only — a TRANSFER is a Reassign and
  * therefore belongs to `approveAllocation`) is the ONLY legal way to vacate a
  * house out of the pool. Every step audits to the employee's queue thread:
- *   1. initiate  â€” validates the live allocation, records the reason branch.
- *   2. execute   â€” terminates the live row, vacates the house to
+ *   1. initiate  — validates the live allocation, records the reason branch.
+ *   2. execute   — terminates the live row, vacates the house to
  *      `PendingInspection`, raises a 1:1 handback inspection.
- *   3. schedule  â€” assigns a Facility inspector + date to the inspection.
- *   4. complete  â€” resolves the house back into the pool (Active) or into
+ *   3. schedule  — assigns a Facility inspector + date to the inspection.
+ *   4. complete  — resolves the house back into the pool (Active) or into
  *      maintenance (UnderMaintenance), mirroring the damage checklist.
  */
 
@@ -704,8 +704,8 @@ export interface ReleaseInitiateResult {
 }
 
 /**
- * Release Workflow â€” Step 1 (initiate). Validates the employee holds a live
- * allocation and audits that the reason branch was entered. No ledger write â€”
+ * Release Workflow — Step 1 (initiate). Validates the employee holds a live
+ * allocation and audits that the reason branch was entered. No ledger write —
  * the actual termination is folded atomically into Step 2.
  */
 export async function initiateRelease(
@@ -1118,7 +1118,7 @@ export interface ScheduleInspectionResult {
 }
 
 /**
- * Release Workflow â€” Step 3 (schedule). Assigns a Facility inspector and a
+ * Release Workflow — Step 3 (schedule). Assigns a Facility inspector and a
  * date to the open handback inspection.
  */
 export async function scheduleInspection(

@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma";
-import { repairMojibakeText } from "./mojibake";
+import { repairMojibakeDeep, repairMojibakeText } from "./mojibake";
 import { CACHE_DOMAIN, invalidateAssistantCache } from "@/lib/ai/cache";
 import {
   AUDIT_ACTIONS,
@@ -179,7 +179,8 @@ export async function fetchAllAllocatedEntries(
       importBatchId: null,
       rowIndex: null,
       occupantName: (repairMojibakeText(empName) as string | null) || null,
-      houseNo: a.household?.houseNumber ?? null,
+      houseNo: repairMojibakeText(a.household?.houseNumber ?? null) as
+        string | null,
       location:
         (repairMojibakeText(
           a.household?.locationName ?? a.household?.block ?? null,
@@ -215,13 +216,16 @@ export async function fetchAllAllocatedEntries(
           : null,
       releaseEmployee: {
         id: a.employee.id,
-        name: empName,
-        employeeNumber: a.employee.employeeNumber,
+        name: (repairMojibakeText(empName) as string | null) || "",
+        employeeNumber: repairMojibakeText(a.employee.employeeNumber),
         jobGrade: a.employee.jobGrade,
       },
-      houseHid: a.household?.hid ?? null,
-      houseType: a.household?.houseType ?? null,
-      occupancyStatus: a.household?.occupancyStatus ?? null,
+      houseHid: repairMojibakeText(a.household?.hid ?? null) as string | null,
+      houseType: repairMojibakeText(a.household?.houseType ?? null) as
+        string | null,
+      occupancyStatus: repairMojibakeText(
+        a.household?.occupancyStatus ?? null,
+      ) as string | null,
       decidedAt: a.decidedAt ? a.decidedAt.toISOString() : null,
       updatedAt: a.updatedAt.toISOString(),
     });
@@ -284,7 +288,7 @@ export async function fetchAllAllocatedEntries(
       flags: entry.flags,
       importRaw:
         entry.importRaw && typeof entry.importRaw === "object"
-          ? (entry.importRaw as Record<string, unknown>)
+          ? repairMojibakeDeep(entry.importRaw as Record<string, unknown>)
           : null,
       sharedCount: 1,
       allocationStatus: null,
@@ -297,14 +301,21 @@ export async function fetchAllAllocatedEntries(
       releaseEmployee: entry.employee
         ? {
             id: entry.employee.id,
-            name: `${entry.employee.firstname} ${entry.employee.lastname}`.trim(),
-            employeeNumber: entry.employee.employeeNumber,
+            name:
+              (repairMojibakeText(
+                `${entry.employee.firstname} ${entry.employee.lastname}`.trim(),
+              ) as string | null) || "",
+            employeeNumber: repairMojibakeText(entry.employee.employeeNumber),
             jobGrade: entry.employee.jobGrade,
           }
         : null,
-      houseHid: entry.household?.hid ?? null,
-      houseType: entry.household?.houseType ?? null,
-      occupancyStatus: entry.household?.occupancyStatus ?? null,
+      houseHid: repairMojibakeText(entry.household?.hid ?? null) as
+        string | null,
+      houseType: repairMojibakeText(entry.household?.houseType ?? null) as
+        string | null,
+      occupancyStatus: repairMojibakeText(
+        entry.household?.occupancyStatus ?? null,
+      ) as string | null,
       decidedAt: null,
       updatedAt: entry.updatedAt.toISOString(),
     });
@@ -554,7 +565,7 @@ export async function getAllocatedHousesSummary(
     lastImport: lastBatch
       ? {
           id: lastBatch.id,
-          fileName: lastBatch.fileName,
+          fileName: repairMojibakeText(lastBatch.fileName),
           createdAt: lastBatch.createdAt.toISOString(),
           rowCount: lastBatch.rowCount,
           status: lastBatch.status,
@@ -590,28 +601,38 @@ export async function updateAllocatedEntry(params: {
   });
 
   if (entry) {
-    const nextOccupantName =
-      data.occupantName !== undefined ? data.occupantName : entry.occupantName;
-    const nextHouseNo =
-      data.houseNo !== undefined ? data.houseNo : entry.houseNo;
-    const nextLocation =
-      data.location !== undefined ? data.location : entry.location;
-    const nextDept =
-      data.department !== undefined ? data.department : entry.department;
-    const nextEmpId = data.empId !== undefined ? data.empId : entry.empId;
+    const nextOccupantName = repairMojibakeText(
+      data.occupantName !== undefined ? data.occupantName : entry.occupantName,
+    );
+    const nextHouseNo = repairMojibakeText(
+      data.houseNo !== undefined ? data.houseNo : entry.houseNo,
+    );
+    const nextLocation = repairMojibakeText(
+      data.location !== undefined ? data.location : entry.location,
+    );
+    const nextDept = repairMojibakeText(
+      data.department !== undefined ? data.department : entry.department,
+    );
+    const nextEmpId = repairMojibakeText(
+      data.empId !== undefined ? data.empId : entry.empId,
+    );
     const nextMale =
       data.familyMale !== undefined ? data.familyMale : entry.familyMale;
     const nextFemale =
       data.familyFemale !== undefined ? data.familyFemale : entry.familyFemale;
     const nextTotal =
       data.familyTotal !== undefined ? data.familyTotal : entry.familyTotal;
-    const nextDeps =
-      data.dependents !== undefined ? data.dependents : entry.dependents;
-    const nextUnauth =
+    const nextDeps = repairMojibakeText(
+      data.dependents !== undefined ? data.dependents : entry.dependents,
+    );
+    const nextUnauth = repairMojibakeText(
       data.unauthorizedActivity !== undefined
         ? data.unauthorizedActivity
-        : entry.unauthorizedActivity;
-    const nextRemark = data.remark !== undefined ? data.remark : entry.remark;
+        : entry.unauthorizedActivity,
+    );
+    const nextRemark = repairMojibakeText(
+      data.remark !== undefined ? data.remark : entry.remark,
+    );
 
     // Recompute row-level flags
     const nextFlags = new Set<RegisterFlag>(
@@ -894,8 +915,8 @@ async function resolveOrCreateRegisterPlaceholderEmployee(
     };
   },
 ) {
-  const rawEmpId = params.entry.empId?.trim() || null;
-  const rawName = params.entry.occupantName?.trim() || null;
+  const rawEmpId = repairMojibakeText(params.entry.empId?.trim() || null);
+  const rawName = repairMojibakeText(params.entry.occupantName?.trim() || null);
   const base = rawEmpId
     ? `REG-${rawEmpId}`
     : `REG-ROW-${(params.entry.rowIndex ?? params.entry.id.slice(0, 8)).toString()}`;
@@ -1250,8 +1271,8 @@ async function prepareOccupiedEntryForReleaseTx(params: {
       // Imported/register rows must still be releasable even when house is missing/invalid.
       // Create/reuse a deterministic placeholder household so the same queue release/inspection/termination flow runs.
       // (Queue allocations never take this path; they already have a live household.)
-      const rawHouseNo = entry.houseNo?.trim() || null;
-      const rawLocation = entry.location?.trim() || null;
+      const rawHouseNo = repairMojibakeText(entry.houseNo?.trim() || null);
+      const rawLocation = repairMojibakeText(entry.location?.trim() || null);
       const baseNo =
         rawHouseNo ||
         `IMP-ROW-${(entry.rowIndex ?? entry.id.slice(0, 8)).toString()}-${entry.id.slice(0, 6)}`;
@@ -1402,15 +1423,16 @@ async function prepareOccupiedEntryForReleaseTx(params: {
         status: "allocated",
         recommendedHouseId: householdId,
         reason:
-          note?.trim() || "Prepared from Occupied Houses register for release",
+          repairMojibakeText(note?.trim()) ||
+          "Prepared from Occupied Houses register for release",
         decidedBy: userId,
         decidedAt: new Date(),
         familyMale: entry.familyMale,
         familyFemale: entry.familyFemale,
         familyTotal: entry.familyTotal,
-        dependentsText: entry.dependents,
-        unauthorizedActivities: entry.unauthorizedActivity,
-        remarks: entry.remark,
+        dependentsText: repairMojibakeText(entry.dependents),
+        unauthorizedActivities: repairMojibakeText(entry.unauthorizedActivity),
+        remarks: repairMojibakeText(entry.remark),
       },
       select: { id: true },
     });

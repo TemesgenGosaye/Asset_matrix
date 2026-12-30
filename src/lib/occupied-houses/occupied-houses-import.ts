@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { AUDIT_ACTIONS, AUDIT_ENTITIES, createAuditLog } from "@/lib/audit-log";
 import { BadRequestError, NotFoundError } from "@/lib/api-route";
+import { repairMojibakeText } from "./mojibake";
 import { parseOccupiedHousesWorkbook } from "./occupied-houses-parse";
 import type {
   ParsedRegisterWorkbook,
@@ -32,7 +33,10 @@ export interface RegisterImportCommitResult {
 }
 
 function normKey(value: string | null | undefined): string {
-  return (value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  return (repairMojibakeText(value) ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 }
 
 async function buildLookupMaps(organizationId: string) {
@@ -49,8 +53,9 @@ async function buildLookupMaps(organizationId: string) {
 
   const employeeByEmpId = new Map<string, string>();
   for (const emp of employees) {
-    if (emp.employeeNumber) {
-      employeeByEmpId.set(emp.employeeNumber.trim(), emp.id);
+    const employeeNumber = repairMojibakeText(emp.employeeNumber);
+    if (employeeNumber) {
+      employeeByEmpId.set(employeeNumber.trim(), emp.id);
     }
   }
 
@@ -157,7 +162,7 @@ export async function commitHouseRegisterImport(params: {
       const batch = await tx.occupiedHouseImportBatch.create({
         data: {
           organizationId,
-          fileName: fileName.slice(0, 255),
+          fileName: (repairMojibakeText(fileName) ?? fileName).slice(0, 255),
           uploadedBy: userId,
           rowCount: newRows.length,
           status: "COMMITTED",
@@ -176,10 +181,12 @@ export async function commitHouseRegisterImport(params: {
         const chunk = newRows.slice(i, i + CHUNK_SIZE);
         await tx.occupiedHouseEntry.createMany({
           data: chunk.map((row) => {
-            const effectiveLocation =
-              row.location && locationOverrides?.[row.location]
-                ? locationOverrides[row.location]!
-                : row.location;
+            const override = row.location
+              ? locationOverrides?.[row.location]
+              : undefined;
+            const effectiveLocation = override
+              ? (repairMojibakeText(override) ?? override)
+              : row.location;
             const employeeId = row.empId
               ? (employeeByEmpId.get(row.empId) ?? null)
               : null;

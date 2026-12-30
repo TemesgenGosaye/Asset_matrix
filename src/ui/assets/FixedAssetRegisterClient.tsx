@@ -120,12 +120,12 @@ interface Metrics {
 }
 
 function formatDate(value?: string | Date | null): string {
-  if (!value) return "â€”";
+  if (!value) return "—";
   if (typeof value === "string" && Number.isNaN(new Date(value).getTime())) {
     return value;
   }
   const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return "â€”";
+  if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
@@ -138,7 +138,7 @@ function displayCanonicalValue(
   key: CanonicalAssetColumnKey | OptionalAssetColumnKey,
 ): string {
   const value = getCanonicalAssetValue(asset, key);
-  if (value === null || value === undefined || value === "") return "â€”";
+  if (value === null || value === undefined || value === "") return "—";
   if (key === "reviewDate1" || key === "reviewDate2") {
     return formatDate(value as string | Date | null);
   }
@@ -174,7 +174,7 @@ function ConditionBadge({
           style={{ backgroundColor: swatch }}
         />
       )}
-      {value || "â€”"}
+      {value || "—"}
     </Badge>
   );
 }
@@ -806,7 +806,7 @@ export default function FixedAssetRegisterClient({
   };
 
   const deleteAsset = useCallback(async (item: RegisterAsset) => {
-    if (!window.confirm(`Permanently delete â€œ${item.assetname}â€?`)) return;
+    if (!window.confirm(`Permanently delete “${item.assetname}”?`)) return;
     const response = await fetch("/api/asset/deleteAsset", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -958,10 +958,10 @@ export default function FixedAssetRegisterClient({
     for (const item of data.items) {
       const key =
         urlState.groupBy === "categoryCode"
-          ? item.categoryCode || "â€”"
+          ? item.categoryCode || "—"
           : urlState.groupBy === "condition1"
-            ? item.condition1 || "â€”"
-            : item.sourceDepartment || item.department?.name || "â€”";
+            ? item.condition1 || "—"
+            : item.sourceDepartment || item.department?.name || "—";
       groups.set(key, [...(groups.get(key) ?? []), item]);
     }
     return [...groups.entries()].map(([key, items]) => ({ key, items }));
@@ -1266,7 +1266,7 @@ export default function FixedAssetRegisterClient({
             </label>
             <Input
               value={urlState.search}
-              placeholder="Description, Property No, Finance Noâ€¦"
+              placeholder="Description, Property No, Finance No…"
               onChange={(event) =>
                 update({ search: event.target.value, page: "1" })
               }
@@ -1524,7 +1524,7 @@ export default function FixedAssetRegisterClient({
       )}
 
       {notice && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2 text-sm text-emerald-700 ">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2 text-sm text-emerald-700">
           {notice}
         </div>
       )}
@@ -1988,7 +1988,7 @@ export default function FixedAssetRegisterClient({
 
       <div className="flex items-center justify-between">
         <span className="text-muted-foreground text-sm">
-          Page {data.page} of {Math.max(data.pageCount, 1)} Â·{" "}
+          Page {data.page} of {Math.max(data.pageCount, 1)} ·{" "}
           {data.total.toLocaleString()} rows
         </span>
         <div className="flex gap-2">
