@@ -237,7 +237,7 @@
     color-scheme: dark;
   }
 
-  /* SIDEBAR rail */
+  /* SIDEBAR rail — deep MSF forest-emerald surface */
   aside.app-chrome {
     --color-chrome: var(--sidebar-bg);
     --color-chrome-foreground: var(--sidebar-text);
@@ -245,10 +245,10 @@
     --color-chrome-border: var(--sidebar-divider);
     --color-chrome-hover: var(--sidebar-hover-bg);
     background-color: var(--sidebar-bg);
-    background-image: none;
+    background-image: linear-gradient(180deg, #0d3a28 0%, #092a1d 100%);
     border-color: var(--sidebar-divider);
     color: var(--sidebar-text);
-    color-scheme: light;
+    color-scheme: dark;
     font-family: var(--font-family-sans);
     font-feature-settings: "cv11", "ss01";
     letter-spacing: -0.006em;
@@ -273,9 +273,9 @@
     border-radius: var(--shell-radius-pill);
   }
 
-  /* Active navigation indicator: a crisp brand-blue bar plus hairline edge. */
+  /* Active navigation indicator: a crisp emerald bar plus hairline edge. */
   .sidebar-nav-item[data-active="true"] {
-    box-shadow: inset 0 0 0 1px rgb(29 78 216 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(52 211 153 / 0.22);
   }
 
   .sidebar-nav-item[data-active="true"]::before {
@@ -364,14 +364,14 @@
     --nav-chip-bg: #ffffff;
     --nav-chip-text: #2563eb;
 
-    --sidebar-bg: #f8fafc;
-    --sidebar-text: #1e293b;
-    --sidebar-icon: #475569;
-    --sidebar-hover-bg: #eef2f7;
-    --sidebar-active-bg: #e8f0fe;
-    --sidebar-active-text: #1d4ed8;
-    --sidebar-divider: #e2e8f0;
-    --sidebar-scroll-thumb: #cbd5e1;
+    --sidebar-bg: #0c3525;
+    --sidebar-text: #eaf4ee;
+    --sidebar-icon: #9ec0ae;
+    --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+    --sidebar-active-bg: rgba(52, 211, 153, 0.16);
+    --sidebar-active-text: #6ee7b7;
+    --sidebar-divider: rgba(255, 255, 255, 0.1);
+    --sidebar-scroll-thumb: rgba(255, 255, 255, 0.18);
 
     --content-bg: #ffffff;
     --shell-accent: #2563eb;
