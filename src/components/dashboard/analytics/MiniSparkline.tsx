@@ -45,7 +45,7 @@ export default function MiniSparkline({
         x2="100"
         y2="27.5"
         stroke="currentColor"
-        strokeOpacity="0.15"
+        strokeOpacity="0.18"
         strokeWidth="1"
         vectorEffect="non-scaling-stroke"
       />
@@ -56,9 +56,9 @@ export default function MiniSparkline({
           y={bar.y}
           width={bar.width}
           height={bar.height}
-          rx="1.4"
+          rx="1.2"
           fill="currentColor"
-          fillOpacity={bar.last ? 1 : 0.45}
+          fillOpacity={bar.last ? 1 : 0.4}
         />
       ))}
     </svg>

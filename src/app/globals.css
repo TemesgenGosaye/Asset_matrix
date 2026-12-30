@@ -117,26 +117,30 @@
   }
 
   .metric-card {
-    padding: 0.625rem 0.75rem;
-    border: 1px solid hsl(var(--border) / 0.85);
+    padding: 0.625rem 0.75rem 0.625rem 0.875rem;
+    border: 1px solid hsl(var(--border) / 0.8);
     border-radius: calc(var(--radius) - 2px);
     background-color: hsl(var(--card));
-    box-shadow: var(--shadow-sm);
+    background-image: linear-gradient(
+      to bottom,
+      hsl(var(--card)),
+      hsl(var(--muted) / 0.18)
+    );
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
     transition:
       border-color 150ms ease,
-      background-color 150ms ease,
-      box-shadow 150ms ease;
+      box-shadow 150ms ease,
+      transform 150ms ease;
   }
 
   .detail-card:hover,
   .form-card:hover,
   .metric-card:hover {
-    border-color: hsl(var(--primary) / 0.35);
+    border-color: hsl(var(--primary) / 0.4);
   }
 
   .metric-card:hover {
-    background-color: hsl(var(--muted) / 0.25);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 16px -6px rgb(15 23 42 / 0.12);
   }
 
   .scroll-shadow {
