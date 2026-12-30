@@ -237,8 +237,9 @@
     color-scheme: dark;
   }
 
-  /* SIDEBAR rail — deep MSF forest-emerald surface */
-  aside.app-chrome {
+  /* SIDEBAR rail — deep MSF forest-emerald surface (shared by live Preview) */
+  aside.app-chrome,
+  .sidebar-surface {
     --color-chrome: var(--sidebar-bg);
     --color-chrome-foreground: var(--sidebar-text);
     --color-chrome-muted: var(--sidebar-icon);

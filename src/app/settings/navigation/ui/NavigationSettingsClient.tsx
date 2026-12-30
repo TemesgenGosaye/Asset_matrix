@@ -447,7 +447,7 @@ function DefaultStateBadge({ on }: { on: boolean }) {
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
         on
-          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 "
+          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600"
           : "border-muted-foreground/20 bg-muted text-muted-foreground",
       )}
     >
@@ -790,9 +790,12 @@ function SidebarPreview({
   );
 
   return (
-    <div className="app-chrome overflow-hidden rounded-xl border shadow-sm">
+    <div className="app-chrome sidebar-surface overflow-hidden rounded-xl border shadow-sm">
       <div className="border-chrome-border flex items-center gap-2 border-b px-3 py-2.5">
-        <Eye className="text-primary h-4 w-4" aria-hidden="true" />
+        <Eye
+          className="h-4 w-4 text-[var(--sidebar-active-text)]"
+          aria-hidden="true"
+        />
         <p className="text-chrome-foreground text-xs font-semibold tracking-wide uppercase">
           Preview
         </p>
@@ -865,11 +868,12 @@ function PreviewLink({
     <span
       aria-hidden="true"
       className={cn(
-        "flex items-center gap-2 rounded-md px-2 py-1 text-xs",
+        "sidebar-nav-item relative flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs",
         active
-          ? "bg-primary text-primary-foreground font-medium"
+          ? "bg-[var(--sidebar-active-bg)] font-medium text-[var(--sidebar-active-text)]"
           : "text-chrome-muted",
       )}
+      data-active={active ? "true" : undefined}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" />
       <span className="truncate">{label}</span>

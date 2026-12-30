@@ -37,7 +37,7 @@ interface SidebarProps {
 }
 
 const NAV_ITEM_BASE =
-  "sidebar-nav-item group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-normal transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--shell-accent)]";
+  "sidebar-nav-item group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-normal transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sidebar-active-text)]";
 const NAV_ITEM_ACTIVE =
   "bg-[var(--sidebar-active-bg)] font-medium text-[var(--sidebar-active-text)]";
 const NAV_ITEM_IDLE =
