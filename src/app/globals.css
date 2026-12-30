@@ -260,13 +260,17 @@
     border-radius: var(--shell-radius-pill);
   }
 
-  /* Active navigation indicator: a slim brand-blue bar at the leading edge. */
+  /* Active navigation indicator: a crisp brand-blue bar plus hairline edge. */
+  .sidebar-nav-item[data-active="true"] {
+    box-shadow: inset 0 0 0 1px rgb(29 78 216 / 0.1);
+  }
+
   .sidebar-nav-item[data-active="true"]::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 8px;
-    bottom: 8px;
+    top: 6px;
+    bottom: 6px;
     width: 3px;
     border-radius: 0 var(--shell-radius-pill) var(--shell-radius-pill) 0;
     background: var(--sidebar-active-text);

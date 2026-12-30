@@ -36,6 +36,13 @@ interface SidebarProps {
   isAdmin?: boolean;
 }
 
+const NAV_ITEM_BASE =
+  "sidebar-nav-item group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[13.5px] font-normal transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--shell-accent)]";
+const NAV_ITEM_ACTIVE =
+  "bg-[var(--sidebar-active-bg)] font-medium text-[var(--sidebar-active-text)]";
+const NAV_ITEM_IDLE =
+  "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground";
+
 const Sidebar = React.memo(function Sidebar({
   collapsed,
   onCollapsedChange,
@@ -115,11 +122,9 @@ const Sidebar = React.memo(function Sidebar({
     const active = activeMap.get(item.key);
     const label = labelFor(item);
     const linkClasses = cn(
-      "sidebar-nav-item group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
+      NAV_ITEM_BASE,
       collapsed && "justify-center px-2",
-      active
-        ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)] font-medium"
-        : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
+      active ? NAV_ITEM_ACTIVE : NAV_ITEM_IDLE,
     );
     const content = (
       <Link
@@ -127,8 +132,18 @@ const Sidebar = React.memo(function Sidebar({
         className={linkClasses}
         data-active={active ? "true" : undefined}
       >
-        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-        {!collapsed && <span className="truncate">{label}</span>}
+        <Icon
+          className={cn(
+            "h-[17px] w-[17px] shrink-0 transition-colors duration-150",
+            active
+              ? "text-[var(--sidebar-active-text)]"
+              : "text-[var(--sidebar-icon)] group-hover:text-[var(--sidebar-text)]",
+          )}
+          aria-hidden="true"
+        />
+        {!collapsed && (
+          <span className="truncate tracking-[-0.01em]">{label}</span>
+        )}
       </Link>
     );
 
@@ -168,16 +183,20 @@ const Sidebar = React.memo(function Sidebar({
                       setExpanded((prev) => new Set(prev).add(item.key));
                     }}
                     className={cn(
-                      "sidebar-nav-item group relative flex h-10 w-full items-center justify-center rounded px-2 text-sm font-normal transition-colors duration-150",
-                      active
-                        ? "bg-[var(--sidebar-active-bg)] font-medium text-[var(--sidebar-active-text)]"
-                        : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
+                      NAV_ITEM_BASE,
+                      "justify-center px-2",
+                      active ? NAV_ITEM_ACTIVE : NAV_ITEM_IDLE,
                     )}
                     data-active={active ? "true" : undefined}
                     aria-label={label}
                   >
                     <Icon
-                      className="h-[18px] w-[18px] shrink-0"
+                      className={cn(
+                        "h-[17px] w-[17px] shrink-0 transition-colors duration-150",
+                        active
+                          ? "text-[var(--sidebar-active-text)]"
+                          : "text-[var(--sidebar-icon)] group-hover:text-[var(--sidebar-text)]",
+                      )}
                       aria-hidden="true"
                     />
                   </button>
@@ -197,26 +216,33 @@ const Sidebar = React.memo(function Sidebar({
             >
               <CollapsibleTrigger
                 className={cn(
-                  "sidebar-nav-item group relative flex h-10 w-full items-center gap-3 rounded px-4 text-sm font-normal transition-colors duration-150",
+                  NAV_ITEM_BASE,
                   active
                     ? "font-medium text-[var(--sidebar-active-text)]"
-                    : "text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground",
+                    : NAV_ITEM_IDLE,
                 )}
                 data-active={active ? "true" : undefined}
               >
                 <Icon
-                  className="h-[18px] w-[18px] shrink-0"
+                  className={cn(
+                    "h-[17px] w-[17px] shrink-0 transition-colors duration-150",
+                    active
+                      ? "text-[var(--sidebar-active-text)]"
+                      : "text-[var(--sidebar-icon)] group-hover:text-[var(--sidebar-text)]",
+                  )}
                   aria-hidden="true"
                 />
-                <span className="flex-1 truncate text-left">{label}</span>
+                <span className="flex-1 truncate text-left tracking-[-0.01em]">
+                  {label}
+                </span>
                 <ChevronDown
                   className={cn(
-                    "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+                    "h-3.5 w-3.5 shrink-0 text-[var(--sidebar-icon)] transition-transform duration-200 motion-reduce:transition-none",
                     !open && "-rotate-90",
                   )}
                 />
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-0.5 space-y-0.5">
+              <CollapsibleContent className="mt-0.5 ml-3.5 space-y-0.5 border-l border-[var(--sidebar-divider)] pl-2">
                 {item.children.map((child) => renderLeaf(child))}
               </CollapsibleContent>
             </Collapsible>
@@ -232,14 +258,14 @@ const Sidebar = React.memo(function Sidebar({
       role="navigation"
       aria-label="Main navigation"
       className={cn(
-        "app-chrome sticky top-0 hidden h-[calc(100vh-var(--header-h))] self-start shadow-sm transition-[width] duration-300 ease-in-out lg:flex lg:flex-col",
+        "app-chrome sticky top-0 hidden h-[calc(100vh-var(--header-h))] self-start transition-[width] duration-300 ease-in-out motion-reduce:transition-none lg:flex lg:flex-col",
         "border-r",
         collapsed ? "w-16" : "w-64",
       )}
     >
       <div
         className={cn(
-          "flex shrink-0 items-center border-b border-[var(--sidebar-divider)] px-2 py-2",
+          "flex shrink-0 items-center border-b border-[var(--sidebar-divider)] px-2.5 py-2",
           collapsed ? "justify-center" : "justify-end",
         )}
       >
@@ -254,7 +280,7 @@ const Sidebar = React.memo(function Sidebar({
                   ? t("chrome.expandSidebar")
                   : t("chrome.collapseSidebar")
               }
-              className="h-8 w-8 rounded-md text-[var(--sidebar-icon)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-text)]"
+              className="h-8 w-8 rounded-lg text-[var(--sidebar-icon)] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-text)]"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -272,28 +298,34 @@ const Sidebar = React.memo(function Sidebar({
       </div>
 
       {!collapsed && (
-        <div className="[&_input]:border-chrome-border [&_input]:bg-chrome-hover/60 [&_input]:text-chrome-foreground [&_input]:placeholder:text-chrome-muted [&_input]:focus-visible:ring-ring [&_svg]:text-chrome-muted border-b border-[var(--sidebar-divider)] px-3 py-2">
+        <div className="[&_input]:border-chrome-border [&_input]:bg-chrome-hover/60 [&_input]:text-chrome-foreground [&_input]:placeholder:text-chrome-muted [&_input]:focus-visible:ring-ring [&_svg]:text-chrome-muted border-b border-[var(--sidebar-divider)] px-3 py-2.5 [&_input]:rounded-lg">
           <SearchTypeahead />
         </div>
       )}
 
       <div className="sidebar-scroll flex-1 overflow-y-auto px-2 py-2">
-        {filteredSections.map((section) => {
+        {filteredSections.map((section, index) => {
           const hasActiveChild = section.items.some((item) => {
             if (activeMap.get(item.key)) return true;
             return item.children?.some((child) => activeMap.get(child.key));
           });
+          const sectionClasses = cn(
+            "mb-1",
+            index > 0 && "mt-1 border-t border-[var(--sidebar-divider)] pt-3",
+          );
+          const headingClasses =
+            "group flex w-full items-center justify-between px-3 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748b] transition-colors duration-150 hover:text-[var(--sidebar-text)]";
 
           if (section.collapsible && !collapsed) {
             return (
               <Collapsible
                 key={section.key}
                 defaultOpen={hasActiveChild}
-                className="mb-2"
+                className={sectionClasses}
               >
-                <CollapsibleTrigger className="group text-chrome-muted hover:text-chrome-foreground flex w-full items-center justify-between px-4 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors">
+                <CollapsibleTrigger className={headingClasses}>
                   {section.titleKey ? t(section.titleKey) : section.title}
-                  <ChevronDown className="text-chrome-muted h-3.5 w-3.5 transition-transform duration-200 group-data-[state=closed]:-rotate-90" />
+                  <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-data-[state=closed]:-rotate-90 motion-reduce:transition-none" />
                 </CollapsibleTrigger>
                 <CollapsibleContent>{renderItems(section)}</CollapsibleContent>
               </Collapsible>
@@ -301,9 +333,9 @@ const Sidebar = React.memo(function Sidebar({
           }
 
           return (
-            <div key={section.key} className="mb-2">
+            <div key={section.key} className={sectionClasses}>
               {!collapsed && (
-                <p className="text-chrome-muted px-4 py-1.5 text-xs font-semibold tracking-wider uppercase">
+                <p className={cn(headingClasses, "cursor-default")}>
                   {section.titleKey ? t(section.titleKey) : section.title}
                 </p>
               )}
