@@ -312,7 +312,7 @@ const Navigation = React.memo(function Navigation({
   }, []);
 
   return (
-    <nav className="app-chrome sticky top-0 z-50 border-b shadow-none">
+    <nav className="app-chrome sticky top-0 z-50 border-b backdrop-blur-md">
       <div className="flex h-[var(--header-h)] min-h-[var(--header-h)] items-center">
         <div
           className={cn(
@@ -346,7 +346,7 @@ const Navigation = React.memo(function Navigation({
               <span className="truncate text-base font-bold tracking-tight text-[var(--nav-text)] md:text-lg">
                 መተሐራ ስኳር ፋብሪካ
               </span>
-              <span className="hidden items-center rounded-[var(--shell-radius-pill)] bg-[var(--nav-search-bg)] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[var(--nav-text)] sm:inline-flex">
+              <span className="hidden items-center rounded-[var(--shell-radius-pill)] bg-[var(--nav-search-bg)] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[var(--nav-text)] ring-1 ring-[var(--nav-search-border)] ring-inset sm:inline-flex">
                 የንብረት እና የቤት ፖርታል
               </span>
             </Link>
@@ -362,8 +362,8 @@ const Navigation = React.memo(function Navigation({
               <span className="flex-1 text-left text-[var(--nav-muted)]">
                 Search...
               </span>
-              <kbd className="pointer-events-none hidden h-5 items-center gap-1 rounded-[var(--shell-radius-sm)] border-0 bg-[var(--nav-chip-bg)] px-1.5 font-mono text-xs font-medium text-[var(--nav-chip-text)] select-none sm:flex">
-                <span className="text-xs">⌘</span>K
+              <kbd className="pointer-events-none hidden h-5 items-center gap-1 rounded-[var(--shell-radius-sm)] bg-[var(--nav-chip-bg)] px-1.5 font-mono text-[11px] font-medium text-[var(--nav-chip-text)] ring-1 ring-[var(--nav-search-border)] select-none ring-inset sm:flex">
+                <span className="text-[11px]">⌘</span>K
               </kbd>
             </Button>
             <Button
