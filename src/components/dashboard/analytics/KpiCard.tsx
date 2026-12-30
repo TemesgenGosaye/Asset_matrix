@@ -1,7 +1,4 @@
-import Link from "next/link";
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   Building2,
   CircleCheck,
   ClipboardCheck,
@@ -9,13 +6,13 @@ import {
   House,
   Inbox,
   LogOut,
-  Minus,
   UserCheck,
   Users,
   UserX,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import MetricCard, { type MetricCardVariant } from "@/components/MetricCard";
 import type { HouseAnalyticsKpi } from "@/lib/house-analytics/contract";
 import { cn } from "@/lib/utils";
 import MiniSparkline from "./MiniSparkline";
@@ -35,93 +32,12 @@ const icons: Record<string, LucideIcon> = {
   "total-employees": Users,
 };
 
-const tones: Record<
-  HouseAnalyticsKpi["variant"],
-  { accent: string; iconText: string }
-> = {
-  brass: {
-    accent: "before:bg-amber-500",
-    iconText: "text-amber-700 ",
-  },
-  navy: {
-    accent: "before:bg-sky-500",
-    iconText: "text-sky-700 ",
-  },
-  warning: {
-    accent: "before:bg-amber-500",
-    iconText: "text-amber-700 ",
-  },
-  destructive: {
-    accent: "before:bg-rose-500",
-    iconText: "text-rose-700 ",
-  },
-  success: {
-    accent: "before:bg-emerald-500",
-    iconText: "text-emerald-700 ",
-  },
-};
-
-interface CardTheme {
-  surface: string;
-  border: string;
-  hover: string;
-  accent: string;
-  icon: string;
-  iconText: string;
-  label: string;
-}
-
-const cardThemes: Record<string, CardTheme> = {
-  "total-houses": {
-    surface: "bg-card",
-    border: "border-border/70",
-    hover:
-      "hover:border-sky-400/60 hover:bg-sky-50/60 ",
-    accent: "before:bg-sky-500",
-    icon: "border-sky-200 bg-sky-50  ",
-    iconText: "text-sky-700 ",
-    label: "text-muted-foreground",
-  },
-  requests: {
-    surface: "bg-card",
-    border: "border-border/70",
-    hover:
-      "hover:border-cyan-400/60 hover:bg-cyan-50/60 ",
-    accent: "before:bg-cyan-500",
-    icon: "border-cyan-200 bg-cyan-50  ",
-    iconText: "text-cyan-700 ",
-    label: "text-muted-foreground",
-  },
-  "allocated-month": {
-    surface: "bg-card",
-    border: "border-border/70",
-    hover:
-      "hover:border-emerald-400/60 hover:bg-emerald-50/60 ",
-    accent: "before:bg-emerald-500",
-    icon: "border-emerald-200 bg-emerald-50  ",
-    iconText: "text-emerald-700 ",
-    label: "text-muted-foreground",
-  },
-  "released-month": {
-    surface: "bg-card",
-    border: "border-border/70",
-    hover:
-      "hover:border-rose-400/60 hover:bg-rose-50/60 ",
-    accent: "before:bg-rose-500",
-    icon: "border-rose-200 bg-rose-50  ",
-    iconText: "text-rose-700 ",
-    label: "text-muted-foreground",
-  },
-  "total-employees": {
-    surface: "bg-card",
-    border: "border-border/70",
-    hover:
-      "hover:border-indigo-400/60 hover:bg-indigo-50/60 ",
-    accent: "before:bg-indigo-500",
-    icon: "border-indigo-200 bg-indigo-50  ",
-    iconText: "text-indigo-700 ",
-    label: "text-muted-foreground",
-  },
+const variantMap: Record<HouseAnalyticsKpi["variant"], MetricCardVariant> = {
+  brass: "brass",
+  navy: "info",
+  warning: "warning",
+  destructive: "destructive",
+  success: "success",
 };
 
 interface KpiCardProps {
@@ -138,101 +54,47 @@ export default function KpiCard({
   onRelease,
 }: KpiCardProps) {
   const Icon = icons[kpi.id] ?? Building2;
-  const variantTone = tones[kpi.variant];
-  const theme = cardThemes[kpi.id] ?? {
-    surface: "bg-card",
-    border: "border-border/70",
-    hover: "hover:border-primary/50 hover:bg-accent/50",
-    accent: variantTone.accent,
-    icon: "border-border bg-muted/50",
-    iconText: variantTone.iconText,
-    label: "text-muted-foreground",
-  };
-  const trend = kpi.trend;
-  const hasTrend = typeof trend === "number" && Number.isFinite(trend);
-  const value = trend ?? 0;
-  const positive = kpi.positiveIsGood ? value >= 0 : value <= 0;
-  const TrendIcon =
-    value > 0 ? ArrowUpRight : value < 0 ? ArrowDownRight : Minus;
+  const hasTrend = typeof kpi.trend === "number" && Number.isFinite(kpi.trend);
+  const trendValue = kpi.trend ?? 0;
+  const positive = kpi.positiveIsGood ? trendValue >= 0 : trendValue <= 0;
   const displayValue =
     kpi.unit === "percent"
       ? `${kpi.value.toLocaleString()}%`
       : kpi.value.toLocaleString();
 
   return (
-    <Link
+    <MetricCard
       href={kpi.href}
-      title={kpi.hint}
-      aria-label={`${kpi.label}: ${displayValue}`}
-      data-featured={featured ? "true" : undefined}
+      title={kpi.label}
+      value={displayValue}
+      icon={Icon}
+      variant={variantMap[kpi.variant]}
+      featured={featured}
+      titleAttr={kpi.hint}
+      ariaLabel={`${kpi.label}: ${displayValue}`}
       onPointerEnter={onSpotlight}
       onFocus={onSpotlight}
       onBlur={onRelease}
-      className={cn(
-        "kpi-card group relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-[var(--shadow-sm)] transition-all duration-200",
-        theme.surface,
-        theme.border,
-        "before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:content-['']",
-        theme.accent,
-        "hover:-translate-y-0.5",
-        theme.hover,
-        featured &&
-          "border-primary/40 ring-primary/40 -translate-y-0.5 shadow-lg ring-1",
-        "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-      )}
-    >
-      <div className="relative flex items-start justify-between gap-2">
-        <p
+      trend={
+        hasTrend
+          ? {
+              value: Number(trendValue.toFixed(0)),
+              positiveIsGood: kpi.positiveIsGood,
+              suffix: "%",
+            }
+          : undefined
+      }
+      badge={!hasTrend ? "Baseline" : undefined}
+      footer={
+        <MiniSparkline
+          values={kpi.sparkline}
+          positive={positive}
           className={cn(
-            "text-muted-foreground line-clamp-1 text-[10px] font-semibold tracking-[0.14em] uppercase",
-            theme.label,
+            "h-3.5 w-full",
+            positive ? "text-emerald-600" : "text-rose-600",
           )}
-        >
-          {kpi.label}
-        </p>
-        <span
-          className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105",
-            theme.icon,
-          )}
-        >
-          <Icon className={cn("h-4 w-4", theme.iconText)} />
-        </span>
-      </div>
-
-      <div className="relative mt-1.5 flex items-end justify-between gap-2">
-        <span className="text-foreground text-[1.7rem] leading-none font-semibold tracking-tight tabular-nums xl:text-xl 2xl:text-[2rem]">
-          {displayValue}
-        </span>
-        {hasTrend ? (
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-semibold tabular-nums",
-              value === 0
-                ? "bg-muted text-muted-foreground"
-                : positive
-                  ? "bg-emerald-500/10 text-emerald-700  "
-                  : "bg-destructive/10 text-destructive  ",
-            )}
-          >
-            <TrendIcon className="h-3 w-3" />
-            {Math.abs(value).toFixed(0)}%
-          </span>
-        ) : (
-          <span className="text-muted-foreground bg-muted/70 rounded-lg px-2 py-1 text-[10px] font-medium">
-            Baseline
-          </span>
-        )}
-      </div>
-
-      <MiniSparkline
-        values={kpi.sparkline}
-        positive={positive}
-        className={cn(
-          "relative mt-2.5 h-4 w-full xl:h-3",
-          positive ? "text-emerald-600" : "text-destructive",
-        )}
-      />
-    </Link>
+        />
+      }
+    />
   );
 }

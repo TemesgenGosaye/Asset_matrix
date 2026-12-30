@@ -14,6 +14,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import MetricCard from "@/components/MetricCard";
 import {
   AlertTriangle,
   ArrowDown,
@@ -654,111 +655,49 @@ export default function RentersTable({
 
   return (
     <div className="space-y-4">
-      {/* ---- Summary cards, from real aggregates.
-             Same compact metric-card style used across the portal: uppercase
-             label, tinted ringed icon tile, tabular-nums value. ---- */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Total Renters
-            </span>
-            <span className="bg-primary/10 text-primary ring-primary/15 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1">
-              <Users className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums">
-            {summary.totalRenters}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            {summary.totalRenters - summary.archivedRenters} live ·{" "}
-            {summary.archivedRenters} archived
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Active Leases
-            </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 ">
-              <FileSignature className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 tabular-nums ">
-            {summary.activeLeases}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            {summary.completedLeases} completed · {summary.terminatedLeases}{" "}
-            terminated
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Total Collected
-            </span>
-            <span className="bg-brass-500/10 text-brass-600 ring-brass-500/30  flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1">
-              <Banknote className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums">
-            {formatEtbNumber(summary.totalCollected)}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            ETB received against live leases
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Total Outstanding
-            </span>
-            <span
-              className={
-                hasOutstanding
-                  ? "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20 "
-                  : "bg-muted text-muted-foreground ring-border flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1"
-              }
-            >
-              <HandCoins className="h-4 w-4" />
-            </span>
-          </div>
-          <div
-            className={
-              hasOutstanding
-                ? "mt-2 text-2xl font-bold text-amber-600 tabular-nums "
-                : "mt-2 text-2xl font-bold tabular-nums"
-            }
-          >
-            {formatEtbNumber(summary.totalOutstanding)}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            {hasOutstanding
+      {/* ---- Summary cards, from real aggregates. ---- */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+        <MetricCard
+          title="Total Renters"
+          value={summary.totalRenters}
+          icon={Users}
+          variant="navy"
+          subtitle={`${summary.totalRenters - summary.archivedRenters} live · ${summary.archivedRenters} archived`}
+        />
+        <MetricCard
+          title="Active Leases"
+          value={summary.activeLeases}
+          icon={FileSignature}
+          variant="success"
+          valueClassName="text-emerald-600"
+          subtitle={`${summary.completedLeases} completed · ${summary.terminatedLeases} terminated`}
+        />
+        <MetricCard
+          title="Total Collected"
+          value={formatEtbNumber(summary.totalCollected)}
+          icon={Banknote}
+          variant="brass"
+          subtitle="ETB received against live leases"
+        />
+        <MetricCard
+          title="Total Outstanding"
+          value={formatEtbNumber(summary.totalOutstanding)}
+          icon={HandCoins}
+          variant={hasOutstanding ? "warning" : "default"}
+          valueClassName={hasOutstanding ? "text-amber-600" : undefined}
+          subtitle={
+            hasOutstanding
               ? "ETB invoiced and not yet received"
-              : "Nothing outstanding across live leases"}
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Contract Value
-            </span>
-            <span className="bg-muted text-muted-foreground ring-border flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1">
-              <ScrollText className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums">
-            {formatEtbNumber(summary.totalContractValue)}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            {formatEtbNumber(summary.totalCollected)} collected of{" "}
-            {formatEtbNumber(summary.totalContractValue)}
-          </p>
-        </div>
+              : "Nothing outstanding across live leases"
+          }
+        />
+        <MetricCard
+          title="Contract Value"
+          value={formatEtbNumber(summary.totalContractValue)}
+          icon={ScrollText}
+          variant="default"
+          subtitle={`${formatEtbNumber(summary.totalCollected)} collected of ${formatEtbNumber(summary.totalContractValue)}`}
+        />
       </div>
 
       <div role="status" aria-live="polite" className="sr-only">

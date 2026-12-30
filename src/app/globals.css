@@ -117,17 +117,26 @@
   }
 
   .metric-card {
-    padding: 0.75rem 1rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid hsl(var(--border) / 0.85);
+    border-radius: calc(var(--radius) - 2px);
+    background-color: hsl(var(--card));
+    box-shadow: var(--shadow-sm);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
   }
 
   .detail-card:hover,
   .form-card:hover,
   .metric-card:hover {
-    border-color: hsl(var(--primary) / 0.4);
+    border-color: hsl(var(--primary) / 0.35);
   }
 
   .metric-card:hover {
-    box-shadow: 0 6px 16px rgb(15 23 42 / 0.1);
+    background-color: hsl(var(--muted) / 0.25);
+    box-shadow: var(--shadow-md);
   }
 
   .scroll-shadow {
@@ -1884,28 +1893,6 @@ html[data-android-app="1"] [data-login-page] .android-login-card > footer {
 
 .kpi-card {
   isolation: isolate;
-}
-
-.kpi-card::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(
-    circle at 100% 0%,
-    hsl(var(--foreground) / 0.07),
-    transparent 45%
-  );
-  content: "";
-  pointer-events: none;
-  transition: background 300ms ease;
-}
-
-.kpi-card[data-featured="true"]::after {
-  background: radial-gradient(
-    circle at 100% 0%,
-    hsl(var(--primary) / 0.12),
-    transparent 55%
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {

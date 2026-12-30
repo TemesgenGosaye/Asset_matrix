@@ -259,8 +259,7 @@ function BlastBadge({ radius }: { radius: string }) {
     LOW: "bg-emerald-100 text-emerald-700  ",
     MEDIUM: "bg-blue-100 text-blue-700  ",
     HIGH: "bg-amber-100 text-amber-700  ",
-    CRITICAL:
-      "bg-rose-100 text-rose-700  ",
+    CRITICAL: "bg-rose-100 text-rose-700  ",
   };
   return (
     <Badge variant="outline" className={`gap-1 ${styles[radius] ?? ""}`}>
@@ -992,7 +991,7 @@ export default function EngineConfigClient() {
         drop the edits, so say so rather than letting the user discover it.
       */}
       {isDirty && state.publishGate.hasPublishableChanges && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800   ">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             The saved draft has changes waiting to be published, and you also
@@ -1456,28 +1455,28 @@ export default function EngineConfigClient() {
           </DialogHeader>
           {previewData && (
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
-                <div className="bg-muted/40 rounded-lg border p-3 text-center">
-                  <div className="text-2xl font-bold tabular-nums">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="metric-card text-center">
+                  <div className="text-xl leading-tight font-semibold tracking-tight tabular-nums">
                     {previewData.engineA.affectedCount}
                   </div>
-                  <div className="text-muted-foreground text-xs">
+                  <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
                     Rows affected
                   </div>
                 </div>
-                <div className="bg-muted/40 rounded-lg border p-3 text-center">
-                  <div className="text-2xl font-bold text-emerald-600 tabular-nums">
+                <div className="metric-card text-center">
+                  <div className="text-xl leading-tight font-semibold tracking-tight text-emerald-600 tabular-nums">
                     {previewData.engineA.newlyEligible}
                   </div>
-                  <div className="text-muted-foreground text-xs">
+                  <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
                     Newly eligible
                   </div>
                 </div>
-                <div className="bg-muted/40 rounded-lg border p-3 text-center">
-                  <div className="text-2xl font-bold text-rose-600 tabular-nums">
+                <div className="metric-card text-center">
+                  <div className="text-xl leading-tight font-semibold tracking-tight text-rose-600 tabular-nums">
                     {previewData.engineA.losesEligibility}
                   </div>
-                  <div className="text-muted-foreground text-xs">
+                  <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
                     Lose eligibility
                   </div>
                 </div>

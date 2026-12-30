@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import MetricCard from "@/components/MetricCard";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -881,87 +882,54 @@ export default function HouseQueueClient({
       </div>
 
       {/* ─── Metric Stat Cards ─── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Employees
-            </span>
-            <Users className="text-primary h-4 w-4" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{summary.total}</div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Active, in view
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Eligible
-            </span>
-            <Home className="h-4 w-4 text-purple-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-purple-600">
-            {summary.eligible}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Qualify for a house
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Ready
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600">
-            {summary.ready}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            House recommended
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Allocated
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-blue-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-blue-600">
-            {summary.allocated}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Live allocations
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              No House
-            </span>
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600">
-            {summary.noHouse}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Waiting for stock
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Not Eligible
-            </span>
-            <XCircle className="text-muted-foreground h-4 w-4" />
-          </div>
-          <div className="text-muted-foreground mt-2 text-2xl font-bold">
-            {summary.notEligible}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">Below policy</p>
-        </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+        <MetricCard
+          title="Employees"
+          value={summary.total}
+          icon={Users}
+          variant="navy"
+          subtitle="Active, in view"
+        />
+        <MetricCard
+          title="Eligible"
+          value={summary.eligible}
+          icon={Home}
+          variant="purple"
+          valueClassName="text-purple-600"
+          subtitle="Qualify for a house"
+        />
+        <MetricCard
+          title="Ready"
+          value={summary.ready}
+          icon={CheckCircle2}
+          variant="success"
+          valueClassName="text-emerald-600"
+          subtitle="House recommended"
+        />
+        <MetricCard
+          title="Allocated"
+          value={summary.allocated}
+          icon={CheckCircle2}
+          variant="info"
+          valueClassName="text-blue-600"
+          subtitle="Live allocations"
+        />
+        <MetricCard
+          title="No House"
+          value={summary.noHouse}
+          icon={AlertTriangle}
+          variant="warning"
+          valueClassName="text-amber-600"
+          subtitle="Waiting for stock"
+        />
+        <MetricCard
+          title="Not Eligible"
+          value={summary.notEligible}
+          icon={XCircle}
+          variant="default"
+          valueClassName="text-muted-foreground"
+          subtitle="Below policy"
+        />
       </div>
 
       {/* ─── Availability strip ─── */}

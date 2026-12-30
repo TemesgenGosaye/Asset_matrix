@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { notify } from "@/lib/feedback/notify";
+import MetricCard from "@/components/MetricCard";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -293,84 +294,43 @@ export default function ComplianceDashboard() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* Access Control Card */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium">
-              Access Control
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data.accessControl.totalUsers}
-            </div>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {data.accessControl.adminUsers} admin{" "}
-              {data.accessControl.adminUsers === 1 ? "user" : "users"} /{" "}
-              {data.accessControl.regularUsers} regular
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Audit Coverage Card */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium">
-              Audit Coverage
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data.auditCoverage.coveragePercent}%
-            </div>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {data.auditCoverage.auditedEntities} of{" "}
-              {data.auditCoverage.totalEntities} entities audited (90d)
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Data Retention Card */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium">
-              Data Retention
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data.dataRetention.gdprConfigured ? (
-                <Badge variant="default">Configured</Badge>
-              ) : (
-                <Badge variant="destructive">Not Configured</Badge>
-              )}
-            </div>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {data.dataRetention.gdprConfigured
-                ? `Audit logs: ${data.dataRetention.auditLogRetentionDays}d`
-                : "GDPR settings need to be configured"}
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Asset Inventory Card */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium">
-              Asset Inventory
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data.assetInventory.totalAssets}
-            </div>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {data.assetInventory.activeAssets} active /{" "}
-              {data.assetInventory.retiredAssets} retired
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        <MetricCard
+          title="Access Control"
+          value={data.accessControl.totalUsers}
+          variant="navy"
+          subtitle={`${data.accessControl.adminUsers} admin ${data.accessControl.adminUsers === 1 ? "user" : "users"} / ${data.accessControl.regularUsers} regular`}
+        />
+        <MetricCard
+          title="Audit Coverage"
+          value={`${data.auditCoverage.coveragePercent}%`}
+          variant="info"
+          subtitle={`${data.auditCoverage.auditedEntities} of ${data.auditCoverage.totalEntities} entities audited (90d)`}
+        />
+        <MetricCard
+          title="Data Retention"
+          value={
+            data.dataRetention.gdprConfigured ? (
+              <Badge variant="default">Configured</Badge>
+            ) : (
+              <Badge variant="destructive">Not Configured</Badge>
+            )
+          }
+          variant={
+            data.dataRetention.gdprConfigured ? "success" : "destructive"
+          }
+          subtitle={
+            data.dataRetention.gdprConfigured
+              ? `Audit logs: ${data.dataRetention.auditLogRetentionDays}d`
+              : "GDPR settings need to be configured"
+          }
+        />
+        <MetricCard
+          title="Asset Inventory"
+          value={data.assetInventory.totalAssets}
+          variant="brass"
+          subtitle={`${data.assetInventory.activeAssets} active / ${data.assetInventory.retiredAssets} retired`}
+        />
       </div>
 
       {/* Detailed Sections */}

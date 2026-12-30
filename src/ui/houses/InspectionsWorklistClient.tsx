@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import MetricCard from "@/components/MetricCard";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import { useT } from "@/lib/i18n/react";
 import { Input } from "@/components/ui/input";
@@ -365,12 +366,12 @@ function CompleteInspectionDialog({
           </div>
 
           {issued && (
-            <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4  ">
-              <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900 ">
+            <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
                 <CheckCircle2 className="h-4 w-4" />
                 Inspection Completed & Release Finalised
               </div>
-              <p className="mt-2 text-xs text-emerald-800 ">
+              <p className="mt-2 text-xs text-emerald-800">
                 The inspection for House {inspection.houseNumber} has been
                 marked as COMPLETED (Findings:{" "}
                 {issued.resolvedTo === "UnderMaintenance"
@@ -383,7 +384,7 @@ function CompleteInspectionDialog({
           )}
 
           {error && (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700   ">
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {error}
             </p>
           )}
@@ -901,76 +902,52 @@ export default function InspectionsWorklistClient({
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Pending
-            </span>
-            <ClipboardCheck className="h-4 w-4 text-amber-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">
-            {sections.pending.length}
-          </div>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Unscheduled
-            </span>
-            <Clock className="h-4 w-4 text-orange-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{sections.unscheduled}</div>
-          <p className="text-muted-foreground mt-0.5 text-[10px]">
-            {sections.unscheduled === 0
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+        <MetricCard
+          title="Pending"
+          value={sections.pending.length}
+          icon={ClipboardCheck}
+          variant="warning"
+        />
+        <MetricCard
+          title="Unscheduled"
+          value={sections.unscheduled}
+          icon={Clock}
+          variant="warning"
+          subtitle={
+            sections.unscheduled === 0
               ? "All assigned"
-              : "Need an inspector + date"}
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Scheduled
-            </span>
-            <CalendarDays className="h-4 w-4 text-sky-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{sections.scheduled}</div>
-          <p className="text-muted-foreground mt-0.5 text-[10px]">
-            {sections.scheduled === 0 ? "None booked" : "Awaiting inspection"}
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Inspected houses
-            </span>
-            <Star className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">
-            {sections.inspected.length}
-          </div>
-          <p className="text-muted-foreground mt-0.5 text-[10px]">
-            Kept permanently
-          </p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Under maintenance
-            </span>
-            <X className="h-4 w-4 text-violet-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{sections.damaged}</div>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Photos
-            </span>
-            <ImageIcon className="text-muted-foreground h-4 w-4" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{sections.photos}</div>
-        </div>
+              : "Need an inspector + date"
+          }
+        />
+        <MetricCard
+          title="Scheduled"
+          value={sections.scheduled}
+          icon={CalendarDays}
+          variant="info"
+          subtitle={
+            sections.scheduled === 0 ? "None booked" : "Awaiting inspection"
+          }
+        />
+        <MetricCard
+          title="Inspected houses"
+          value={sections.inspected.length}
+          icon={Star}
+          variant="success"
+          subtitle="Kept permanently"
+        />
+        <MetricCard
+          title="Under maintenance"
+          value={sections.damaged}
+          icon={X}
+          variant="purple"
+        />
+        <MetricCard
+          title="Photos"
+          value={sections.photos}
+          icon={ImageIcon}
+          variant="default"
+        />
       </div>
 
       <div className="bg-card flex items-center gap-3 overflow-x-auto rounded-xl border p-3 shadow-sm">

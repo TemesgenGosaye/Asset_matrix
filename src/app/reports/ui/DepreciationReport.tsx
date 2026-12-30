@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
+import MetricCard from "@/components/MetricCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -147,75 +148,39 @@ export default function DepreciationReport({
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <Package className="h-4 w-4" />
-              Assets Tracked
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {depreciationAssets.length}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <DollarSign className="h-4 w-4" />
-              Total Original Value
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(totalOriginalValue)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <BarChart3 className="h-4 w-4 text-blue-500" />
-              Total Current Value
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
-              {formatCurrency(totalCurrentValue)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <TrendingDown className="h-4 w-4 text-orange-500" />
-              Total Depreciation
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
-              {formatCurrency(totalDepreciation)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <CheckCircle className="h-4 w-4 text-red-500" />
-              Fully Depreciated
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-600">
-              {fullyDepreciatedCount}
-            </div>
-          </CardContent>
-        </Card>
+        <MetricCard
+          title="Assets Tracked"
+          value={depreciationAssets.length}
+          icon={Package}
+          variant="default"
+        />
+        <MetricCard
+          title="Total Original Value"
+          value={formatCurrency(totalOriginalValue)}
+          icon={DollarSign}
+          variant="brass"
+        />
+        <MetricCard
+          title="Total Current Value"
+          value={formatCurrency(totalCurrentValue)}
+          icon={BarChart3}
+          variant="info"
+          valueClassName="text-blue-600"
+        />
+        <MetricCard
+          title="Total Depreciation"
+          value={formatCurrency(totalDepreciation)}
+          icon={TrendingDown}
+          variant="warning"
+          valueClassName="text-orange-600"
+        />
+        <MetricCard
+          title="Fully Depreciated"
+          value={fullyDepreciatedCount}
+          icon={CheckCircle}
+          variant="destructive"
+          valueClassName="text-red-600"
+        />
       </div>
 
       {/* Bar Chart - Depreciation by Category */}

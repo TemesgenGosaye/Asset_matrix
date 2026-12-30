@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useCallback } from "react";
+import MetricCard from "@/components/MetricCard";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
 import { useT } from "@/lib/i18n/react";
 import { Button } from "@/components/ui/button";
@@ -572,7 +573,7 @@ export default function HouseholdRegisterClient({
               ) : (
                 <Badge
                   variant="outline"
-                  className="w-fit gap-1 border-emerald-500 bg-emerald-50/80 text-[11px] font-semibold text-emerald-700  "
+                  className="w-fit gap-1 border-emerald-500 bg-emerald-50/80 text-[11px] font-semibold text-emerald-700"
                 >
                   <User className="h-3 w-3" />
                   Unassigned
@@ -726,98 +727,58 @@ export default function HouseholdRegisterClient({
       </div>
 
       {/* ─── Metric Stat Cards ─── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              {t("housing.register.totalHouses")}
-            </span>
-            <Building2 className="text-primary h-4 w-4" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{summary.total}</div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            All registered units
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Active Units
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 ">
-            {summary.active}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Ready for occupancy
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Inactive / Damaged
-            </span>
-            <AlertTriangle className="text-destructive h-4 w-4" />
-          </div>
-          <div className="text-destructive mt-2 text-2xl font-bold">
-            {summary.inactive}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Under maintenance/repairs
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Staff Quarters
-            </span>
-            <Package className="h-4 w-4 text-blue-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-blue-600 ">
-            {summary.staff}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Staff categories A–E
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Assigned
-            </span>
-            <User className="h-4 w-4 text-blue-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-blue-600 ">
-            {assignedSet.size}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Currently occupied
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Unassigned
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 ">
-            {Math.max(
-              0,
-              households.filter((h) => h.status === "Active").length -
-                assignedSet.size,
-            )}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Available for allocation
-          </p>
-        </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+        <MetricCard
+          title={t("housing.register.totalHouses")}
+          value={summary.total}
+          icon={Building2}
+          variant="navy"
+          subtitle="All registered units"
+        />
+        <MetricCard
+          title="Active Units"
+          value={summary.active}
+          icon={CheckCircle2}
+          variant="success"
+          valueClassName="text-emerald-600"
+          subtitle="Ready for occupancy"
+        />
+        <MetricCard
+          title="Inactive / Damaged"
+          value={summary.inactive}
+          icon={AlertTriangle}
+          variant="destructive"
+          valueClassName="text-destructive"
+          subtitle="Under maintenance/repairs"
+        />
+        <MetricCard
+          title="Staff Quarters"
+          value={summary.staff}
+          icon={Package}
+          variant="info"
+          valueClassName="text-blue-600"
+          subtitle="Staff categories A–E"
+        />
+        <MetricCard
+          title="Assigned"
+          value={assignedSet.size}
+          icon={User}
+          variant="info"
+          valueClassName="text-blue-600"
+          subtitle="Currently occupied"
+        />
+        <MetricCard
+          title="Unassigned"
+          value={Math.max(
+            0,
+            households.filter((h) => h.status === "Active").length -
+              assignedSet.size,
+          )}
+          icon={CheckCircle2}
+          variant="success"
+          valueClassName="text-emerald-600"
+          subtitle="Available for allocation"
+        />
       </div>
 
       {/* ─── Search & Filters Bar ─── */}

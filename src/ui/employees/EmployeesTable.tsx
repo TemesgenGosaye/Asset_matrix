@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { notify } from "@/lib/feedback/notify";
 import { useT } from "@/lib/i18n/react";
+import MetricCard from "@/components/MetricCard";
 import {
   Archive,
   ArrowDown,
@@ -793,91 +794,45 @@ export default function EmployeesTable({
       </div>
 
       {/* ─── Metric Stat Cards ─── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Total Employees
-            </span>
-            <span className="bg-primary/10 text-primary ring-primary/15 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1">
-              <Users className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums">
-            {counts.total}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Live records in register
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Active
-            </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 ">
-              <UserCheck className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 tabular-nums ">
-            {counts.active}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Currently employed
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              On Leave
-            </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20 ">
-              <CalendarClock className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600 tabular-nums ">
-            {counts.onLeave}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Temporarily off duty
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Terminated / Retired
-            </span>
-            <span className="bg-destructive/10 text-destructive ring-destructive/20 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1">
-              <UserX className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="text-destructive mt-2 text-2xl font-bold tabular-nums">
-            {counts.terminated + counts.retired}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            No longer in service
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-              Archived
-            </span>
-            <span className="bg-muted text-muted-foreground ring-border flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1">
-              <Archive className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums">
-            {counts.archived}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Soft-deleted, restorable
-          </p>
-        </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+        <MetricCard
+          title="Total Employees"
+          value={counts.total}
+          icon={Users}
+          variant="navy"
+          subtitle="Live records in register"
+        />
+        <MetricCard
+          title="Active"
+          value={counts.active}
+          icon={UserCheck}
+          variant="success"
+          valueClassName="text-emerald-600"
+          subtitle="Currently employed"
+        />
+        <MetricCard
+          title="On Leave"
+          value={counts.onLeave}
+          icon={CalendarClock}
+          variant="warning"
+          valueClassName="text-amber-600"
+          subtitle="Temporarily off duty"
+        />
+        <MetricCard
+          title="Terminated / Retired"
+          value={counts.terminated + counts.retired}
+          icon={UserX}
+          variant="destructive"
+          valueClassName="text-destructive"
+          subtitle="No longer in service"
+        />
+        <MetricCard
+          title="Archived"
+          value={counts.archived}
+          icon={Archive}
+          variant="default"
+          subtitle="Soft-deleted, restorable"
+        />
       </div>
 
       {/* ─── Prominent search ─── */}

@@ -198,7 +198,7 @@ export default function HouseAnalyticsDashboard({
         </div>
         <div
           aria-label="Key metrics"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:auto-rows-[96px] 2xl:auto-rows-[104px]"
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5"
           onPointerLeave={() => setSpotlightPaused(false)}
         >
           {data.kpis.map((kpi, index) => (

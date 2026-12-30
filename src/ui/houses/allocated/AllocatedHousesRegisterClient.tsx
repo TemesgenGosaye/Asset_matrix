@@ -504,64 +504,74 @@ export default function AllocatedRegisterClient({
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="metric-card">
-          <div className="text-muted-foreground flex items-center justify-between text-xs">
-            <span>Total Records</span>
-            <Home className="text-brass-500 h-4 w-4" />
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+        <div className="metric-card flex flex-col justify-between">
+          <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px] font-medium tracking-[0.03em] uppercase">
+            <span className="truncate">Total Records</span>
+            <span className="bg-brass-500/10 text-brass-600 border-brass-500/25 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border">
+              <Home className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
           </div>
-          <div className="mt-1 text-xl font-bold tabular-nums">
+          <div className="mt-1.5 text-xl leading-tight font-semibold tracking-tight tabular-nums">
             {summary.totalRecords.toLocaleString()}
           </div>
-          <div className="text-muted-foreground mt-0.5 text-[11px]">
+          <div className="text-muted-foreground mt-1 truncate text-[11px] leading-tight">
             Queue {summary.queueRecords} · Register {summary.registerRecords}
           </div>
         </div>
 
-        <div className="metric-card">
-          <div className="text-muted-foreground flex items-center justify-between text-xs">
-            <span>Locations</span>
-            <MapPin className="text-brass-500 h-4 w-4" />
+        <div className="metric-card flex flex-col justify-between">
+          <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px] font-medium tracking-[0.03em] uppercase">
+            <span className="truncate">Locations</span>
+            <span className="bg-brass-500/10 text-brass-600 border-brass-500/25 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border">
+              <MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
           </div>
-          <div className="mt-1 text-xl font-bold tabular-nums">
+          <div className="mt-1.5 text-xl leading-tight font-semibold tracking-tight tabular-nums">
             {summary.locationCount}
           </div>
-          <div className="text-muted-foreground mt-0.5 text-[11px]">
+          <div className="text-muted-foreground mt-1 truncate text-[11px] leading-tight">
             Click chips below to filter
           </div>
         </div>
 
-        <div className="metric-card">
-          <div className="text-muted-foreground flex items-center justify-between text-xs">
-            <span>Total Family Members</span>
-            <Users className="text-brass-500 h-4 w-4" />
+        <div className="metric-card flex flex-col justify-between">
+          <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px] font-medium tracking-[0.03em] uppercase">
+            <span className="truncate">Total Family Members</span>
+            <span className="bg-brass-500/10 text-brass-600 border-brass-500/25 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border">
+              <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
           </div>
-          <div className="mt-1 text-xl font-bold tabular-nums">
+          <div className="mt-1.5 text-xl leading-tight font-semibold tracking-tight tabular-nums">
             {summary.totalFamilyMembers.toLocaleString()}
           </div>
-          <div className="text-muted-foreground mt-0.5 text-[11px]">
+          <div className="text-muted-foreground mt-1 truncate text-[11px] leading-tight">
             Stored verbatim from register
           </div>
         </div>
 
-        <div className="metric-card">
-          <div className="text-muted-foreground flex items-center justify-between text-xs">
-            <span>Flagged Rows</span>
-            <Flag className="h-4 w-4 text-amber-500" />
+        <div className="metric-card flex flex-col justify-between">
+          <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px] font-medium tracking-[0.03em] uppercase">
+            <span className="truncate">Flagged Rows</span>
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-amber-500/25 bg-amber-500/10 text-amber-600">
+              <Flag className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
           </div>
-          <div className="mt-1 text-xl font-bold tabular-nums">
+          <div className="mt-1.5 text-xl leading-tight font-semibold tracking-tight tabular-nums">
             {summary.flaggedRows.toLocaleString()}
           </div>
-          <div className="text-muted-foreground mt-0.5 text-[11px]">
+          <div className="text-muted-foreground mt-1 truncate text-[11px] leading-tight">
             No ID {summary.flagCounts.NO_EMPID ?? 0} · Dup{" "}
             {summary.flagCounts.DUPLICATE_EMPID ?? 0}
           </div>
         </div>
 
-        <div className="metric-card col-span-2 sm:col-span-1">
-          <div className="text-muted-foreground flex items-center justify-between text-xs">
-            <span>Last Import</span>
-            <FileSpreadsheet className="text-brass-500 h-4 w-4" />
+        <div className="metric-card col-span-2 flex flex-col justify-between sm:col-span-1">
+          <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px] font-medium tracking-[0.03em] uppercase">
+            <span className="truncate">Last Import</span>
+            <span className="bg-brass-500/10 text-brass-600 border-brass-500/25 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border">
+              <FileSpreadsheet className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
           </div>
           {summary.lastImport ? (
             <>

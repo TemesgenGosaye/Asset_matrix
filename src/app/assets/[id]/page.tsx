@@ -77,14 +77,17 @@ function formatDate(value) {
 
 function MetricTile({ label, value, hint }) {
   return (
-    <div className="metric-card border-border/70 bg-card/80 relative overflow-hidden rounded-xl">
-      <span className="bg-primary absolute top-0 left-0 h-full w-0.5" />
-      <p className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
+    <div className="metric-card flex min-w-0 flex-col justify-between">
+      <p className="text-muted-foreground truncate text-[11px] leading-tight font-medium tracking-[0.03em] uppercase">
         {label}
       </p>
-      <p className="mt-1.5 truncate text-lg font-semibold">{value}</p>
+      <p className="text-foreground mt-1.5 truncate text-xl leading-tight font-semibold tracking-tight tabular-nums">
+        {value}
+      </p>
       {hint ? (
-        <p className="text-muted-foreground mt-1 truncate text-xs">{hint}</p>
+        <p className="text-muted-foreground mt-1 truncate text-[11px] leading-tight">
+          {hint}
+        </p>
       ) : null}
     </div>
   );

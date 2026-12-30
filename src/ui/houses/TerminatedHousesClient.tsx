@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import MetricCard from "@/components/MetricCard";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import { useT } from "@/lib/i18n/react";
 import { Input } from "@/components/ui/input";
@@ -72,18 +73,15 @@ interface TerminatedHousesClientProps {
 const REASON_META: Record<string, { label: string; className: string }> = {
   TRANSFER: {
     label: "Transfer",
-    className:
-      "bg-sky-500/10 text-sky-700  border-sky-200 ",
+    className: "bg-sky-500/10 text-sky-700  border-sky-200 ",
   },
   EMPLOYEE_LEAVE: {
     label: "Employee Leave",
-    className:
-      "bg-amber-500/10 text-amber-700  border-amber-200 ",
+    className: "bg-amber-500/10 text-amber-700  border-amber-200 ",
   },
   RETIREMENT: {
     label: "Retirement",
-    className:
-      "bg-slate-500/10 text-slate-700  border-slate-200 ",
+    className: "bg-slate-500/10 text-slate-700  border-slate-200 ",
   },
 };
 
@@ -399,49 +397,33 @@ export default function TerminatedHousesClient({
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Total terminations
-            </span>
-            <Archive className="text-muted-foreground h-4 w-4" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{initialData.length}</div>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Transfers
-            </span>
-            <DoorOpen className="h-4 w-4 text-sky-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-sky-600 ">
-            {counts.TRANSFER}
-          </div>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Employee leave
-            </span>
-            <UserMinus className="h-4 w-4 text-amber-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600 ">
-            {counts.EMPLOYEE_LEAVE}
-          </div>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Retirements
-            </span>
-            <Building2 className="h-4 w-4 text-slate-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-slate-600 ">
-            {counts.RETIREMENT}
-          </div>
-        </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        <MetricCard
+          title="Total terminations"
+          value={initialData.length}
+          icon={Archive}
+          variant="default"
+        />
+        <MetricCard
+          title="Transfers"
+          value={counts.TRANSFER}
+          icon={DoorOpen}
+          variant="info"
+          valueClassName="text-sky-600"
+        />
+        <MetricCard
+          title="Employee leave"
+          value={counts.EMPLOYEE_LEAVE}
+          icon={UserMinus}
+          variant="warning"
+          valueClassName="text-amber-600"
+        />
+        <MetricCard
+          title="Retirements"
+          value={counts.RETIREMENT}
+          icon={Building2}
+          variant="default"
+        />
       </div>
 
       <div className="bg-card flex items-center gap-3 overflow-x-auto rounded-xl border p-3 shadow-sm">

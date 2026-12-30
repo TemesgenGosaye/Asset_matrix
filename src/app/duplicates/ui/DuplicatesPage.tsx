@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import MetricCard from "@/components/MetricCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, Copy, AlertTriangle, ExternalLink } from "lucide-react";
@@ -108,31 +109,30 @@ export default function DuplicatesPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card>
-          <CardContent className="pt-4">
-            <p className="text-muted-foreground text-xs">Total Groups</p>
-            <p className="text-2xl font-bold">{totalGroups}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-4">
-            <p className="text-xs text-red-600">High Confidence</p>
-            <p className="text-2xl font-bold">{counts.high}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-4">
-            <p className="text-xs text-yellow-600">Medium Confidence</p>
-            <p className="text-2xl font-bold">{counts.medium}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-4">
-            <p className="text-xs text-blue-600">Low Confidence</p>
-            <p className="text-2xl font-bold">{counts.low}</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        <MetricCard
+          title="Total Groups"
+          value={totalGroups}
+          variant="default"
+        />
+        <MetricCard
+          title="High Confidence"
+          value={counts.high}
+          variant="destructive"
+          valueClassName="text-rose-600"
+        />
+        <MetricCard
+          title="Medium Confidence"
+          value={counts.medium}
+          variant="warning"
+          valueClassName="text-amber-600"
+        />
+        <MetricCard
+          title="Low Confidence"
+          value={counts.low}
+          variant="info"
+          valueClassName="text-sky-600"
+        />
       </div>
 
       {/* Filters */}

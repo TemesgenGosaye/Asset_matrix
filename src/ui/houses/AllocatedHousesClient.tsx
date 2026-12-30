@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import MetricCard from "@/components/MetricCard";
 import { ResponsiveTable, type Column } from "@/components/ui/responsive-table";
 import { useT } from "@/lib/i18n/react";
 import { Input } from "@/components/ui/input";
@@ -341,50 +342,35 @@ export default function AllocatedHousesClient({
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3">
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Live allocations
-            </span>
-            <Home className="h-4 w-4 text-blue-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">
-            {(initialData ?? []).length}
-          </div>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Houses occupied
-            </span>
-            <Home className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">
-            {
-              (initialData ?? []).filter(
-                (r) => r?.house?.occupancyStatus === "Occupied",
-              ).length
-            }
-          </div>
-        </div>
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Occupants
-            </span>
-            <Users className="h-4 w-4 text-purple-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">
-            {
-              new Set(
-                (initialData ?? [])
-                  .map((r) => r?.employee?.id)
-                  .filter((id): id is string => Boolean(id)),
-              ).size
-            }
-          </div>
-        </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+        <MetricCard
+          title="Live allocations"
+          value={(initialData ?? []).length}
+          icon={Home}
+          variant="info"
+        />
+        <MetricCard
+          title="Houses occupied"
+          value={
+            (initialData ?? []).filter(
+              (r) => r?.house?.occupancyStatus === "Occupied",
+            ).length
+          }
+          icon={Home}
+          variant="success"
+        />
+        <MetricCard
+          title="Occupants"
+          value={
+            new Set(
+              (initialData ?? [])
+                .map((r) => r?.employee?.id)
+                .filter((id): id is string => Boolean(id)),
+            ).size
+          }
+          icon={Users}
+          variant="purple"
+        />
       </div>
 
       <div className="bg-card flex items-center gap-3 overflow-x-auto rounded-xl border p-3 shadow-sm">

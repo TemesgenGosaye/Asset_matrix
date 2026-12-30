@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import MetricCard from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -187,37 +188,18 @@ export default function UsersSettingsTab({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium">
-              Total Users
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{users.length}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium">
-              Administrators
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{adminCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium">
-              Can Request
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{requestersCount}</div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+        <MetricCard title="Total Users" value={users.length} variant="navy" />
+        <MetricCard
+          title="Administrators"
+          value={adminCount}
+          variant="purple"
+        />
+        <MetricCard
+          title="Can Request"
+          value={requestersCount}
+          variant="success"
+        />
       </div>
 
       <Card>

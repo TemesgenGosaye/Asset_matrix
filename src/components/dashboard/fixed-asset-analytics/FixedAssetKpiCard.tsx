@@ -1,15 +1,12 @@
-import Link from "next/link";
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   Boxes,
   Building2,
   CircleCheck,
   ClipboardCheck,
-  Minus,
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
+import MetricCard, { type MetricCardVariant } from "@/components/MetricCard";
 import MiniSparkline from "@/components/dashboard/analytics/MiniSparkline";
 import type { FixedAssetAnalyticsKpi } from "@/lib/fixed-asset-analytics/contract";
 import { cn } from "@/lib/utils";
@@ -22,31 +19,14 @@ const icons: Record<string, LucideIcon> = {
   "needs-review": TriangleAlert,
 };
 
-const tones: Record<
-  FixedAssetAnalyticsKpi["variant"],
-  { accent: string; icon: string }
-> = {
-  brass: {
-    accent: "before:bg-amber-500",
-    icon: "border-amber-200 bg-amber-50 text-amber-700   ",
-  },
-  navy: {
-    accent: "before:bg-sky-500",
-    icon: "border-sky-200 bg-sky-50 text-sky-700   ",
-  },
-  success: {
-    accent: "before:bg-emerald-500",
-    icon: "border-emerald-200 bg-emerald-50 text-emerald-700   ",
-  },
-  warning: {
-    accent: "before:bg-amber-500",
-    icon: "border-amber-200 bg-amber-50 text-amber-700   ",
-  },
-  destructive: {
-    accent: "before:bg-rose-500",
-    icon: "border-rose-200 bg-rose-50 text-rose-700   ",
-  },
-};
+const variantMap: Record<FixedAssetAnalyticsKpi["variant"], MetricCardVariant> =
+  {
+    brass: "brass",
+    navy: "info",
+    success: "success",
+    warning: "warning",
+    destructive: "destructive",
+  };
 
 interface FixedAssetKpiCardProps {
   kpi: FixedAssetAnalyticsKpi;
@@ -54,72 +34,43 @@ interface FixedAssetKpiCardProps {
 
 export default function FixedAssetKpiCard({ kpi }: FixedAssetKpiCardProps) {
   const Icon = icons[kpi.id] ?? Boxes;
-  const tone = tones[kpi.variant];
   const hasTrend = typeof kpi.trend === "number" && Number.isFinite(kpi.trend);
-  const trend = kpi.trend ?? 0;
-  const positive = kpi.positiveIsGood ? trend >= 0 : trend <= 0;
-  const TrendIcon =
-    trend > 0 ? ArrowUpRight : trend < 0 ? ArrowDownRight : Minus;
+  const trendValue = kpi.trend ?? 0;
+  const positive = kpi.positiveIsGood ? trendValue >= 0 : trendValue <= 0;
   const display =
     kpi.unit === "percent"
       ? `${kpi.value.toLocaleString()}%`
       : kpi.value.toLocaleString();
 
   return (
-    <Link
+    <MetricCard
       href={kpi.href}
-      title={kpi.hint}
-      aria-label={`${kpi.label}: ${display}`}
-      className={cn(
-        "group border-border/70 bg-card relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-[var(--shadow-sm)] transition-all duration-200",
-        "before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:content-['']",
-        tone.accent,
-        "hover:border-primary/50 hover:bg-accent/50 hover:-translate-y-0.5",
-        "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-muted-foreground line-clamp-1 text-[10px] font-semibold tracking-[0.14em] uppercase">
-          {kpi.label}
-        </p>
-        <span
+      title={kpi.label}
+      value={display}
+      icon={Icon}
+      variant={variantMap[kpi.variant]}
+      titleAttr={kpi.hint}
+      ariaLabel={`${kpi.label}: ${display}`}
+      trend={
+        hasTrend
+          ? {
+              value: Number(trendValue.toFixed(1)),
+              positiveIsGood: kpi.positiveIsGood,
+              suffix: "%",
+            }
+          : undefined
+      }
+      badge={!hasTrend ? "Baseline" : undefined}
+      footer={
+        <MiniSparkline
+          values={kpi.sparkline}
+          positive={positive}
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105",
-            tone.icon,
+            "h-3.5 w-full",
+            positive ? "text-emerald-600" : "text-rose-600",
           )}
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-      </div>
-      <div className="mt-1.5 flex items-end justify-between gap-2">
-        <span className="text-foreground text-[1.7rem] leading-none font-semibold tracking-tight tabular-nums xl:text-xl 2xl:text-[2rem]">
-          {display}
-        </span>
-        {hasTrend ? (
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-semibold tabular-nums",
-              trend === 0
-                ? "bg-muted text-muted-foreground"
-                : positive
-                  ? "bg-emerald-500/10 text-emerald-700  "
-                  : "bg-destructive/10 text-destructive  ",
-            )}
-          >
-            <TrendIcon className="h-3 w-3" />
-            {Math.abs(trend).toFixed(1)}%
-          </span>
-        ) : (
-          <span className="text-muted-foreground bg-muted/70 rounded-lg px-2 py-1 text-[10px] font-medium">
-            Baseline
-          </span>
-        )}
-      </div>
-      <MiniSparkline
-        values={kpi.sparkline}
-        positive={positive}
-        className="mt-2.5 h-4 w-full xl:h-3"
-      />
-    </Link>
+        />
+      }
+    />
   );
 }

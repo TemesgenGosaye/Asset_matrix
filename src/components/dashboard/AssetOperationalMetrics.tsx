@@ -35,7 +35,7 @@ export default function AssetOperationalMetrics({
         }).format(metrics.totalAcquisitionCost);
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <MetricCard
           title="Total assets"
           value={metrics.total.toLocaleString()}
@@ -78,7 +78,7 @@ export default function AssetOperationalMetrics({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <MetricCard
           title="Warranty expiring (30d)"
           value={metrics.warrantyExpiring30}
@@ -203,25 +203,21 @@ export default function AssetOperationalMetrics({
             <CardTitle className="text-base">Maintenance & age</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border p-3">
-                <div className="text-muted-foreground flex items-center gap-1 text-xs">
-                  <Wrench className="h-3.5 w-3.5" />
-                  Due (30d)
-                </div>
-                <div className="text-2xl font-semibold tabular-nums">
-                  {metrics.maintenanceDue}
-                </div>
-              </div>
-              <div className="rounded-lg border p-3">
-                <div className="text-muted-foreground flex items-center gap-1 text-xs">
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                  Overdue
-                </div>
-                <div className="text-2xl font-semibold tabular-nums">
-                  {metrics.maintenanceOverdue}
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              <MetricCard
+                title="Due (30d)"
+                value={metrics.maintenanceDue}
+                icon={Wrench}
+                variant={metrics.maintenanceDue > 0 ? "warning" : "default"}
+              />
+              <MetricCard
+                title="Overdue"
+                value={metrics.maintenanceOverdue}
+                icon={AlertTriangle}
+                variant={
+                  metrics.maintenanceOverdue > 0 ? "destructive" : "default"
+                }
+              />
             </div>
             {metrics.ageBuckets.length === 0 ? (
               <Empty label="No purchase-date data for age distribution." />

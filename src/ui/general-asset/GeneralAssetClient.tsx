@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useCallback } from "react";
+import MetricCard from "@/components/MetricCard";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -471,64 +472,38 @@ export default function GeneralAssetClient({
       </div>
 
       {/* ─── Metric Stat Cards ─── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Total Assets
-            </span>
-            <Warehouse className="text-primary h-4 w-4" />
-          </div>
-          <div className="mt-2 text-2xl font-bold">{summary.total}</div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            All registered items
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              New Items
-            </span>
-            <PackageCheck className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-600 ">
-            {summary.newItems}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Newly acquired
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Under Maintenance
-            </span>
-            <Wrench className="h-4 w-4 text-amber-600" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-amber-600 ">
-            {summary.underMaintenance}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            In workshop / repair
-          </p>
-        </div>
-
-        <div className="bg-card rounded-xl border p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground text-xs font-medium">
-              Disposed / Scrapped
-            </span>
-            <PackageX className="text-destructive h-4 w-4" />
-          </div>
-          <div className="text-destructive mt-2 text-2xl font-bold">
-            {summary.disposed}
-          </div>
-          <p className="text-muted-foreground mt-1 text-[11px]">
-            Written off from register
-          </p>
-        </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        <MetricCard
+          title="Total Assets"
+          value={summary.total}
+          icon={Warehouse}
+          variant="navy"
+          subtitle="All registered items"
+        />
+        <MetricCard
+          title="New Items"
+          value={summary.newItems}
+          icon={PackageCheck}
+          variant="success"
+          valueClassName="text-emerald-600"
+          subtitle="Newly acquired"
+        />
+        <MetricCard
+          title="Under Maintenance"
+          value={summary.underMaintenance}
+          icon={Wrench}
+          variant="warning"
+          valueClassName="text-amber-600"
+          subtitle="In workshop / repair"
+        />
+        <MetricCard
+          title="Disposed / Scrapped"
+          value={summary.disposed}
+          icon={PackageX}
+          variant="destructive"
+          valueClassName="text-destructive"
+          subtitle="Written off from register"
+        />
       </div>
 
       {/* ─── Search & Filters Bar ─── */}

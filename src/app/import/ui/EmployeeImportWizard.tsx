@@ -210,11 +210,14 @@ export default function EmployeeImportWizard({
   useEffect(() => {
     if (step !== "importing") return;
     const startedAt = Date.now();
-    setImportElapsedSeconds(0);
+    const resetTimer = window.setTimeout(() => setImportElapsedSeconds(0), 0);
     const timer = window.setInterval(() => {
       setImportElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
     }, 1000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(resetTimer);
+      window.clearInterval(timer);
+    };
   }, [step]);
 
   const visibleErrors = useMemo(() => {
@@ -436,7 +439,7 @@ export default function EmployeeImportWizard({
         )}
 
         {forbidden && (
-          <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800  ">
+          <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
               <p className="font-medium">
@@ -452,13 +455,13 @@ export default function EmployeeImportWizard({
         )}
 
         {error && (
-          <div className="flex items-start gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700  ">
+          <div className="flex items-start gap-3 rounded-md bg-red-50 p-4 text-sm text-red-700">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>{error}</div>
           </div>
         )}
 
-        <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800  ">
+        <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p>
@@ -506,18 +509,17 @@ export default function EmployeeImportWizard({
       },
     ];
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
         {cards.map((c) => (
-          <div
-            key={c.label}
-            className="bg-background rounded-md border p-3 text-center"
-          >
+          <div key={c.label} className="metric-card text-center">
             <div
-              className={`text-2xl font-semibold ${c.tone ?? "text-foreground"}`}
+              className={`text-xl leading-tight font-semibold tracking-tight tabular-nums ${c.tone ?? "text-foreground"}`}
             >
               {c.value.toLocaleString()}
             </div>
-            <div className="text-muted-foreground text-xs">{c.label}</div>
+            <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
+              {c.label}
+            </div>
           </div>
         ))}
       </div>
@@ -551,7 +553,7 @@ export default function EmployeeImportWizard({
           {renderSummaryCards()}
 
           {preview.notes.length > 0 && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800  ">
+            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <ul className="space-y-1">
                 {preview.notes.map((note) => (
@@ -562,7 +564,7 @@ export default function EmployeeImportWizard({
           )}
 
           {preview.unmappedColumns.length > 0 && (
-            <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800  ">
+            <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <span className="font-medium">Ignored columns: </span>
@@ -574,7 +576,7 @@ export default function EmployeeImportWizard({
           )}
 
           {preview.invalidRows > 0 && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800  ">
+            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 {preview.invalidRows.toLocaleString()} row(s) will be{" "}
@@ -705,7 +707,7 @@ export default function EmployeeImportWizard({
                         <td className="px-2 py-1.5">
                           {previewCell(row.values.disabilityStatus)}
                         </td>
-                        <td className="px-2 py-1.5 font-semibold text-blue-600 ">
+                        <td className="px-2 py-1.5 font-semibold text-blue-600">
                           {scoreDisplay}
                         </td>
                         <td className="max-w-xs px-2 py-1.5">
@@ -802,7 +804,7 @@ export default function EmployeeImportWizard({
                           {row.employeeNumber || "—"}
                         </td>
                         <td className="px-2 py-1.5">{row.fullName || "—"}</td>
-                        <td className="px-2 py-1.5 text-red-700 ">
+                        <td className="px-2 py-1.5 text-red-700">
                           {rowErrorText(row)}
                         </td>
                       </tr>
@@ -959,7 +961,7 @@ export default function EmployeeImportWizard({
                         <td className="px-2 py-1.5 font-mono">
                           {f.employeeNumber ?? "—"}
                         </td>
-                        <td className="px-2 py-1.5 text-red-700 ">
+                        <td className="px-2 py-1.5 text-red-700">
                           {f.message}
                         </td>
                       </tr>
