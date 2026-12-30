@@ -218,19 +218,19 @@
   }
 
   /*
-   * TOP BAR — a saturated blue header, Docker-Desktop style.
+   * TOP BAR — deep MSF forest-emerald header paired seamlessly with the sidebar.
    *
    * Remapping the generic chrome tokens on the <nav> means every existing
-   * `text-chrome-*` / `bg-chrome-*` utility inside it flips to the white-on-blue
+   * `text-chrome-*` / `bg-chrome-*` utility inside it flips to the white-on-emerald
    * treatment without touching any component logic.
    */
   nav.app-chrome {
-    --color-chrome: #1b4fd8;
+    --color-chrome: #0b3a26;
     --color-chrome-foreground: var(--nav-text);
     --color-chrome-muted: var(--nav-muted);
     --color-chrome-border: var(--nav-border);
     --color-chrome-hover: var(--nav-hover);
-    background-color: #1b4fd8;
+    background-color: #0b3a26;
     background-image: var(--nav-bg);
     border-color: var(--nav-border);
     color: var(--nav-text);
@@ -354,16 +354,16 @@
      * `--color-chrome-*` tokens onto subsets of these, so existing utilities
      * keep working while the whole shell moves to one palette.
      */
-    --nav-bg: linear-gradient(90deg, #1b4fd8 0%, #1a5ae0 100%);
+    --nav-bg: linear-gradient(90deg, #092f20 0%, #0d442d 60%, #0a4f2c 100%);
     --nav-text: #ffffff;
-    --nav-muted: rgba(255, 255, 255, 0.75);
-    --nav-hover: rgba(255, 255, 255, 0.15);
-    --nav-border: rgba(0, 0, 0, 0.18);
-    --nav-search-bg: rgba(255, 255, 255, 0.16);
-    --nav-search-border: rgba(255, 255, 255, 0.28);
+    --nav-muted: rgba(234, 244, 238, 0.78);
+    --nav-hover: rgba(255, 255, 255, 0.12);
+    --nav-border: rgba(255, 255, 255, 0.1);
+    --nav-search-bg: rgba(255, 255, 255, 0.12);
+    --nav-search-border: rgba(255, 255, 255, 0.22);
     --nav-search-text: #ffffff;
     --nav-chip-bg: #ffffff;
-    --nav-chip-text: #2563eb;
+    --nav-chip-text: #0a4f2c;
 
     --sidebar-bg: #0c3525;
     --sidebar-text: #eaf4ee;
@@ -375,8 +375,8 @@
     --sidebar-scroll-thumb: rgba(255, 255, 255, 0.18);
 
     --content-bg: #ffffff;
-    --shell-accent: #2563eb;
-    --shell-accent-hover: #1d4ed8;
+    --shell-accent: #0a4f2c;
+    --shell-accent-hover: #083d22;
     --status-ok: #22a55b;
     --statusbar-bg: #f1f2f4;
     --statusbar-text: #4b5563;
