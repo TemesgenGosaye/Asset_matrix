@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import {
   CalendarDays,
   MoonStar,
@@ -94,52 +93,60 @@ export default function DashboardWelcomeClient({
   return (
     <section
       aria-label="Personalised welcome"
-      className={`dashboard-welcome border-border/70 relative isolate flex min-h-[190px] items-center overflow-hidden rounded-2xl border px-5 py-6 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.55)] sm:min-h-[240px] sm:px-8 sm:py-10 ${className ?? ""}`}
+      className={`dashboard-welcome border-border bg-card relative isolate overflow-hidden rounded-xl border px-4 py-3.5 sm:px-5 sm:py-4 ${className ?? ""}`}
     >
-      <Image
-        src="/images/Image bg for geerting text.webp"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="pointer-events-none absolute inset-0 -z-10 object-cover"
+      {/* Subtle architectural emerald wash aligned with portal chrome */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(48% 140% at 100% 0%, rgba(16, 185, 129, 0.08), transparent 68%)",
+        }}
       />
-      <span className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/55 to-black/20" />
-      <span className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
-      <div className="dashboard-welcome__content relative z-10 flex w-full flex-wrap items-end justify-between gap-5">
-        <div className="flex min-w-0 items-center gap-4">
-          <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/15 shadow-sm backdrop-blur-sm">
-            <span className="absolute inset-0 inline-flex animate-ping rounded-xl bg-white/20 opacity-40" />
-            <GreetingIcon className="relative h-6 w-6 text-white" />
+      <div className="dashboard-welcome__content relative z-10 flex w-full flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 ring-1 ring-emerald-500/20 ring-inset"
+          >
+            <GreetingIcon className="h-4 w-4" strokeWidth={1.85} />
           </span>
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/80" />
-              <p className="text-[10px] font-semibold tracking-[0.16em] text-white/80 uppercase">
+            <div className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+              />
+              <p className="text-muted-foreground text-[10px] font-medium tracking-[0.06em] uppercase">
                 {t("welcome.badge")}
               </p>
             </div>
             <Heading
               aria-live="polite"
-              className="mt-1.5 font-sans text-2xl leading-tight font-semibold tracking-tight text-balance text-white drop-shadow sm:text-4xl"
+              className="text-foreground mt-0.5 truncate font-sans text-lg leading-tight font-semibold tracking-[-0.02em] sm:text-xl"
             >
               {t(greeting.labelKey)}, {fullName}
             </Heading>
-            <p className="mt-1.5 text-sm leading-relaxed text-white/80 sm:text-base">
+            <p className="text-muted-foreground mt-0.5 truncate text-xs leading-tight sm:text-[13px]">
               {t(greeting.noteKey)}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 shadow-sm backdrop-blur-sm">
-          <CalendarDays className="h-4 w-4 shrink-0 text-white/80" />
+        <div className="border-border bg-muted/40 flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5">
+          <CalendarDays
+            aria-hidden="true"
+            className="text-muted-foreground h-3.5 w-3.5 shrink-0"
+            strokeWidth={1.75}
+          />
           <div className="leading-tight">
-            <p className="text-[9px] font-semibold tracking-[0.14em] text-white/70 uppercase">
+            <p className="text-muted-foreground text-[9.5px] font-medium tracking-[0.05em] uppercase">
               {t("welcome.today")}
             </p>
-            <p className="text-xs font-semibold text-white tabular-nums">
+            <p className="text-foreground text-xs font-semibold tabular-nums">
               {dateLabel}
             </p>
           </div>
