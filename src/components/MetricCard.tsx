@@ -45,62 +45,58 @@ export interface MetricCardProps {
   className?: string;
 }
 
-const VARIANT_STYLES: Record<
+/**
+ * Quiet monochrome chrome inspired by Stripe, Linear & Vercel:
+ * neutral card surfaces, hairline borders, and color reserved strictly
+ * for semantic status dots, icons, and trend deltas.
+ */
+const VARIANT_ACCENT: Record<
   MetricCardVariant,
   {
-    rail: string;
+    dot: string;
     icon: string;
     badge: string;
-    hoverBorder: string;
   }
 > = {
   brass: {
-    rail: "bg-brass-500",
-    icon: "bg-brass-500/10 text-brass-600 ring-brass-500/25",
-    badge: "bg-brass-500/10 text-brass-600 ring-brass-500/25",
-    hoverBorder: "hover:border-brass-500/45",
+    dot: "bg-brass-500",
+    icon: "text-brass-600",
+    badge: "border-border bg-muted/45 text-muted-foreground",
   },
   navy: {
-    rail: "bg-primary",
-    icon: "bg-primary/10 text-primary ring-primary/20",
-    badge: "bg-primary/10 text-primary ring-primary/20",
-    hoverBorder: "hover:border-primary/45",
+    dot: "bg-primary",
+    icon: "text-primary",
+    badge: "border-border bg-muted/45 text-muted-foreground",
   },
   info: {
-    rail: "bg-sky-500",
-    icon: "bg-sky-500/10 text-sky-600 ring-sky-500/20",
-    badge: "bg-sky-500/10 text-sky-700 ring-sky-500/20",
-    hoverBorder: "hover:border-sky-500/45",
+    dot: "bg-sky-500",
+    icon: "text-sky-600",
+    badge: "border-sky-500/20 bg-sky-500/5 text-sky-700",
   },
   purple: {
-    rail: "bg-purple-500",
-    icon: "bg-purple-500/10 text-purple-600 ring-purple-500/20",
-    badge: "bg-purple-500/10 text-purple-700 ring-purple-500/20",
-    hoverBorder: "hover:border-purple-500/45",
+    dot: "bg-purple-500",
+    icon: "text-purple-600",
+    badge: "border-purple-500/20 bg-purple-500/5 text-purple-700",
   },
   warning: {
-    rail: "bg-amber-500",
-    icon: "bg-amber-500/10 text-amber-600 ring-amber-500/25",
-    badge: "bg-amber-500/10 text-amber-700 ring-amber-500/25",
-    hoverBorder: "hover:border-amber-500/50",
+    dot: "bg-amber-500",
+    icon: "text-amber-600",
+    badge: "border-amber-500/25 bg-amber-500/8 text-amber-700",
   },
   destructive: {
-    rail: "bg-rose-500",
-    icon: "bg-rose-500/10 text-rose-600 ring-rose-500/25",
-    badge: "bg-rose-500/10 text-rose-700 ring-rose-500/25",
-    hoverBorder: "hover:border-rose-500/50",
+    dot: "bg-rose-500",
+    icon: "text-rose-600",
+    badge: "border-rose-500/25 bg-rose-500/8 text-rose-700",
   },
   success: {
-    rail: "bg-emerald-500",
-    icon: "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25",
-    badge: "bg-emerald-500/10 text-emerald-700 ring-emerald-500/25",
-    hoverBorder: "hover:border-emerald-500/50",
+    dot: "bg-emerald-500",
+    icon: "text-emerald-600",
+    badge: "border-emerald-500/25 bg-emerald-500/8 text-emerald-700",
   },
   default: {
-    rail: "bg-muted-foreground/40",
-    icon: "bg-muted/70 text-muted-foreground ring-border",
-    badge: "bg-muted/70 text-muted-foreground ring-border",
-    hoverBorder: "hover:border-primary/40",
+    dot: "bg-muted-foreground/40",
+    icon: "text-muted-foreground",
+    badge: "border-border bg-muted/45 text-muted-foreground",
   },
 };
 
@@ -124,7 +120,7 @@ export default function MetricCard({
   valueClassName,
   className,
 }: MetricCardProps) {
-  const styles = VARIANT_STYLES[variant];
+  const accent = VARIANT_ACCENT[variant];
   const isPositive = trend
     ? (trend.positiveIsGood ?? true)
       ? trend.value >= 0
@@ -140,57 +136,46 @@ export default function MetricCard({
   const isInteractive = Boolean(href);
 
   const surfaceClasses = cn(
-    "metric-card group relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-border/80 bg-gradient-to-b from-card to-muted/[0.16] py-2 pr-2.5 pl-3 text-left shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-all duration-150",
-    styles.hoverBorder,
-    isInteractive &&
-      "hover:-translate-y-px hover:shadow-[0_4px_12px_-4px_rgb(15_23_42/0.12)] motion-reduce:hover:translate-y-0",
-    featured &&
-      "border-primary/45 ring-1 ring-primary/20 shadow-[0_3px_10px_-4px_rgb(15_23_42/0.10)]",
+    "metric-card group relative flex h-full w-full min-w-0 flex-col justify-between rounded-lg border border-border bg-card px-3 py-2.5 text-left transition-colors duration-150",
+    isInteractive
+      ? "hover:border-foreground/20 hover:bg-muted/30"
+      : "hover:border-foreground/15",
+    featured && "border-foreground/25 bg-muted/20",
     className,
   );
 
   const inner = (
     <>
-      {/* Precision semantic left accent rail */}
-      <span
-        aria-hidden
-        className={cn(
-          "absolute inset-y-0 left-0 w-[2.5px] opacity-80 transition-opacity duration-150 group-hover:opacity-100",
-          styles.rail,
-          featured && "opacity-100",
-        )}
-      />
-
-      {/* Row 1: Micro-label + affordance + compact icon chip */}
-      <div className="flex items-center justify-between gap-1.5">
-        <span className="text-muted-foreground flex min-w-0 items-center gap-1 text-[10px] leading-none font-semibold tracking-[0.06em] uppercase">
+      {/* Header Zone: Calm label + subtle semantic indicator / icon */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-[11px] leading-tight font-medium">
+          <span
+            aria-hidden
+            className={cn("h-1.5 w-1.5 shrink-0 rounded-full", accent.dot)}
+          />
           <span className="truncate">{title}</span>
           {isInteractive && (
             <ArrowUpRight
               aria-hidden
-              className="text-muted-foreground/70 h-2.5 w-2.5 shrink-0 -translate-x-0.5 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
-              strokeWidth={2.25}
+              className="text-muted-foreground/60 h-3 w-3 shrink-0 -translate-x-0.5 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
+              strokeWidth={2}
             />
           )}
         </span>
         {Icon && (
-          <span
+          <Icon
             aria-hidden
-            className={cn(
-              "flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] ring-1 ring-inset",
-              styles.icon,
-            )}
-          >
-            <Icon className="h-3 w-3" strokeWidth={1.9} />
-          </span>
+            className={cn("h-3.5 w-3.5 shrink-0 opacity-80", accent.icon)}
+            strokeWidth={1.75}
+          />
         )}
       </div>
 
-      {/* Row 2: Executive tabular figure + compact trend / badge pill */}
-      <div className="mt-1 flex items-baseline justify-between gap-1.5">
+      {/* Hero Data Zone: Tabular semi-bold value + inline delta */}
+      <div className="mt-1.5 flex items-baseline justify-between gap-2">
         <div
           className={cn(
-            "text-foreground truncate text-lg leading-none font-bold tracking-[-0.02em] tabular-nums sm:text-[1.2rem]",
+            "text-foreground truncate text-xl leading-none font-semibold tracking-[-0.025em] tabular-nums sm:text-[1.35rem]",
             valueClassName,
           )}
         >
@@ -200,24 +185,24 @@ export default function MetricCard({
         {trend ? (
           <span
             className={cn(
-              "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-[2px] text-[9.5px] leading-none font-semibold tabular-nums ring-1 ring-inset",
+              "inline-flex shrink-0 items-center gap-0.5 text-[11px] leading-none font-medium tabular-nums",
               trend.value === 0
-                ? "bg-muted/80 text-muted-foreground ring-border"
+                ? "text-muted-foreground"
                 : isPositive
-                  ? "bg-emerald-500/10 text-emerald-700 ring-emerald-500/25"
-                  : "bg-rose-500/10 text-rose-700 ring-rose-500/25",
+                  ? "text-emerald-600"
+                  : "text-rose-600",
             )}
             title={trend.label}
           >
-            <TrendIcon className="h-2.5 w-2.5" strokeWidth={2.4} />
+            <TrendIcon className="h-3 w-3" strokeWidth={2.2} />
             {trend.value > 0 ? `+${trend.value}` : trend.value}
             {trend.suffix ?? ""}
           </span>
         ) : badge ? (
           <span
             className={cn(
-              "inline-flex shrink-0 items-center rounded-full px-1.5 py-[2px] text-[9.5px] leading-none font-semibold ring-1 ring-inset",
-              styles.badge,
+              "inline-flex shrink-0 items-center rounded border px-1.5 py-[1px] text-[10px] leading-tight font-medium",
+              accent.badge,
             )}
           >
             {badge}
@@ -225,20 +210,20 @@ export default function MetricCard({
         ) : null}
       </div>
 
-      {/* Row 3: Optional contextual subtitle */}
+      {/* Context Zone: Optional comparison / baseline subtext */}
       {subtitle && (
-        <div className="text-muted-foreground mt-1 truncate text-[10.5px] leading-tight">
+        <div className="text-muted-foreground mt-1 truncate text-[11px] leading-tight">
           {subtitle}
         </div>
       )}
 
       {/* Optional compact breakdown strip */}
       {breakdown && breakdown.length > 0 && (
-        <div className="border-border/60 mt-1.5 flex flex-wrap items-center gap-1 border-t pt-1">
+        <div className="border-border/70 mt-2 flex flex-wrap items-center gap-1 border-t pt-1.5">
           {breakdown.map((item) => (
             <span
               key={item.label}
-              className="bg-background/85 text-muted-foreground ring-border/60 inline-flex items-center gap-1 rounded px-1 py-[1px] text-[9.5px] leading-tight tabular-nums ring-1 ring-inset"
+              className="bg-muted/45 text-muted-foreground inline-flex items-center gap-1 rounded px-1.5 py-[1px] text-[10px] leading-tight tabular-nums"
             >
               <span>{item.label}</span>
               <span className="text-foreground font-semibold">
@@ -249,8 +234,8 @@ export default function MetricCard({
         </div>
       )}
 
-      {/* Optional footer slot (e.g., sparklines) */}
-      {footer && <div className="mt-1.5">{footer}</div>}
+      {/* Trend / Sparkline Zone */}
+      {footer && <div className="mt-2">{footer}</div>}
     </>
   );
 
