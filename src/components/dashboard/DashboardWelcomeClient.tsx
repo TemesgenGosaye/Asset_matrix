@@ -97,7 +97,7 @@ export default function DashboardWelcomeClient({
       className={`dashboard-welcome border-border/70 relative isolate flex min-h-[190px] items-center overflow-hidden rounded-2xl border px-5 py-6 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.55)] sm:min-h-[240px] sm:px-8 sm:py-10 ${className ?? ""}`}
     >
       <Image
-        src="/images/welcome bg image.webp"
+        src="/images/Image bg for geerting text.webp"
         alt=""
         fill
         priority
