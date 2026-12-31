@@ -66,7 +66,6 @@ describe("NAV_REGISTRY integrity", () => {
 
     // House Admin: every item starts on.
     for (const key of [
-      "house.hams-dashboard",
       "house.register",
       "house.queue",
       "house.request",
@@ -143,9 +142,7 @@ describe("isActivePath", () => {
 
   it("matches exactly when the item is marked exact", () => {
     expect(isActivePath("/dashboard", "/dashboard", true)).toBe(true);
-    expect(
-      isActivePath("/dashboard/house-allocation", "/dashboard", true),
-    ).toBe(false);
+    expect(isActivePath("/dashboard/reports", "/dashboard", true)).toBe(false);
   });
 });
 

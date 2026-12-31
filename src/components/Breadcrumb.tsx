@@ -8,7 +8,6 @@ const BREADCRUMB_KEYS: Record<string, string> = {
   Home: "breadcrumb.home",
   Dashboard: "nav.dashboard",
   "Facility & House": "nav.section.housing",
-  "House Dashboard": "hams.dashboard.title",
   Assets: "nav.assets",
   Employees: "nav.employees",
   Users: "nav.users",

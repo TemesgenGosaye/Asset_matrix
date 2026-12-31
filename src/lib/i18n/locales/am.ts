@@ -323,31 +323,16 @@ const am: Record<string, string> = {
   "dashboard.noOrgTitle": "ድርጅት አልተመደበም",
   "dashboard.noOrgDesc":
     "የቤት ትንተናን ከመመልከትዎ በፊት አስተዳዳሪ መለያዎን ከድርጅት ጋር እንዲያገናኝ ይጠይቁ።",
-  "welcome.badge": "እንኳን ደህና መጡ",
+  "welcome.badge": "የሥራ አጠቃላይ እይታ",
   "welcome.today": "ዛሬ",
   "welcome.morning": "እንደምን አደሩ",
-  "welcome.morningNote": "የዛሬውን ሥራ በትኩረት እንጀምር።",
+  "welcome.morningNote": "የዛሬው የሥራ አጠቃላይ እይታ ዝግጁ ነው።",
   "welcome.afternoon": "እንደምን ዋሉ",
-  "welcome.afternoonNote": "የዕለት ተዕለት ሥራዎችዎን በብቃት ይከታተሉ።",
+  "welcome.afternoonNote": "የአሁኑ ሁኔታ በንብረትና በቤት አስተዳደር ይመልከቱ።",
   "welcome.evening": "እንደምን አመሹ",
-  "welcome.eveningNote": "የቀኑን አፈጻጸም በግልጽ ይመልከቱ።",
-  "welcome.late": "ምሽት ላይ በሥራ ላይ",
-  "welcome.lateNote": "ቀጥታ መረጃዎችዎ ለእይታ ዝግጁ ናቸው።",
-
-  // ── House Allocation Dashboard (HAMS) ─────────────────────────────────────
-  "hams.dashboard.title": "የቤት ዳሽቦርድ",
-  "hams.dashboard.subtitle":
-    "የመኖሪያ ቤቶች አቅም፣ የወረፋ ውሳኔዎችና የነዋሪነት ሁኔታ ማዕከላዊ መቆጣጠሪያ።",
-  "hams.dashboard.liveSynced": "ቀጥታ ወረፋ ተመሳስሏል",
-  "hams.quickActions.title": "ዋና ትእዛዞችና ፈጣን እርምጃዎች",
-  "hams.quickActions.subtitle":
-    "ወረፋዎችን ለመገምገም፣ ዝውውሮችን ለማስተናገድና ርክክብ ለማካሄድ ፈጣን አቋራጮች",
-  "hams.quickActions.needsInspection": "ምርመራ የሚያስፈልጋቸው",
-  "hams.quickActions.needsInspectionDesc": "ምርመራ በመጠባበቅ ላይ ያሉ የተለቀቁ ቤቶች",
-  "hams.quickActions.inspectNow": "አሁን መርምር",
-  "hams.quickActions.runQueue": "ወረፋ አስኪድ / ገምግም",
-  "hams.quickActions.runQueueDesc": "ደረጃ 1 የቡድን ምደባና ደረጃ 2 MCDA ደረጃ አሰጣጥ",
-  "hams.quickActions.ready": "{{count}} ዝግጁ",
+  "welcome.eveningNote": "የቀኑን አፈጻጸም ከመዝጋትዎ በፊት ይገምግሙ።",
+  "welcome.late": "እንደምን አመሹ",
+  "welcome.lateNote": "አጠቃላይ እይታዎ በሚፈልጉበት ጊዜ ሁሉ ይገኛል።",
 
   // ── Housing Pages ─────────────────────────────────────────────────────────
   "housing.request.title": "የቤት ጥያቄ፡ የሠራተኛ ማረጋገጫ",

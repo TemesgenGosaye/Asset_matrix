@@ -436,33 +436,17 @@ const en: Record<string, string> = {
   "dashboard.noOrgTitle": "No organization assigned",
   "dashboard.noOrgDesc":
     "Ask an administrator to assign your account to an organization before viewing house analytics.",
-  "welcome.badge": "Welcome back",
+  "welcome.badge": "Operations overview",
   "welcome.today": "Today",
   "welcome.morning": "Good morning",
-  "welcome.morningNote": "A focused start to today's operations.",
+  "welcome.morningNote": "Your operational overview is ready for today.",
   "welcome.afternoon": "Good afternoon",
-  "welcome.afternoonNote": "Keeping momentum across your portfolio.",
+  "welcome.afternoonNote":
+    "Here is the current position across your portfolio.",
   "welcome.evening": "Good evening",
-  "welcome.eveningNote": "A clear view as the day winds down.",
-  "welcome.late": "Working late",
-  "welcome.lateNote": "Your live overview is ready when you are.",
-
-  // House Allocation Dashboard (HAMS)
-  "hams.dashboard.title": "House Dashboard",
-  "hams.dashboard.subtitle":
-    "Central executive command console for residential housing capacity, priority queue decisions, and occupancy.",
-  "hams.dashboard.liveSynced": "Live Queue Synced",
-  "hams.quickActions.title": "Command & Quick Actions",
-  "hams.quickActions.subtitle":
-    "Direct operational shortcuts to review queues, process transfers, and conduct handbacks",
-  "hams.quickActions.needsInspection": "Needs Inspection",
-  "hams.quickActions.needsInspectionDesc":
-    "Vacated houses held in inspection wait-state",
-  "hams.quickActions.inspectNow": "Inspect Now",
-  "hams.quickActions.runQueue": "Run / Review Queue",
-  "hams.quickActions.runQueueDesc":
-    "Stage 1 cohort sorting & Stage 2 MCDA ranking",
-  "hams.quickActions.ready": "{{count}} ready",
+  "welcome.eveningNote": "Review today's figures before closing out.",
+  "welcome.late": "Good evening",
+  "welcome.lateNote": "Your overview is available whenever you need it.",
 
   // Housing Pages
   "housing.request.title": "House Request: Employee Verification",

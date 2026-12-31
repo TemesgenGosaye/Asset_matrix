@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Activity, AlertTriangle, LayoutDashboard } from "lucide-react";
 import ChartCard from "./ChartCard";
@@ -70,27 +70,7 @@ export default function HouseAnalyticsDashboard({
   const [data, setData] = useState<HouseAnalyticsResponse>(initialData);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [spotlightIndex, setSpotlightIndex] = useState(0);
-  const [spotlightPaused, setSpotlightPaused] = useState(false);
   const requestId = useRef(0);
-
-  useEffect(() => {
-    if (spotlightPaused || data.kpis.length < 2) return;
-
-    const timer = window.setInterval(() => {
-      if (
-        document.visibilityState !== "visible" ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        return;
-      }
-      setSpotlightIndex((current) => (current + 1) % data.kpis.length);
-    }, 3200);
-
-    return () => window.clearInterval(timer);
-  }, [data.kpis.length, spotlightPaused]);
-
-  const activeSpotlightIndex = spotlightIndex % Math.max(data.kpis.length, 1);
 
   async function load(next: HouseAnalyticsQuery) {
     const id = ++requestId.current;
@@ -186,32 +166,17 @@ export default function HouseAnalyticsDashboard({
         </div>
 
         <div className="border-border/60 mt-4 mb-2 flex items-center justify-between gap-3 border-t pt-3">
-          <div className="flex items-center gap-2">
-            <span className="bg-primary/70 h-1.5 w-1.5 shrink-0 rounded-full" />
-            <p className="text-foreground text-[10px] font-semibold tracking-[0.16em] uppercase">
-              Key metrics
-            </p>
-          </div>
           <p className="text-muted-foreground text-[11px] font-medium">
-            Live estate position
+            Key metrics
           </p>
+          <p className="text-muted-foreground text-[11px]">Current position</p>
         </div>
         <div
           aria-label="Key metrics"
           className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5"
-          onPointerLeave={() => setSpotlightPaused(false)}
         >
-          {data.kpis.map((kpi, index) => (
-            <KpiCard
-              key={kpi.id}
-              kpi={kpi}
-              featured={!spotlightPaused && index === activeSpotlightIndex}
-              onSpotlight={() => {
-                setSpotlightIndex(index);
-                setSpotlightPaused(true);
-              }}
-              onRelease={() => setSpotlightPaused(false)}
-            />
+          {data.kpis.map((kpi) => (
+            <KpiCard key={kpi.id} kpi={kpi} />
           ))}
         </div>
       </div>

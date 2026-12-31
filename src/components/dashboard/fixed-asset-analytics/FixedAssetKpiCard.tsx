@@ -7,9 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import MetricCard, { type MetricCardVariant } from "@/components/MetricCard";
-import MiniSparkline from "@/components/dashboard/analytics/MiniSparkline";
 import type { FixedAssetAnalyticsKpi } from "@/lib/fixed-asset-analytics/contract";
-import { cn } from "@/lib/utils";
 
 const icons: Record<string, LucideIcon> = {
   "total-assets": Boxes,
@@ -21,9 +19,9 @@ const icons: Record<string, LucideIcon> = {
 
 const variantMap: Record<FixedAssetAnalyticsKpi["variant"], MetricCardVariant> =
   {
-    brass: "brass",
-    navy: "info",
-    success: "success",
+    brass: "default",
+    navy: "default",
+    success: "default",
     warning: "warning",
     destructive: "destructive",
   };
@@ -36,7 +34,6 @@ export default function FixedAssetKpiCard({ kpi }: FixedAssetKpiCardProps) {
   const Icon = icons[kpi.id] ?? Boxes;
   const hasTrend = typeof kpi.trend === "number" && Number.isFinite(kpi.trend);
   const trendValue = kpi.trend ?? 0;
-  const positive = kpi.positiveIsGood ? trendValue >= 0 : trendValue <= 0;
   const display =
     kpi.unit === "percent"
       ? `${kpi.value.toLocaleString()}%`
@@ -59,17 +56,6 @@ export default function FixedAssetKpiCard({ kpi }: FixedAssetKpiCardProps) {
               suffix: "%",
             }
           : undefined
-      }
-      badge={!hasTrend ? "Baseline" : undefined}
-      footer={
-        <MiniSparkline
-          values={kpi.sparkline}
-          positive={positive}
-          className={cn(
-            "h-3 w-full",
-            positive ? "text-emerald-600" : "text-rose-600",
-          )}
-        />
       }
     />
   );

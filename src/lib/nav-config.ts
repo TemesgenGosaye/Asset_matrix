@@ -74,11 +74,6 @@ export const navSections: NavSection[] = [
     title: "House Admin",
     items: [
       {
-        label: "Dashboard",
-        href: "/dashboard/house-allocation",
-        icon: LayoutDashboard,
-      },
-      {
         label: "Employees",
         href: "/employees",
         icon: UsersRound,

@@ -179,14 +179,6 @@ export const NAV_REGISTRY: readonly NavRegistrySection[] = [
     titleKey: "nav.section.housing",
     items: [
       {
-        key: "house.hams-dashboard",
-        label: "Dashboard",
-        shortLabel: "Home",
-        labelKey: "nav.dashboard",
-        href: "/dashboard/house-allocation",
-        icon: LayoutDashboard,
-      },
-      {
         key: "house.employees",
         label: "Employees",
         labelKey: "nav.employees",

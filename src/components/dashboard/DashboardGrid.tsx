@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, lazy, Suspense, memo } from "react";
+import Link from "next/link";
 import {
   DndContext,
   closestCenter,
@@ -1214,13 +1215,13 @@ export function HousingSummaryWidget() {
         </span>
       </div>
 
-      <a
-        href="/dashboard/house-allocation"
-        className="text-primary focus-visible:ring-ring inline-flex items-center gap-1 text-xs font-semibold underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      <Link
+        href="/houses/allocated"
+        className="text-primary focus-visible:ring-ring inline-flex items-center gap-1 text-xs font-medium underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         Open House Ledger
         <ArrowUpRight className="h-3 w-3" aria-hidden />
-      </a>
+      </Link>
     </div>
   );
 }
@@ -1583,7 +1584,10 @@ export default function DashboardGrid({
   }, []);
 
   useEffect(() => {
-    fetchWidgets();
+    const timer = window.setTimeout(() => {
+      void fetchWidgets();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchWidgets]);
 
   const handleDragEnd = useCallback(

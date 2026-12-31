@@ -111,9 +111,9 @@ export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
     adminOnly: true,
   },
   // ── House Admin ───────────────────────────────────────────────────────────
-  // These surface the Housing Allocation Module on the main dashboard instead of
-  // making an officer walk to /dashboard/house-allocation to find out whether
-  // anything is on fire. Every one of them is permission-gated: a Standard User
+  // These surface housing operations on the main dashboard instead of
+  // making an officer walk to the house ledger to find out whether
+  // anything needs attention. Every one of them is permission-gated: a Standard User
   // holds `house_request:create` and nothing else in this module, so without a
   // server-side gate they would be able to read org-wide housing occupancy,
   // vacancy and employee housing files.
