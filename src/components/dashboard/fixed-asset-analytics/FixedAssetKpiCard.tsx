@@ -66,7 +66,7 @@ export default function FixedAssetKpiCard({ kpi }: FixedAssetKpiCardProps) {
           values={kpi.sparkline}
           positive={positive}
           className={cn(
-            "h-3.5 w-full",
+            "h-3 w-full",
             positive ? "text-emerald-600" : "text-rose-600",
           )}
         />

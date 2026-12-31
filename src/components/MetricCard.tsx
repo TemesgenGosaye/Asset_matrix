@@ -140,12 +140,12 @@ export default function MetricCard({
   const isInteractive = Boolean(href);
 
   const surfaceClasses = cn(
-    "metric-card group relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-border/80 bg-gradient-to-b from-card to-muted/[0.18] py-2.5 pr-3 pl-3.5 text-left shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-all duration-150",
+    "metric-card group relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-border/80 bg-gradient-to-b from-card to-muted/[0.16] py-2 pr-2.5 pl-3 text-left shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-all duration-150",
     styles.hoverBorder,
     isInteractive &&
-      "hover:-translate-y-px hover:shadow-[0_6px_16px_-6px_rgb(15_23_42/0.12)] motion-reduce:hover:translate-y-0",
+      "hover:-translate-y-px hover:shadow-[0_4px_12px_-4px_rgb(15_23_42/0.12)] motion-reduce:hover:translate-y-0",
     featured &&
-      "border-primary/45 ring-1 ring-primary/20 shadow-[0_4px_14px_-4px_rgb(15_23_42/0.10)]",
+      "border-primary/45 ring-1 ring-primary/20 shadow-[0_3px_10px_-4px_rgb(15_23_42/0.10)]",
     className,
   );
 
@@ -155,21 +155,21 @@ export default function MetricCard({
       <span
         aria-hidden
         className={cn(
-          "absolute inset-y-0 left-0 w-[3px] opacity-75 transition-opacity duration-150 group-hover:opacity-100",
+          "absolute inset-y-0 left-0 w-[2.5px] opacity-80 transition-opacity duration-150 group-hover:opacity-100",
           styles.rail,
           featured && "opacity-100",
         )}
       />
 
-      {/* Row 1: Micro-label + affordance + tinted icon chip */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-muted-foreground flex min-w-0 items-center gap-1 text-[10.5px] leading-tight font-semibold tracking-[0.05em] uppercase">
+      {/* Row 1: Micro-label + affordance + compact icon chip */}
+      <div className="flex items-center justify-between gap-1.5">
+        <span className="text-muted-foreground flex min-w-0 items-center gap-1 text-[10px] leading-none font-semibold tracking-[0.06em] uppercase">
           <span className="truncate">{title}</span>
           {isInteractive && (
             <ArrowUpRight
               aria-hidden
-              className="text-muted-foreground/70 h-3 w-3 shrink-0 -translate-x-0.5 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
-              strokeWidth={2}
+              className="text-muted-foreground/70 h-2.5 w-2.5 shrink-0 -translate-x-0.5 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
+              strokeWidth={2.25}
             />
           )}
         </span>
@@ -177,20 +177,20 @@ export default function MetricCard({
           <span
             aria-hidden
             className={cn(
-              "flex h-6 w-6 shrink-0 items-center justify-center rounded-md ring-1 ring-inset",
+              "flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] ring-1 ring-inset",
               styles.icon,
             )}
           >
-            <Icon className="h-3.5 w-3.5" strokeWidth={1.85} />
+            <Icon className="h-3 w-3" strokeWidth={1.9} />
           </span>
         )}
       </div>
 
-      {/* Row 2: Executive tabular figure + trend / badge pill */}
-      <div className="mt-1.5 flex items-baseline justify-between gap-2">
+      {/* Row 2: Executive tabular figure + compact trend / badge pill */}
+      <div className="mt-1 flex items-baseline justify-between gap-1.5">
         <div
           className={cn(
-            "text-foreground truncate text-[1.35rem] leading-none font-bold tracking-[-0.025em] tabular-nums",
+            "text-foreground truncate text-lg leading-none font-bold tracking-[-0.02em] tabular-nums sm:text-[1.2rem]",
             valueClassName,
           )}
         >
@@ -200,7 +200,7 @@ export default function MetricCard({
         {trend ? (
           <span
             className={cn(
-              "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] leading-none font-semibold tabular-nums ring-1 ring-inset",
+              "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-[2px] text-[9.5px] leading-none font-semibold tabular-nums ring-1 ring-inset",
               trend.value === 0
                 ? "bg-muted/80 text-muted-foreground ring-border"
                 : isPositive
@@ -216,7 +216,7 @@ export default function MetricCard({
         ) : badge ? (
           <span
             className={cn(
-              "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] leading-none font-semibold ring-1 ring-inset",
+              "inline-flex shrink-0 items-center rounded-full px-1.5 py-[2px] text-[9.5px] leading-none font-semibold ring-1 ring-inset",
               styles.badge,
             )}
           >
@@ -227,18 +227,18 @@ export default function MetricCard({
 
       {/* Row 3: Optional contextual subtitle */}
       {subtitle && (
-        <div className="text-muted-foreground mt-1.5 truncate text-[11px] leading-tight">
+        <div className="text-muted-foreground mt-1 truncate text-[10.5px] leading-tight">
           {subtitle}
         </div>
       )}
 
       {/* Optional compact breakdown strip */}
       {breakdown && breakdown.length > 0 && (
-        <div className="border-border/60 mt-2 flex flex-wrap items-center gap-1 border-t pt-1.5">
+        <div className="border-border/60 mt-1.5 flex flex-wrap items-center gap-1 border-t pt-1">
           {breakdown.map((item) => (
             <span
               key={item.label}
-              className="bg-background/85 text-muted-foreground ring-border/60 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-none tabular-nums ring-1 ring-inset"
+              className="bg-background/85 text-muted-foreground ring-border/60 inline-flex items-center gap-1 rounded px-1 py-[1px] text-[9.5px] leading-tight tabular-nums ring-1 ring-inset"
             >
               <span>{item.label}</span>
               <span className="text-foreground font-semibold">
@@ -250,7 +250,7 @@ export default function MetricCard({
       )}
 
       {/* Optional footer slot (e.g., sparklines) */}
-      {footer && <div className="mt-2">{footer}</div>}
+      {footer && <div className="mt-1.5">{footer}</div>}
     </>
   );
 

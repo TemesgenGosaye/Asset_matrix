@@ -1233,7 +1233,7 @@ export default function FixedAssetRegisterClient({
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
         {metricsLoading && !metrics
           ? Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-[76px] w-full rounded-lg" />
+              <Skeleton key={i} className="h-[64px] w-full rounded-lg" />
             ))
           : kpiCards.map((k) => (
               <button

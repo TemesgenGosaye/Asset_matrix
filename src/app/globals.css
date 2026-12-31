@@ -117,14 +117,14 @@
   }
 
   .metric-card {
-    padding: 0.625rem 0.75rem 0.625rem 0.875rem;
+    padding: 0.5rem 0.625rem 0.5rem 0.75rem;
     border: 1px solid hsl(var(--border) / 0.8);
     border-radius: calc(var(--radius) - 2px);
     background-color: hsl(var(--card));
     background-image: linear-gradient(
       to bottom,
       hsl(var(--card)),
-      hsl(var(--muted) / 0.18)
+      hsl(var(--muted) / 0.16)
     );
     box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
     transition:
