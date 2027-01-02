@@ -30,37 +30,42 @@ export default function TopQueueTable({ rows }: TopQueueTableProps) {
           No ranked requesters in the active queue.
         </p>
       ) : (
-        <table className="w-full min-w-[34rem] text-left text-xs">
+        <table className="w-full min-w-[34rem] border-collapse text-left text-[13px]">
           <thead>
-            <tr className="text-muted-foreground border-border/60 border-b text-[11px] tracking-[0.06em] uppercase">
-              <th className="py-2 pr-3 font-semibold">Rank</th>
-              <th className="py-2 pr-3 font-semibold">Employee</th>
-              <th className="py-2 pr-3 font-semibold">Band</th>
-              <th className="py-2 pr-3 text-right font-semibold">Score</th>
-              <th className="py-2 pr-3 font-semibold">Status</th>
-              <th className="py-2 font-semibold">
+            <tr className="text-muted-foreground border-border bg-muted/40 border-b text-[11px] font-semibold tracking-[0.04em] uppercase">
+              <th className="px-2.5 py-2 font-semibold">Rank</th>
+              <th className="px-2.5 py-2 font-semibold">Employee</th>
+              <th className="px-2.5 py-2 font-semibold">Band</th>
+              <th className="px-2.5 py-2 text-right font-semibold">Score</th>
+              <th className="px-2.5 py-2 font-semibold">Status</th>
+              <th className="px-2.5 py-2 font-semibold">
                 <span className="sr-only">Open</span>
               </th>
             </tr>
           </thead>
           <tbody className="divide-border/60 divide-y">
             {rows.slice(0, 3).map((row) => (
-              <tr key={`${row.employeeNumber}-${row.rank ?? "unranked"}`}>
-                <td className="housing-serif py-2 pr-3 text-sm font-semibold tabular-nums">
+              <tr
+                key={`${row.employeeNumber}-${row.rank ?? "unranked"}`}
+                className="hover:bg-muted/45 transition-colors duration-150"
+              >
+                <td className="housing-serif px-2.5 py-2 text-sm font-semibold tabular-nums">
                   {row.rank ?? "—"}
                 </td>
-                <td className="py-2 pr-3">
+                <td className="px-2.5 py-2">
                   <p className="truncate font-medium">{row.name}</p>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-[11px] tabular-nums">
                     {row.employeeNumber}
                   </p>
                 </td>
-                <td className="py-2 pr-3 text-sm">{row.grade}</td>
-                <td className="py-2 pr-3 text-right tabular-nums">
+                <td className="px-2.5 py-2 text-[13px]">{row.grade}</td>
+                <td className="px-2.5 py-2 text-right tabular-nums">
                   {row.score === null ? "—" : row.score}
                 </td>
-                <td className="py-2 pr-3 text-xs">{statusLabel(row.status)}</td>
-                <td className="py-2 text-right">
+                <td className="px-2.5 py-2 text-xs">
+                  {statusLabel(row.status)}
+                </td>
+                <td className="px-2.5 py-2 text-right">
                   <Link
                     href={row.href}
                     aria-label={`Open ${row.name} in the house queue`}

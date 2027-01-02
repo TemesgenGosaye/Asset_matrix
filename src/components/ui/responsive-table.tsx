@@ -36,10 +36,6 @@ export interface Column {
   onHeaderClick?: () => void;
   /**
    * Current sort state for this column, applied as `aria-sort` on the `<th>`.
-   *
-   * Without it the sort direction exists only as an icon inside a button whose
-   * accessible name is "Sort by X", so assistive tech cannot tell which column
-   * is sorted or how.
    */
   ariaSort?: "ascending" | "descending" | "none";
 }
@@ -70,7 +66,7 @@ export interface ResponsiveTableProps<T> {
   virtualized?: boolean;
   /** Max height of the virtual scroll container in px (default: 600) */
   virtualMaxHeight?: number;
-  /** Estimated row height in px for virtual scrolling (default: 48) */
+  /** Estimated row height in px for virtual scrolling (default: 44) */
   estimatedRowHeight?: number;
   /** Number of extra rows rendered beyond the visible area (default: 10) */
   overscan?: number;
@@ -78,12 +74,14 @@ export interface ResponsiveTableProps<T> {
 
 /** Renders a column label, optionally as a sort control. */
 function ColumnHeaderContent({ col }: { col: Column }) {
+  const isSorted = Boolean(col.ariaSort && col.ariaSort !== "none");
+
   if (!col.onHeaderClick) {
     return (
-      <>
+      <span className="inline-flex items-center gap-1">
         {col.label}
         {col.icon}
-      </>
+      </span>
     );
   }
   return (
@@ -91,18 +89,27 @@ function ColumnHeaderContent({ col }: { col: Column }) {
       type="button"
       onClick={col.onHeaderClick}
       aria-label={
-        col.ariaSort && col.ariaSort !== "none"
+        isSorted
           ? `Sort by ${col.label}, currently sorted ${
               col.ariaSort === "ascending" ? "ascending" : "descending"
             }`
           : `Sort by ${col.label}`
       }
-      className="hover:text-primary -mx-1 inline-flex items-center gap-1 rounded px-1"
+      className={cn(
+        "hover:text-foreground focus-visible:ring-ring -mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors focus-visible:ring-2 focus-visible:outline-none",
+        isSorted ? "text-foreground" : "text-muted-foreground",
+      )}
     >
       {col.label}
       {col.icon}
     </button>
   );
+}
+
+function alignClass(align?: Column["align"]): string {
+  if (align === "right") return "text-right";
+  if (align === "center") return "text-center";
+  return "text-left";
 }
 
 export function ResponsiveTable<T>({
@@ -113,11 +120,11 @@ export function ResponsiveTable<T>({
   minWidth = "800px",
   keyExtractor = (item) =>
     (item as Record<string, unknown>).id as string | number,
-  emptyMessage = "No data records found",
+  emptyMessage = "No records found",
   emptyDescription = "There are no matching entries to display at this time.",
   emptyIcon,
   striped = false,
-  columnDividers = true,
+  columnDividers = false,
   stickyHeader = true,
   storageKey,
   defaultVisibleColumns,
@@ -127,7 +134,7 @@ export function ResponsiveTable<T>({
   bulkActions,
   virtualized = false,
   virtualMaxHeight = 600,
-  estimatedRowHeight = 48,
+  estimatedRowHeight = 44,
   overscan = 10,
 }: ResponsiveTableProps<T>) {
   const safeColumns = useMemo(() => columns || [], [columns]);
@@ -184,15 +191,13 @@ export function ResponsiveTable<T>({
 
   const handleSelectAll = () => {
     if (!onSelectionChange || !selectedKeys) return;
+    const next = new Set(selectedKeys);
     if (allSelected) {
-      const next = new Set(selectedKeys);
       allPageKeys.forEach((k) => next.delete(k));
-      onSelectionChange(next);
     } else {
-      const next = new Set(selectedKeys);
       allPageKeys.forEach((k) => next.add(k));
-      onSelectionChange(next);
     }
+    onSelectionChange(next);
   };
 
   const handleSelectRow = (key: string) => {
@@ -240,21 +245,21 @@ export function ResponsiveTable<T>({
           <span>Columns</span>
           <Badge
             variant="secondary"
-            className="ml-0.5 h-4 px-1 text-[10px] font-semibold"
+            className="ml-0.5 h-4 px-1 text-[10px] font-medium tabular-nums"
           >
             {visibleColumns.length}/{safeColumns.length}
           </Badge>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52 text-xs">
-        <div className="text-muted-foreground mb-1 flex items-center justify-between border-b px-2 py-1.5 text-xs font-semibold">
-          <span>Toggle Visible Columns</span>
+        <div className="border-border/70 text-muted-foreground mb-1 flex items-center justify-between border-b px-2 py-1.5 text-[11px] font-medium">
+          <span>Visible columns</span>
           <button
             type="button"
             onClick={handleResetColumns}
             className="text-primary text-[11px] font-medium hover:underline"
           >
-            Show All
+            Reset
           </button>
         </div>
         <div className="max-h-56 space-y-0.5 overflow-y-auto">
@@ -290,11 +295,11 @@ export function ResponsiveTable<T>({
   // Bulk actions toolbar
   const bulkBar =
     selectable && selectedKeys && selectedKeys.size > 0 ? (
-      <div className="bg-primary/10 border-primary/30 flex items-center gap-3 rounded-lg border px-3.5 py-1.5 text-xs">
-        <span className="text-foreground font-semibold">
-          {selectedKeys.size} row{selectedKeys.size > 1 ? "s" : ""} selected
+      <div className="border-primary/25 bg-primary/[0.06] flex flex-wrap items-center gap-2.5 rounded-lg border px-3 py-1.5 text-xs">
+        <span className="text-foreground font-medium tabular-nums">
+          {selectedKeys.size} selected
         </span>
-        <div className="bg-border h-4 w-px" />
+        <div className="bg-border h-3.5 w-px" />
         {bulkActions}
         <Button
           variant="ghost"
@@ -303,28 +308,28 @@ export function ResponsiveTable<T>({
           className="text-muted-foreground hover:text-foreground h-6 px-2 text-xs"
         >
           <X className="mr-1 h-3 w-3" />
-          Deselect all
+          Clear
         </Button>
       </div>
     ) : null;
 
   const toolbarContent =
     columnToggleUI || bulkBar ? (
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div>{bulkBar}</div>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="min-w-0">{bulkBar}</div>
         <div className="ml-auto">{columnToggleUI}</div>
       </div>
     ) : null;
 
-  // Empty state
+  // Unified Empty State
   if (!data || data.length === 0) {
     return (
       <>
         {toolbarContent}
-        <div className="border-border bg-card flex w-full flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed p-12 text-center shadow-xs">
-          <div className="bg-muted text-muted-foreground mb-1 flex h-12 w-12 items-center justify-center rounded-full">
+        <div className="border-border bg-card flex w-full flex-col items-center justify-center gap-2 rounded-lg border px-6 py-12 text-center">
+          <div className="bg-muted text-muted-foreground mb-1 flex h-10 w-10 items-center justify-center rounded-full">
             {emptyIcon || (
-              <Inbox className="text-muted-foreground/70 h-6 w-6" />
+              <Inbox className="text-muted-foreground/70 h-5 w-5" />
             )}
           </div>
           <h3 className="text-foreground text-sm font-semibold">
@@ -338,33 +343,115 @@ export function ResponsiveTable<T>({
     );
   }
 
-  // 100% Solid column divider styling
-  const cellBorderClass = columnDividers
-    ? "border-r border-border last:border-r-0"
+  const dividerClass = columnDividers
+    ? "border-r border-border/60 last:border-r-0"
     : "";
-  const headBorderClass = columnDividers
-    ? "border-r border-border last:border-r-0"
-    : "";
+
+  const renderTableHeader = (forceSticky = false) => (
+    <TableHeader
+      className={cn(
+        (stickyHeader || forceSticky) &&
+          "bg-muted/90 sticky top-0 z-10 backdrop-blur-xs",
+      )}
+    >
+      <TableRow>
+        {selectable && (
+          <TableHead className={cn("w-10 px-3.5", dividerClass)}>
+            <Checkbox
+              checked={allSelected}
+              ref={(el) => {
+                if (el)
+                  (el as unknown as HTMLInputElement).indeterminate =
+                    !!someSelected;
+              }}
+              onCheckedChange={handleSelectAll}
+              aria-label="Select all rows on page"
+            />
+          </TableHead>
+        )}
+        {visibleColumns.map((col) => (
+          <TableHead
+            key={col.key}
+            aria-sort={col.ariaSort}
+            className={cn(
+              alignClass(col.align),
+              dividerClass,
+              col.ariaSort && col.ariaSort !== "none" && "text-foreground",
+              col.className,
+            )}
+          >
+            <ColumnHeaderContent col={col} />
+          </TableHead>
+        ))}
+      </TableRow>
+    </TableHeader>
+  );
+
+  const renderDataRow = (
+    item: T,
+    displayIndex: number,
+    options?: {
+      dataIndex?: number;
+      ref?: (el: HTMLTableRowElement | null) => void;
+    },
+  ) => {
+    const itemKey = String(keyExtractor(item));
+    const isSelected = selectedKeys?.has(itemKey) ?? false;
+
+    return (
+      <TableRow
+        key={itemKey}
+        data-index={options?.dataIndex}
+        data-state={isSelected ? "selected" : undefined}
+        ref={options?.ref}
+        className={cn(
+          !isSelected && striped && displayIndex % 2 === 1 && "bg-muted/20",
+        )}
+      >
+        {selectable && (
+          <TableCell className={cn("w-10 px-3.5", dividerClass)}>
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={() => handleSelectRow(itemKey)}
+              aria-label={`Select row ${displayIndex + 1}`}
+            />
+          </TableCell>
+        )}
+        {visibleColumns.map((col) => (
+          <TableCell
+            key={col.key}
+            className={cn(alignClass(col.align), dividerClass, col.className)}
+          >
+            {renderCell(item, col.key, options?.dataIndex ?? displayIndex)}
+          </TableCell>
+        ))}
+      </TableRow>
+    );
+  };
 
   // Mobile card view mode
   if (mobileCardView) {
     return (
       <>
         {toolbarContent}
-        {/* Mobile: Card view */}
-        <div className="block space-y-3 lg:hidden">
-          {data.map((item) => {
+        {/* Mobile: Clean card list */}
+        <div className="block space-y-2.5 lg:hidden">
+          {data.map((item, idx) => {
             const itemKey = String(keyExtractor(item));
+            const isSelected = selectedKeys?.has(itemKey) ?? false;
             return (
               <Card
                 key={itemKey}
-                className="border-border bg-card hover:border-primary/50 overflow-hidden border shadow-xs transition-all"
+                className={cn(
+                  "border-border bg-card overflow-hidden border transition-colors",
+                  isSelected && "border-primary/40 bg-primary/[0.04]",
+                )}
               >
-                <CardContent className="space-y-2.5 p-4">
+                <CardContent className="space-y-1.5 p-3.5">
                   {selectable && (
-                    <div className="border-border flex items-center gap-2 border-b pb-1.5">
+                    <div className="border-border/60 mb-1 flex items-center gap-2 border-b pb-2">
                       <Checkbox
-                        checked={selectedKeys?.has(itemKey) ?? false}
+                        checked={isSelected}
                         onCheckedChange={() => handleSelectRow(itemKey)}
                       />
                       <span className="text-muted-foreground text-xs font-medium">
@@ -375,13 +462,13 @@ export function ResponsiveTable<T>({
                   {visibleColumns.map((col) => (
                     <div
                       key={col.key}
-                      className="border-border/40 flex items-center justify-between gap-4 border-b py-0.5 last:border-b-0"
+                      className="border-border/40 flex items-center justify-between gap-4 border-b py-1 last:border-b-0"
                     >
-                      <span className="text-muted-foreground shrink-0 text-xs font-medium">
-                        {col.label}:
+                      <span className="text-muted-foreground shrink-0 text-[11px] font-medium">
+                        {col.label}
                       </span>
-                      <div className="scrollbar-none overflow-x-auto text-right text-xs font-normal whitespace-nowrap">
-                        {renderCell(item, col.key, data.indexOf(item))}
+                      <div className="text-foreground scrollbar-none overflow-x-auto text-right text-[13px] font-normal whitespace-nowrap tabular-nums">
+                        {renderCell(item, col.key, idx)}
                       </div>
                     </div>
                   ))}
@@ -391,105 +478,13 @@ export function ResponsiveTable<T>({
           })}
         </div>
 
-        {/* Desktop: 100% Solid Table view */}
-        <div className="border-border bg-background hidden overflow-hidden rounded-xl border shadow-xs lg:block">
+        {/* Desktop: Unified Table view */}
+        <div className="border-border bg-card hidden overflow-hidden rounded-lg border lg:block">
           <div className="scrollbar-thin overflow-x-auto">
             <Table style={{ minWidth }}>
-              <TableHeader
-                className={cn(
-                  stickyHeader ? "sticky top-0 z-10" : "",
-                  "bg-muted border-border border-b-2 ",
-                )}
-              >
-                <TableRow className="hover:bg-muted border-border border-b-2 ">
-                  {selectable && (
-                    <TableHead
-                      className={cn(
-                        "border-border w-10 border-b-2 px-3.5",
-                        headBorderClass,
-                      )}
-                    >
-                      <Checkbox
-                        checked={allSelected}
-                        ref={(el) => {
-                          if (el)
-                            (el as unknown as HTMLInputElement).indeterminate =
-                              !!someSelected;
-                        }}
-                        onCheckedChange={handleSelectAll}
-                      />
-                    </TableHead>
-                  )}
-                  {visibleColumns.map((col) => (
-                    <TableHead
-                      key={col.key}
-                      aria-sort={col.ariaSort}
-                      className={cn(
-                        "text-foreground border-border border-b-2 text-xs font-bold tracking-wider whitespace-nowrap uppercase",
-                        col.align === "right"
-                          ? "text-right"
-                          : col.align === "center"
-                            ? "text-center"
-                            : "text-left",
-                        headBorderClass,
-                        col.className,
-                      )}
-                    >
-                      <ColumnHeaderContent col={col} />
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody className="bg-background divide-border divide-y">
-                {data.map((item, idx) => {
-                  const itemKey = String(keyExtractor(item));
-                  const isSelected = selectedKeys?.has(itemKey) ?? false;
-                  return (
-                    <TableRow
-                      key={itemKey}
-                      data-state={isSelected ? "selected" : undefined}
-                      className={cn(
-                        "border-border border-b transition-colors duration-150",
-                        isSelected
-                          ? "bg-primary/10"
-                          : striped && idx % 2 === 1
-                            ? "bg-muted/40 hover:bg-muted  "
-                            : "bg-background hover:bg-muted/90 ",
-                      )}
-                    >
-                      {selectable && (
-                        <TableCell
-                          className={cn(
-                            "border-border w-10 border-b px-3.5",
-                            cellBorderClass,
-                          )}
-                        >
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => handleSelectRow(itemKey)}
-                          />
-                        </TableCell>
-                      )}
-                      {visibleColumns.map((col) => (
-                        <TableCell
-                          key={col.key}
-                          className={cn(
-                            "text-foreground border-border border-b px-4 py-3 text-sm font-normal whitespace-nowrap",
-                            col.align === "right"
-                              ? "text-right"
-                              : col.align === "center"
-                                ? "text-center"
-                                : "text-left",
-                            cellBorderClass,
-                            col.className,
-                          )}
-                        >
-                          {renderCell(item, col.key, idx)}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
-                })}
+              {renderTableHeader()}
+              <TableBody>
+                {data.map((item, idx) => renderDataRow(item, idx))}
               </TableBody>
             </Table>
           </div>
@@ -507,54 +502,15 @@ export function ResponsiveTable<T>({
     return (
       <>
         {toolbarContent}
-        <div className="border-border bg-background w-full overflow-hidden rounded-xl border shadow-xs">
+        <div className="border-border bg-card w-full overflow-hidden rounded-lg border">
           <div
             ref={scrollContainerRef}
             className="scrollbar-thin overflow-auto"
             style={{ maxHeight: virtualMaxHeight }}
           >
             <Table style={{ minWidth }}>
-              <TableHeader className="bg-muted border-border sticky top-0 z-10 border-b-2 shadow-xs ">
-                <TableRow className="hover:bg-muted border-border border-b-2 ">
-                  {selectable && (
-                    <TableHead
-                      className={cn(
-                        "border-border w-10 border-b-2 px-3.5",
-                        headBorderClass,
-                      )}
-                    >
-                      <Checkbox
-                        checked={allSelected}
-                        ref={(el) => {
-                          if (el)
-                            (el as unknown as HTMLInputElement).indeterminate =
-                              !!someSelected;
-                        }}
-                        onCheckedChange={handleSelectAll}
-                      />
-                    </TableHead>
-                  )}
-                  {visibleColumns.map((col) => (
-                    <TableHead
-                      key={col.key}
-                      aria-sort={col.ariaSort}
-                      className={cn(
-                        "text-foreground border-border border-b-2 text-xs font-bold tracking-wider whitespace-nowrap uppercase",
-                        col.align === "right"
-                          ? "text-right"
-                          : col.align === "center"
-                            ? "text-center"
-                            : "text-left",
-                        headBorderClass,
-                        col.className,
-                      )}
-                    >
-                      <ColumnHeaderContent col={col} />
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody className="bg-background divide-border divide-y">
+              {renderTableHeader(true)}
+              <TableBody>
                 {virtualItems.length > 0 && (
                   <tr>
                     <td
@@ -563,58 +519,12 @@ export function ResponsiveTable<T>({
                     />
                   </tr>
                 )}
-                {virtualItems.map((virtualRow, idx) => {
-                  const item = data[virtualRow.index];
-                  const itemKey = String(keyExtractor(item));
-                  const isSelected = selectedKeys?.has(itemKey) ?? false;
-                  return (
-                    <TableRow
-                      key={itemKey}
-                      data-index={virtualRow.index}
-                      data-state={isSelected ? "selected" : undefined}
-                      ref={measureRef}
-                      className={cn(
-                        "border-border border-b transition-colors duration-150",
-                        isSelected
-                          ? "bg-primary/10"
-                          : striped && idx % 2 === 1
-                            ? "bg-muted/40 hover:bg-muted  "
-                            : "bg-background hover:bg-muted/90 ",
-                      )}
-                    >
-                      {selectable && (
-                        <TableCell
-                          className={cn(
-                            "border-border w-10 border-b px-3.5",
-                            cellBorderClass,
-                          )}
-                        >
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => handleSelectRow(itemKey)}
-                          />
-                        </TableCell>
-                      )}
-                      {visibleColumns.map((col) => (
-                        <TableCell
-                          key={col.key}
-                          className={cn(
-                            "text-foreground border-border border-b px-4 py-3 text-sm font-normal whitespace-nowrap",
-                            col.align === "right"
-                              ? "text-right"
-                              : col.align === "center"
-                                ? "text-center"
-                                : "text-left",
-                            cellBorderClass,
-                            col.className,
-                          )}
-                        >
-                          {renderCell(item, col.key, virtualRow.index)}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
-                })}
+                {virtualItems.map((virtualRow, idx) =>
+                  renderDataRow(data[virtualRow.index], idx, {
+                    dataIndex: virtualRow.index,
+                    ref: measureRef,
+                  }),
+                )}
                 {virtualItems.length > 0 && (
                   <tr>
                     <td
@@ -635,108 +545,16 @@ export function ResponsiveTable<T>({
     );
   }
 
-  // Standard Plain Table mode
+  // Standard Table mode
   return (
     <>
       {toolbarContent}
-      <div className="border-border bg-background w-full overflow-hidden rounded-xl border shadow-xs">
+      <div className="border-border bg-card w-full overflow-hidden rounded-lg border">
         <div className="scrollbar-thin overflow-x-auto">
           <Table style={{ minWidth }}>
-            <TableHeader
-              className={cn(
-                stickyHeader ? "sticky top-0 z-10" : "",
-                "bg-muted border-border border-b-2 ",
-              )}
-            >
-              <TableRow className="hover:bg-muted border-border border-b-2 ">
-                {selectable && (
-                  <TableHead
-                    className={cn(
-                      "border-border w-10 border-b-2 px-3.5",
-                      headBorderClass,
-                    )}
-                  >
-                    <Checkbox
-                      checked={allSelected}
-                      ref={(el) => {
-                        if (el)
-                          (el as unknown as HTMLInputElement).indeterminate =
-                            !!someSelected;
-                      }}
-                      onCheckedChange={handleSelectAll}
-                    />
-                  </TableHead>
-                )}
-                {visibleColumns.map((col) => (
-                  <TableHead
-                    key={col.key}
-                    aria-sort={col.ariaSort}
-                    className={cn(
-                      "text-foreground border-border border-b-2 text-xs font-bold tracking-wider whitespace-nowrap uppercase",
-                      col.align === "right"
-                        ? "text-right"
-                        : col.align === "center"
-                          ? "text-center"
-                          : "text-left",
-                      headBorderClass,
-                      col.className,
-                    )}
-                  >
-                    <ColumnHeaderContent col={col} />
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody className="bg-background divide-border divide-y">
-              {data.map((item, idx) => {
-                const itemKey = String(keyExtractor(item));
-                const isSelected = selectedKeys?.has(itemKey) ?? false;
-                return (
-                  <TableRow
-                    key={itemKey}
-                    data-state={isSelected ? "selected" : undefined}
-                    className={cn(
-                      "border-border border-b transition-colors duration-150",
-                      isSelected
-                        ? "bg-primary/10"
-                        : striped && idx % 2 === 1
-                          ? "bg-muted/40 hover:bg-muted  "
-                          : "bg-background hover:bg-muted/90 ",
-                    )}
-                  >
-                    {selectable && (
-                      <TableCell
-                        className={cn(
-                          "border-border w-10 border-b px-3.5",
-                          cellBorderClass,
-                        )}
-                      >
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={() => handleSelectRow(itemKey)}
-                        />
-                      </TableCell>
-                    )}
-                    {visibleColumns.map((col) => (
-                      <TableCell
-                        key={col.key}
-                        className={cn(
-                          "text-foreground border-border border-b px-4 py-3 text-sm font-normal whitespace-nowrap",
-                          col.align === "right"
-                            ? "text-right"
-                            : col.align === "center"
-                              ? "text-center"
-                              : "text-left",
-                          cellBorderClass,
-                          col.className,
-                        )}
-                      >
-                        {renderCell(item, col.key, idx)}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                );
-              })}
+            {renderTableHeader()}
+            <TableBody>
+              {data.map((item, idx) => renderDataRow(item, idx))}
             </TableBody>
           </Table>
         </div>

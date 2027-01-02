@@ -10,7 +10,16 @@ import {
   TableCell,
 } from "@/components/ui/table";
 
-const COLUMN_WIDTHS = ["w-24", "w-32", "w-20", "w-40", "w-28", "w-36", "w-16", "w-24"];
+const COLUMN_WIDTHS = [
+  "w-24",
+  "w-32",
+  "w-20",
+  "w-40",
+  "w-28",
+  "w-36",
+  "w-16",
+  "w-24",
+];
 
 export default function TableSkeleton({
   rows = 5,
@@ -20,21 +29,21 @@ export default function TableSkeleton({
   columns?: number;
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Search / filter bar skeleton */}
-      <div className="flex items-center gap-4">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-10 w-32" />
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Skeleton className="h-9 w-64 rounded-md" />
+        <Skeleton className="h-9 w-32 rounded-md" />
       </div>
 
-      <div className="rounded-md border">
+      <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
               {Array.from({ length: columns }).map((_, col) => (
                 <TableHead key={col}>
                   <Skeleton
-                    className={`h-4 ${COLUMN_WIDTHS[col % COLUMN_WIDTHS.length]}`}
+                    className={`h-3 ${COLUMN_WIDTHS[col % COLUMN_WIDTHS.length]}`}
                   />
                 </TableHead>
               ))}
@@ -42,11 +51,11 @@ export default function TableSkeleton({
           </TableHeader>
           <TableBody>
             {Array.from({ length: rows }).map((_, row) => (
-              <TableRow key={row}>
+              <TableRow key={row} className="hover:bg-transparent">
                 {Array.from({ length: columns }).map((_, col) => (
                   <TableCell key={col}>
                     <Skeleton
-                      className={`h-4 ${
+                      className={`h-3.5 ${
                         COLUMN_WIDTHS[(col + row) % COLUMN_WIDTHS.length]
                       }`}
                     />
@@ -60,11 +69,11 @@ export default function TableSkeleton({
 
       {/* Pagination skeleton */}
       <div className="flex items-center justify-between">
-        <Skeleton className="h-4 w-40" />
-        <div className="flex gap-2">
-          <Skeleton className="h-8 w-8" />
-          <Skeleton className="h-8 w-8" />
-          <Skeleton className="h-8 w-8" />
+        <Skeleton className="h-3.5 w-40" />
+        <div className="flex gap-1.5">
+          <Skeleton className="h-8 w-8 rounded-md" />
+          <Skeleton className="h-8 w-8 rounded-md" />
+          <Skeleton className="h-8 w-8 rounded-md" />
         </div>
       </div>
     </div>

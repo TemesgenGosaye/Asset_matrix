@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Inbox } from "lucide-react";
 import {
   Table,
   TableHeader,
@@ -30,13 +31,18 @@ export default function ResponsiveTable({
 }: ResponsiveTableProps) {
   const primaryColumn = columns.find((col) => col.primary) || columns[0];
   const secondaryColumns = columns.filter(
-    (col) => col.key !== primaryColumn?.key
+    (col) => col.key !== primaryColumn?.key,
   );
 
   if (!data || data.length === 0) {
     return (
-      <div className="w-full rounded-md border p-8 text-center">
-        <p className="text-sm text-muted-foreground">No data available</p>
+      <div className="border-border bg-card flex w-full flex-col items-center justify-center gap-2 rounded-lg border px-6 py-12 text-center">
+        <div className="bg-muted text-muted-foreground mb-1 flex h-10 w-10 items-center justify-center rounded-full">
+          <Inbox className="text-muted-foreground/70 h-5 w-5" />
+        </div>
+        <p className="text-foreground text-sm font-semibold">
+          No records found
+        </p>
       </div>
     );
   }
@@ -44,29 +50,33 @@ export default function ResponsiveTable({
   return (
     <>
       {/* Mobile: Stacked card view */}
-      <div className="block md:hidden space-y-3">
+      <div className="block space-y-2.5 md:hidden">
         {data.map((row, index) => (
           <Card
             key={(row.id as string | number) ?? index}
-            className={onRowClick ? "cursor-pointer hover-lift active:scale-[0.98] transition-transform" : ""}
+            className={
+              onRowClick
+                ? "hover:border-foreground/20 cursor-pointer transition-colors"
+                : ""
+            }
             onClick={onRowClick ? () => onRowClick(row) : undefined}
           >
-            <CardContent className="px-4 py-3">
+            <CardContent className="px-3.5 py-3">
               {primaryColumn && (
-                <p className="font-semibold text-sm mb-2 text-foreground">
+                <p className="text-foreground mb-2 text-[13px] font-semibold">
                   {String(row[primaryColumn.key] ?? "")}
                 </p>
               )}
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {secondaryColumns.map((col) => (
                   <div
                     key={col.key}
-                    className="flex items-center justify-between gap-4 text-sm"
+                    className="border-border/40 flex items-center justify-between gap-4 border-b py-1 text-[13px] last:border-b-0"
                   >
-                    <span className="text-muted-foreground shrink-0">
+                    <span className="text-muted-foreground shrink-0 text-[11px] font-medium">
                       {col.label}
                     </span>
-                    <span className="text-right truncate">
+                    <span className="text-foreground truncate text-right tabular-nums">
                       {String(row[col.key] ?? "-")}
                     </span>
                   </div>
@@ -77,8 +87,8 @@ export default function ResponsiveTable({
         ))}
       </div>
 
-      {/* Desktop: Standard table view */}
-      <div className="hidden md:block overflow-x-auto rounded-md border">
+      {/* Desktop: Unified table view */}
+      <div className="border-border bg-card hidden overflow-x-auto rounded-lg border md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -91,11 +101,7 @@ export default function ResponsiveTable({
             {data.map((row, index) => (
               <TableRow
                 key={(row.id as string | number) ?? index}
-                className={
-                  onRowClick
-                    ? "cursor-pointer hover:bg-accent transition-colors"
-                    : ""
-                }
+                className={onRowClick ? "cursor-pointer" : undefined}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
                 {columns.map((col) => (

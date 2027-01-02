@@ -2,6 +2,7 @@
 
 import React, { useRef, useCallback } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { Inbox } from "lucide-react";
 import {
   Table,
   TableHeader,
@@ -27,7 +28,7 @@ interface VirtualTableProps<T> {
   renderCell: (item: T, columnKey: string) => React.ReactNode;
   /** Extract a unique key from each row item */
   keyExtractor?: (item: T) => string | number;
-  /** Estimated height of each row in pixels (default: 48) */
+  /** Estimated height of each row in pixels (default: 44) */
   estimatedRowHeight?: number;
   /** Maximum height of the scrollable container in pixels (default: 600) */
   maxHeight?: number;
@@ -48,7 +49,6 @@ interface VirtualTableProps<T> {
 /**
  * VirtualTable – a virtualized table component that only renders visible rows.
  * Built on @tanstack/react-virtual for smooth scrolling with 1000+ rows.
- * Supports dynamic row heights via the virtualizer's measureElement callback.
  */
 export function VirtualTable<T>({
   columns,
@@ -56,10 +56,10 @@ export function VirtualTable<T>({
   renderCell,
   keyExtractor = (item) =>
     (item as Record<string, unknown>).id as string | number,
-  estimatedRowHeight = 48,
+  estimatedRowHeight = 44,
   maxHeight = 600,
   overscan = 10,
-  emptyMessage = "No data available",
+  emptyMessage = "No records found",
   renderRowPrefix,
   headerPrefix,
   className,
@@ -88,8 +88,11 @@ export function VirtualTable<T>({
 
   if (!data || data.length === 0) {
     return (
-      <div className="w-full rounded-md border p-8 text-center">
-        <p className="text-muted-foreground text-sm">{emptyMessage}</p>
+      <div className="border-border bg-card flex w-full flex-col items-center justify-center gap-2 rounded-lg border px-6 py-12 text-center">
+        <div className="bg-muted text-muted-foreground mb-1 flex h-10 w-10 items-center justify-center rounded-full">
+          <Inbox className="text-muted-foreground/70 h-5 w-5" />
+        </div>
+        <p className="text-foreground text-sm font-semibold">{emptyMessage}</p>
       </div>
     );
   }
@@ -100,11 +103,14 @@ export function VirtualTable<T>({
   return (
     <div
       ref={parentRef}
-      className={cn("w-full overflow-auto rounded-md border", className)}
+      className={cn(
+        "border-border bg-card w-full overflow-auto rounded-lg border",
+        className,
+      )}
       style={{ maxHeight }}
     >
       <Table style={{ minWidth }}>
-        <TableHeader className="bg-background sticky top-0 z-10">
+        <TableHeader className="bg-muted/90 sticky top-0 z-10 backdrop-blur-xs">
           <TableRow>
             {headerPrefix !== undefined && headerPrefix}
             {columns.map((col) => (
@@ -115,7 +121,6 @@ export function VirtualTable<T>({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {/* Top spacer to position visible rows correctly */}
           {virtualItems.length > 0 && (
             <tr>
               <td
@@ -142,7 +147,6 @@ export function VirtualTable<T>({
               </TableRow>
             );
           })}
-          {/* Bottom spacer */}
           {virtualItems.length > 0 && (
             <tr>
               <td
