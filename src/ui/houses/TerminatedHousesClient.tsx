@@ -409,14 +409,12 @@ export default function TerminatedHousesClient({
           value={counts.TRANSFER}
           icon={DoorOpen}
           variant="info"
-          valueClassName="text-sky-600"
         />
         <MetricCard
           title="Employee leave"
           value={counts.EMPLOYEE_LEAVE}
           icon={UserMinus}
           variant="warning"
-          valueClassName="text-amber-600"
         />
         <MetricCard
           title="Retirements"

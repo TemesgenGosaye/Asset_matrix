@@ -669,7 +669,6 @@ export default function RentersTable({
           value={summary.activeLeases}
           icon={FileSignature}
           variant="success"
-          valueClassName="text-emerald-600"
           subtitle={`${summary.completedLeases} completed · ${summary.terminatedLeases} terminated`}
         />
         <MetricCard
@@ -684,7 +683,6 @@ export default function RentersTable({
           value={formatEtbNumber(summary.totalOutstanding)}
           icon={HandCoins}
           variant={hasOutstanding ? "warning" : "default"}
-          valueClassName={hasOutstanding ? "text-amber-600" : undefined}
           subtitle={
             hasOutstanding
               ? "ETB invoiced and not yet received"

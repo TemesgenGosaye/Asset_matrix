@@ -119,20 +119,13 @@ export default function DuplicatesPage() {
           title="High Confidence"
           value={counts.high}
           variant="destructive"
-          valueClassName="text-rose-600"
         />
         <MetricCard
           title="Medium Confidence"
           value={counts.medium}
           variant="warning"
-          valueClassName="text-amber-600"
         />
-        <MetricCard
-          title="Low Confidence"
-          value={counts.low}
-          variant="info"
-          valueClassName="text-sky-600"
-        />
+        <MetricCard title="Low Confidence" value={counts.low} variant="info" />
       </div>
 
       {/* Filters */}

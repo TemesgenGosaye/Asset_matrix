@@ -20,6 +20,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { notify } from "@/lib/feedback/notify";
+import MetricCard from "@/components/MetricCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -1456,30 +1457,18 @@ export default function EngineConfigClient() {
           {previewData && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="metric-card text-center">
-                  <div className="text-xl leading-tight font-semibold tracking-tight tabular-nums">
-                    {previewData.engineA.affectedCount}
-                  </div>
-                  <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
-                    Rows affected
-                  </div>
-                </div>
-                <div className="metric-card text-center">
-                  <div className="text-xl leading-tight font-semibold tracking-tight text-emerald-600 tabular-nums">
-                    {previewData.engineA.newlyEligible}
-                  </div>
-                  <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
-                    Newly eligible
-                  </div>
-                </div>
-                <div className="metric-card text-center">
-                  <div className="text-xl leading-tight font-semibold tracking-tight text-rose-600 tabular-nums">
-                    {previewData.engineA.losesEligibility}
-                  </div>
-                  <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
-                    Lose eligibility
-                  </div>
-                </div>
+                <MetricCard
+                  title="Rows affected"
+                  value={previewData.engineA.affectedCount}
+                />
+                <MetricCard
+                  title="Newly eligible"
+                  value={previewData.engineA.newlyEligible}
+                />
+                <MetricCard
+                  title="Lose eligibility"
+                  value={previewData.engineA.losesEligibility}
+                />
               </div>
               {previewData.engineA.rows.length === 0 ? (
                 <p className="text-muted-foreground py-6 text-center text-sm">

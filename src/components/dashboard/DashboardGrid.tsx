@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, lazy, Suspense, memo } from "react";
 import Link from "next/link";
+import MetricCard from "@/components/MetricCard";
 import {
   DndContext,
   closestCenter,
@@ -65,19 +66,10 @@ function StatsWidget({
   }
 
   return (
-    <div className="grid grid-cols-3 gap-2 text-center">
-      <div>
-        <p className="text-2xl font-bold">{serverStats.assets}</p>
-        <p className="text-muted-foreground text-xs">Assets</p>
-      </div>
-      <div>
-        <p className="text-2xl font-bold">{serverStats.accessories}</p>
-        <p className="text-muted-foreground text-xs">Accessories</p>
-      </div>
-      <div>
-        <p className="text-2xl font-bold">{serverStats.users}</p>
-        <p className="text-muted-foreground text-xs">Users</p>
-      </div>
+    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+      <MetricCard title="Assets" value={serverStats.assets} />
+      <MetricCard title="Accessories" value={serverStats.accessories} />
+      <MetricCard title="Users" value={serverStats.users} />
     </div>
   );
 }
@@ -777,8 +769,12 @@ function HealthScoreWidget() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-muted-foreground text-sm">Average Score</span>
-        <span className="text-2xl font-bold">{data.averageScore}</span>
+        <span className="text-muted-foreground text-[11px] font-medium">
+          Average Score
+        </span>
+        <span className="text-lg font-semibold tracking-tight tabular-nums">
+          {data.averageScore}
+        </span>
       </div>
 
       <div className="flex h-2 overflow-hidden rounded-full">
@@ -942,8 +938,12 @@ function DuplicateDetectionWidget() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-muted-foreground text-sm">Duplicate Groups</span>
-        <span className="text-2xl font-bold">{data.totalGroups}</span>
+        <span className="text-muted-foreground text-[11px] font-medium">
+          Duplicate Groups
+        </span>
+        <span className="text-lg font-semibold tracking-tight tabular-nums">
+          {data.totalGroups}
+        </span>
       </div>
 
       <ul className="space-y-2">
@@ -1067,52 +1067,16 @@ function useHousingOverview() {
   return { data, loading };
 }
 
-/**
- * One figure in the summary grid.
- *
- * A tile rather than a table row: these are read by glancing down a 2×2, not by
- * comparing across a column, and the card is a third of the dashboard's width at
- * `lg`. `tone` only ever selects a THEME token — `success` / `warning` / `muted` —
- * never a hard-coded ramp, so the card reads correctly in all seven themes rather
- * than washing out on Paper or vanishing on OLED.
- */
 function HousingFigure({
   label,
   value,
   caption,
-  tone = "muted",
 }: {
   label: string;
   value: React.ReactNode;
   caption?: string;
-  tone?: "default" | "muted" | "success" | "warning";
 }) {
-  return (
-    <div className="border-border/60 bg-secondary/60 rounded-lg border px-3 py-2.5">
-      <p className="text-muted-foreground text-[10px] font-semibold tracking-[0.1em] uppercase">
-        {label}
-      </p>
-      <p
-        className={
-          "mt-1 text-2xl leading-none font-bold tracking-tight tabular-nums " +
-          (tone === "success"
-            ? "text-success-foreground"
-            : tone === "warning"
-              ? "text-warning-foreground"
-              : tone === "muted"
-                ? "text-muted-foreground"
-                : "text-foreground")
-        }
-      >
-        {value}
-      </p>
-      {caption ? (
-        <p className="text-muted-foreground mt-1 text-[11px] leading-tight">
-          {caption}
-        </p>
-      ) : null}
-    </div>
-  );
+  return <MetricCard title={label} value={value} subtitle={caption} />;
 }
 
 /**
@@ -1160,7 +1124,7 @@ export function HousingSummaryWidget() {
 
   return (
     <div className="space-y-2.5">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <HousingFigure
           label="Total houses"
           value={kpis.totalHouses}
@@ -1170,7 +1134,6 @@ export function HousingSummaryWidget() {
           label="Occupancy"
           value={`${kpis.occupancyRate}%`}
           caption={`${kpis.occupiedCount} occupied`}
-          tone={kpis.occupancyRate >= 90 ? "warning" : "default"}
         />
         <HousingFigure
           label="Vacant"
@@ -1180,13 +1143,11 @@ export function HousingSummaryWidget() {
               ? `${kpis.maintenanceCount} under maintenance`
               : "ready to allocate"
           }
-          tone={kpis.vacantCount > 0 ? "success" : "muted"}
         />
         <HousingFigure
           label="Queue"
           value={kpis.activeQueueSize}
           caption="waiting on a house"
-          tone={kpis.activeQueueSize > 0 ? "warning" : "muted"}
         />
       </div>
 

@@ -31,11 +31,11 @@ const icons: Record<string, LucideIcon> = {
 };
 
 const variantMap: Record<HouseAnalyticsKpi["variant"], MetricCardVariant> = {
-  brass: "default",
-  navy: "default",
+  brass: "brass",
+  navy: "navy",
   warning: "warning",
   destructive: "destructive",
-  success: "default",
+  success: "success",
 };
 
 interface KpiCardProps {

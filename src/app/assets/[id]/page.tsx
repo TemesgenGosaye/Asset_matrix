@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumb from "@/components/Breadcrumb";
+import MetricCard from "@/components/MetricCard";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -76,21 +77,7 @@ function formatDate(value) {
 }
 
 function MetricTile({ label, value, hint }) {
-  return (
-    <div className="metric-card flex min-w-0 flex-col justify-between">
-      <p className="text-muted-foreground truncate text-[11px] leading-tight font-medium tracking-[0.03em] uppercase">
-        {label}
-      </p>
-      <p className="text-foreground mt-1.5 truncate text-xl leading-tight font-semibold tracking-tight tabular-nums">
-        {value}
-      </p>
-      {hint ? (
-        <p className="text-muted-foreground mt-1 truncate text-[11px] leading-tight">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
+  return <MetricCard title={label} value={value} subtitle={hint} />;
 }
 
 export default async function Page(props: {
@@ -631,7 +618,7 @@ export default async function Page(props: {
                     >
                       {healthScore.label}
                     </span>
-                    <span className="text-2xl font-bold">
+                    <span className="text-lg font-semibold tracking-tight tabular-nums">
                       {healthScore.overall}
                     </span>
                   </div>

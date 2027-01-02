@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import MetricCard from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -239,12 +240,7 @@ export default function ConsumableDetailClient({
           </Button>
         )}
 
-        <div className="bg-muted/50 mt-3 rounded-md p-3">
-          <div className="text-foreground-500 mb-1 text-xs">
-            Available Stock
-          </div>
-          <div className="text-2xl font-bold">{qty}</div>
-        </div>
+        <MetricCard title="Available Stock" value={qty} className="mt-3" />
       </div>
 
       {/* Checkout Dialog */}

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Activity, AlertTriangle, LayoutDashboard } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import ChartCard from "./ChartCard";
 import KpiCard from "./KpiCard";
 import AnalyticsToolbar from "./AnalyticsToolbar";
@@ -118,41 +118,21 @@ export default function HouseAnalyticsDashboard({
       aria-label="House administration analytics"
       className="min-w-0 space-y-2 xl:flex xl:h-full xl:min-h-0 xl:flex-col xl:overflow-hidden"
     >
-      <div className="border-border/70 bg-card text-card-foreground shrink-0 rounded-xl border p-4 shadow-[var(--shadow-sm)] xl:p-5">
+      <div className="border-border bg-card text-card-foreground shrink-0 rounded-lg border px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="border-border/70 bg-primary/5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm">
-              <LayoutDashboard className="text-foreground h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-muted-foreground text-[10px] font-semibold tracking-[0.16em] uppercase">
-                Operations intelligence
-              </p>
-              <h2 className="text-foreground text-lg font-semibold tracking-tight xl:text-2xl">
-                Dashboard Overview
-              </h2>
-            </div>
+          <div className="min-w-0">
+            <p className="text-muted-foreground text-[11px] font-medium">
+              Housing operations
+            </p>
+            <h2 className="text-foreground text-base font-semibold tracking-tight xl:text-lg">
+              Dashboard Overview
+            </h2>
           </div>
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-            <div className="border-border/70 bg-background/60 hidden max-w-[22rem] min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-[10px] xl:flex">
-              <Activity className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
-              <span className="text-foreground shrink-0 font-semibold tracking-[0.12em] uppercase">
-                PULSE
-              </span>
-              <span className="text-muted-foreground truncate">
-                {data.activity[0]?.description ?? "No recent queue activity"}
-              </span>
-            </div>
-            <div className="border-border/70 bg-background/60 flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[10px]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              <span className="text-muted-foreground">Live</span>
-              <span className="text-foreground font-medium tabular-nums">
-                {new Date(data.meta.generatedAt).toLocaleTimeString()}
-              </span>
-            </div>
+          <div className="text-muted-foreground flex items-center gap-1.5 text-[11px] tabular-nums">
+            <span>Updated</span>
+            <span className="text-foreground font-medium">
+              {new Date(data.meta.generatedAt).toLocaleTimeString()}
+            </span>
           </div>
         </div>
 

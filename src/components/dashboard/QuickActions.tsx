@@ -16,13 +16,11 @@ export default function QuickActions({
       <Link
         href="/house-request"
         title="Submit a house request"
-        className="group inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-[#004d73] bg-[#006699] px-3 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#004d73] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#006699] focus-visible:ring-offset-2 focus-visible:outline-none   "
+        className="group border-border bg-card text-foreground hover:bg-muted/40 focus-visible:ring-ring inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white/20">
-          <FileText className="h-3.5 w-3.5" />
-        </span>
+        <FileText className="text-muted-foreground h-3.5 w-3.5" />
         House Request
-        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        <ArrowRight className="text-muted-foreground h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
       </Link>
       <QuickCreateMenu
         label="Create"

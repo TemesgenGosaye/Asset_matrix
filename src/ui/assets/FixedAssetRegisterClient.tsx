@@ -62,7 +62,7 @@ import {
 import { filterSelectClass } from "@/lib/select-styles";
 import { cn } from "@/lib/utils";
 import { stepPropertyNumber } from "@/lib/property-number";
-import MetricCard from "@/components/MetricCard";
+import MetricCard, { MetricCardSkeleton } from "@/components/MetricCard";
 import { Package, DollarSign, Wrench, UserX, TrendingUp } from "lucide-react";
 import AssetOperationDialogs from "./AssetOperationDialogs";
 import AssetOperationsMenu from "./AssetOperationsMenu";
@@ -1233,28 +1233,19 @@ export default function FixedAssetRegisterClient({
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
         {metricsLoading && !metrics
           ? Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-[64px] w-full rounded-lg" />
+              <MetricCardSkeleton key={i} />
             ))
           : kpiCards.map((k) => (
-              <button
+              <MetricCard
                 key={k.title}
-                type="button"
-                className="h-full text-left transition-transform duration-200 active:scale-[0.98]"
+                title={k.title}
+                value={k.value}
+                icon={k.icon}
+                variant={k.variant}
+                subtitle={k.subtitle}
                 onClick={k.onClick}
                 disabled={!k.onClick}
-              >
-                <MetricCard
-                  title={k.title}
-                  value={k.value}
-                  icon={k.icon}
-                  variant={k.variant}
-                  subtitle={k.subtitle}
-                  className={cn(
-                    "h-full",
-                    k.onClick ? "cursor-pointer" : "cursor-default",
-                  )}
-                />
-              </button>
+              />
             ))}
       </div>
 

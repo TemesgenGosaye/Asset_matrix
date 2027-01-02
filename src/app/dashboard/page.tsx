@@ -103,7 +103,7 @@ export default async function DashboardPage({
           fullName={ctx.fullName}
           headingLevel={2}
         />
-        <div className="border-border bg-card mt-6 rounded-xl border p-6">
+        <div className="border-border bg-card mt-6 rounded-lg border p-5">
           <h1 className="text-xl font-semibold">
             <T k="dashboard.noOrgTitle" />
           </h1>

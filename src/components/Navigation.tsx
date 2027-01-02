@@ -312,7 +312,7 @@ const Navigation = React.memo(function Navigation({
   }, []);
 
   return (
-    <nav className="app-chrome sticky top-0 z-50 border-b backdrop-blur-md">
+    <nav className="app-chrome sticky top-0 z-50 border-b">
       <div className="flex h-[var(--header-h)] min-h-[var(--header-h)] items-center">
         <div
           className={cn(

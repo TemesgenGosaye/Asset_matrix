@@ -181,7 +181,7 @@ function FilterSelect({
 }) {
   return (
     <label className="min-w-0">
-      <span className="text-muted-foreground mb-1 block text-[10px] font-semibold tracking-[0.12em] uppercase">
+      <span className="text-muted-foreground mb-1 block text-[11px] font-medium">
         {label}
       </span>
       <select
@@ -344,7 +344,7 @@ export default function FixedAssetAnalyticsDashboard({
     return (
       <div className={cn("flex min-h-0 flex-col", embedded && "h-full")}>
         {error ? (
-          <div className="border-destructive/30 bg-destructive/5 flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border p-6 text-center">
+          <div className="border-destructive/30 bg-destructive/5 flex min-h-40 flex-col items-center justify-center gap-3 rounded-lg border p-6 text-center">
             <TriangleAlert className="text-destructive h-5 w-5" />
             <p className="max-w-md text-sm font-medium">{error}</p>
             <Button
@@ -373,7 +373,7 @@ export default function FixedAssetAnalyticsDashboard({
       className={cn("flex min-h-0 flex-col gap-2", embedded && "h-full")}
       aria-busy={loading}
     >
-      <div className="border-border/70 bg-card/60 flex shrink-0 flex-wrap items-end gap-2 rounded-xl border p-2.5">
+      <div className="border-border bg-card flex shrink-0 flex-wrap items-end gap-2 rounded-lg border p-2.5">
         <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <FilterSelect
             label="Department"
@@ -394,7 +394,7 @@ export default function FixedAssetAnalyticsDashboard({
             onChange={(value) => setFilter("condition", value)}
           />
           <label className="min-w-0">
-            <span className="text-muted-foreground mb-1 block text-[10px] font-semibold tracking-[0.12em] uppercase">
+            <span className="text-muted-foreground mb-1 block text-[11px] font-medium">
               Reviewed from
             </span>
             <Input
@@ -405,7 +405,7 @@ export default function FixedAssetAnalyticsDashboard({
             />
           </label>
           <label className="min-w-0">
-            <span className="text-muted-foreground mb-1 block text-[10px] font-semibold tracking-[0.12em] uppercase">
+            <span className="text-muted-foreground mb-1 block text-[11px] font-medium">
               Reviewed to
             </span>
             <Input
@@ -467,7 +467,7 @@ export default function FixedAssetAnalyticsDashboard({
       ) : null}
 
       {data.totals.assets === 0 ? (
-        <div className="border-border/70 bg-card/60 shrink-0 rounded-xl border px-4 py-8 text-center">
+        <div className="border-border bg-card shrink-0 rounded-lg border px-4 py-8 text-center">
           <p className="text-sm font-semibold">
             No fixed assets match these filters
           </p>
@@ -480,7 +480,7 @@ export default function FixedAssetAnalyticsDashboard({
 
       <div
         className={cn(
-          "grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5",
+          "grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5",
         )}
       >
         {data.kpis.map((kpi) => (

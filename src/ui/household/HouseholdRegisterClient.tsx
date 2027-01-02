@@ -740,7 +740,6 @@ export default function HouseholdRegisterClient({
           value={summary.active}
           icon={CheckCircle2}
           variant="success"
-          valueClassName="text-emerald-600"
           subtitle="Ready for occupancy"
         />
         <MetricCard
@@ -748,7 +747,6 @@ export default function HouseholdRegisterClient({
           value={summary.inactive}
           icon={AlertTriangle}
           variant="destructive"
-          valueClassName="text-destructive"
           subtitle="Under maintenance/repairs"
         />
         <MetricCard
@@ -756,7 +754,6 @@ export default function HouseholdRegisterClient({
           value={summary.staff}
           icon={Package}
           variant="info"
-          valueClassName="text-blue-600"
           subtitle="Staff categories A–E"
         />
         <MetricCard
@@ -764,7 +761,6 @@ export default function HouseholdRegisterClient({
           value={assignedSet.size}
           icon={User}
           variant="info"
-          valueClassName="text-blue-600"
           subtitle="Currently occupied"
         />
         <MetricCard
@@ -776,7 +772,6 @@ export default function HouseholdRegisterClient({
           )}
           icon={CheckCircle2}
           variant="success"
-          valueClassName="text-emerald-600"
           subtitle="Available for allocation"
         />
       </div>

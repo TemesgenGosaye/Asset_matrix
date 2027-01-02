@@ -19,9 +19,9 @@ const icons: Record<string, LucideIcon> = {
 
 const variantMap: Record<FixedAssetAnalyticsKpi["variant"], MetricCardVariant> =
   {
-    brass: "default",
-    navy: "default",
-    success: "default",
+    brass: "brass",
+    navy: "navy",
+    success: "success",
     warning: "warning",
     destructive: "destructive",
   };

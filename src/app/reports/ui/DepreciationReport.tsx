@@ -147,7 +147,7 @@ export default function DepreciationReport({
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
         <MetricCard
           title="Assets Tracked"
           value={depreciationAssets.length}
@@ -165,21 +165,18 @@ export default function DepreciationReport({
           value={formatCurrency(totalCurrentValue)}
           icon={BarChart3}
           variant="info"
-          valueClassName="text-blue-600"
         />
         <MetricCard
           title="Total Depreciation"
           value={formatCurrency(totalDepreciation)}
           icon={TrendingDown}
           variant="warning"
-          valueClassName="text-orange-600"
         />
         <MetricCard
           title="Fully Depreciated"
           value={fullyDepreciatedCount}
           icon={CheckCircle}
           variant="destructive"
-          valueClassName="text-red-600"
         />
       </div>
 

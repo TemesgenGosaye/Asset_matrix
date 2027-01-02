@@ -64,11 +64,11 @@ export default function DashboardWelcomeClient({
   return (
     <section
       aria-label="Personalised welcome"
-      className={`dashboard-welcome border-border bg-card border-l-primary/70 rounded-lg border border-l-2 px-4 py-3 ${className ?? ""}`}
+      className={`dashboard-welcome border-border bg-card rounded-lg border px-4 py-3 ${className ?? ""}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="text-muted-foreground text-[10px] leading-none font-medium tracking-[0.08em] uppercase">
+          <p className="text-muted-foreground text-[11px] leading-none font-medium">
             {t("welcome.badge")}
           </p>
           <Heading

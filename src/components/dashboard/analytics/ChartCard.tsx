@@ -32,7 +32,7 @@ export default function ChartCard({
   return (
     <Card
       className={cn(
-        "border-border/70 bg-card/70 flex min-h-0 min-w-0 flex-col overflow-hidden",
+        "border-border bg-card flex min-h-0 min-w-0 flex-col overflow-hidden",
         surface && "analytics-surface",
         className,
       )}
@@ -40,18 +40,15 @@ export default function ChartCard({
       <CardHeader className="flex shrink-0 flex-row items-start justify-between gap-3 space-y-0 px-3 py-2">
         <div className="min-w-0 space-y-0.5">
           {eyebrow && (
-            <p className="text-muted-foreground text-[9px] font-semibold tracking-[0.16em] uppercase">
+            <p className="text-muted-foreground text-[11px] leading-tight font-medium">
               {eyebrow}
             </p>
           )}
-          <div className="flex items-center gap-2">
-            <span className="bg-primary/70 h-1.5 w-1.5 shrink-0 rounded-full" />
-            <CardTitle className="text-[10px] leading-tight font-semibold tracking-[0.1em] uppercase">
-              {title}
-            </CardTitle>
-          </div>
+          <CardTitle className="text-foreground text-xs leading-tight font-semibold tracking-tight">
+            {title}
+          </CardTitle>
           {description && (
-            <CardDescription className="text-[10px] leading-snug xl:hidden">
+            <CardDescription className="text-[11px] leading-snug xl:hidden">
               {description}
             </CardDescription>
           )}

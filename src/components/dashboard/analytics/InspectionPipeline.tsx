@@ -1,4 +1,5 @@
 import { Clock3 } from "lucide-react";
+import MetricCard from "@/components/MetricCard";
 import type { HouseAnalyticsResponse } from "@/lib/house-analytics/contract";
 import ChartCard from "./ChartCard";
 
@@ -46,17 +47,13 @@ export default function InspectionPipeline({
             />
           ))}
         </div>
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
           {stages.map((stage) => (
-            <div
+            <MetricCard
               key={stage.label}
-              className="border-border/70 bg-background/40 rounded-lg border py-2"
-            >
-              <p className="text-muted-foreground text-[10px]">{stage.label}</p>
-              <p className="text-lg font-semibold tabular-nums">
-                {stage.value}
-              </p>
-            </div>
+              title={stage.label}
+              value={stage.value}
+            />
           ))}
         </div>
         <div className="border-border/60 flex items-center justify-between border-t pt-2 text-xs">

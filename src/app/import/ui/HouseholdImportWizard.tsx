@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useMemo } from "react";
+import MetricCard from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -579,29 +580,16 @@ export default function HouseholdImportWizard({
     const s = analysis.summary;
     const cards = [
       { label: "Total Rows", value: s.totalRows },
-      { label: "New Houses", value: s.newRows, tone: "text-green-600" },
-      { label: "Will Update", value: s.updateRows, tone: "text-blue-600" },
-      {
-        label: "Already Exist",
-        value: s.existingSkipped,
-        tone: "text-gray-500",
-      },
-      { label: "Conflicts", value: s.conflictRows, tone: "text-red-600" },
-      { label: "Errors", value: s.invalidRows, tone: "text-red-600" },
+      { label: "New Houses", value: s.newRows },
+      { label: "Will Update", value: s.updateRows },
+      { label: "Already Exist", value: s.existingSkipped },
+      { label: "Conflicts", value: s.conflictRows },
+      { label: "Errors", value: s.invalidRows },
     ];
     return (
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
         {cards.map((c) => (
-          <div key={c.label} className="metric-card text-center">
-            <div
-              className={`text-xl leading-tight font-semibold tracking-tight tabular-nums ${c.tone ?? "text-foreground"}`}
-            >
-              {c.value}
-            </div>
-            <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
-              {c.label}
-            </div>
-          </div>
+          <MetricCard key={c.label} title={c.label} value={c.value} />
         ))}
       </div>
     );
@@ -842,31 +830,11 @@ export default function HouseholdImportWizard({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="bg-background rounded-md border p-3 text-center">
-              <div className="text-2xl font-semibold text-green-600">
-                {result.created}
-              </div>
-              <div className="text-muted-foreground text-xs">Created</div>
-            </div>
-            <div className="bg-background rounded-md border p-3 text-center">
-              <div className="text-2xl font-semibold text-blue-600">
-                {result.updated}
-              </div>
-              <div className="text-muted-foreground text-xs">Updated</div>
-            </div>
-            <div className="bg-background rounded-md border p-3 text-center">
-              <div className="text-2xl font-semibold text-gray-500">
-                {result.unchangedSkipped}
-              </div>
-              <div className="text-muted-foreground text-xs">Unchanged</div>
-            </div>
-            <div className="bg-background rounded-md border p-3 text-center">
-              <div className="text-2xl font-semibold text-red-600">
-                {result.failedCount}
-              </div>
-              <div className="text-muted-foreground text-xs">Skipped</div>
-            </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+            <MetricCard title="Created" value={result.created} />
+            <MetricCard title="Updated" value={result.updated} />
+            <MetricCard title="Unchanged" value={result.unchangedSkipped} />
+            <MetricCard title="Skipped" value={result.failedCount} />
           </div>
 
           {result.rolledBack && (

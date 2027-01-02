@@ -807,7 +807,6 @@ export default function EmployeesTable({
           value={counts.active}
           icon={UserCheck}
           variant="success"
-          valueClassName="text-emerald-600"
           subtitle="Currently employed"
         />
         <MetricCard
@@ -815,7 +814,6 @@ export default function EmployeesTable({
           value={counts.onLeave}
           icon={CalendarClock}
           variant="warning"
-          valueClassName="text-amber-600"
           subtitle="Temporarily off duty"
         />
         <MetricCard
@@ -823,7 +821,6 @@ export default function EmployeesTable({
           value={counts.terminated + counts.retired}
           icon={UserX}
           variant="destructive"
-          valueClassName="text-destructive"
           subtitle="No longer in service"
         />
         <MetricCard

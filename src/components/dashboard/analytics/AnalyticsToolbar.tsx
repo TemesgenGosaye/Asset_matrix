@@ -17,10 +17,10 @@ const rangeOptions: Array<{ value: HouseAnalyticsRange; label: string }> = [
 ];
 
 const controlClass =
-  "border-border bg-background text-foreground h-9 min-w-0 rounded-lg border px-2.5 text-xs font-medium shadow-sm outline-none transition-colors hover:border-primary/50 focus-visible:ring-ring focus-visible:ring-2";
+  "border-border bg-background text-foreground h-9 min-w-0 rounded-lg border px-2.5 text-xs font-medium outline-none transition-colors hover:border-foreground/20 focus-visible:ring-ring focus-visible:ring-2";
 
 const labelClass =
-  "text-muted-foreground hidden items-center gap-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase sm:flex";
+  "text-muted-foreground hidden items-center gap-1.5 text-[11px] font-medium sm:flex";
 
 interface AnalyticsToolbarProps {
   value: HouseAnalyticsQuery;

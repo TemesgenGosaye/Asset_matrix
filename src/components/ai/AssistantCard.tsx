@@ -17,13 +17,6 @@ import { cn } from "@/lib/utils";
  * "generated" — it is quoted data and should look like it.
  */
 
-const TONE_TEXT: Record<CardTone, string> = {
-  neutral: "text-foreground",
-  positive: "text-emerald-600 ",
-  caution: "text-amber-600 ",
-  critical: "text-destructive",
-};
-
 const TONE_CHIP: Record<CardTone, string> = {
   neutral: "bg-muted text-muted-foreground",
   positive: "bg-emerald-500/10 text-emerald-600 ",
@@ -66,19 +59,14 @@ export function AssistantCard({ card, ms, cached }: AssistantCardProps) {
         <div className="border-border bg-border grid grid-cols-2 gap-px border-b sm:grid-cols-3">
           {card.stats.map((stat, i) => (
             <div key={`${stat.label}-${i}`} className="bg-card px-3 py-2.5">
-              <div
-                className={cn(
-                  "font-mono text-lg leading-none font-semibold tabular-nums",
-                  TONE_TEXT[stat.tone ?? "neutral"],
-                )}
-              >
+              <div className="text-foreground truncate text-lg leading-tight font-semibold tracking-tight tabular-nums">
                 {stat.value}
               </div>
-              <div className="text-muted-foreground mt-1.5 text-[10px] tracking-wider uppercase">
+              <div className="text-muted-foreground mt-1 text-[11px] font-medium">
                 {stat.label}
               </div>
               {stat.hint && (
-                <div className="text-muted-foreground/80 mt-0.5 text-[10px]">
+                <div className="text-muted-foreground/80 mt-0.5 text-[11px]">
                   {stat.hint}
                 </div>
               )}

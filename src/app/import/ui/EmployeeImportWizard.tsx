@@ -37,6 +37,7 @@ import {
   Users,
 } from "lucide-react";
 
+import MetricCard from "@/components/MetricCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -491,36 +492,19 @@ export default function EmployeeImportWizard({
     if (!preview) return null;
     const cards = [
       { label: "Total Rows", value: preview.totalRows },
-      { label: "Ready", value: preview.validRows, tone: "text-green-600" },
-      {
-        label: "Ignored (Empty)",
-        value: preview.ignoredRows ?? 0,
-        tone: "text-muted-foreground",
-      },
-      {
-        label: "With Errors",
-        value: preview.invalidRows,
-        tone: "text-red-600",
-      },
-      {
-        label: "Columns Read",
-        value: preview.recognisedColumns.length,
-        tone: "text-blue-600",
-      },
+      { label: "Ready", value: preview.validRows },
+      { label: "Ignored (Empty)", value: preview.ignoredRows ?? 0 },
+      { label: "With Errors", value: preview.invalidRows },
+      { label: "Columns Read", value: preview.recognisedColumns.length },
     ];
     return (
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
         {cards.map((c) => (
-          <div key={c.label} className="metric-card text-center">
-            <div
-              className={`text-xl leading-tight font-semibold tracking-tight tabular-nums ${c.tone ?? "text-foreground"}`}
-            >
-              {c.value.toLocaleString()}
-            </div>
-            <div className="text-muted-foreground mt-0.5 text-[11px] font-medium tracking-[0.03em] uppercase">
-              {c.label}
-            </div>
-          </div>
+          <MetricCard
+            key={c.label}
+            title={c.label}
+            value={c.value.toLocaleString()}
+          />
         ))}
       </div>
     );
@@ -899,27 +883,13 @@ export default function EmployeeImportWizard({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="bg-background rounded-md border p-3 text-center">
-              <div className="text-2xl font-semibold text-green-600">
-                {imported}
-              </div>
-              <div className="text-muted-foreground text-xs">Imported</div>
-            </div>
-            <div className="bg-background rounded-md border p-3 text-center">
-              <div className="text-2xl font-semibold text-red-600">
-                {failed.length}
-              </div>
-              <div className="text-muted-foreground text-xs">Failed</div>
-            </div>
-            <div className="bg-background rounded-md border p-3 text-center">
-              <div className="text-2xl font-semibold text-gray-500">
-                {preview?.invalidRows ?? 0}
-              </div>
-              <div className="text-muted-foreground text-xs">
-                Skipped at validation
-              </div>
-            </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            <MetricCard title="Imported" value={imported} />
+            <MetricCard title="Failed" value={failed.length} />
+            <MetricCard
+              title="Skipped at validation"
+              value={preview?.invalidRows ?? 0}
+            />
           </div>
 
           {/*

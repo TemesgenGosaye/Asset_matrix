@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useMemo } from "react";
 import maplibregl from "maplibre-gl";
 
 import { MapPin } from "lucide-react";
+import MetricCard from "@/components/MetricCard";
 
 interface LocationMarker {
   id: string;
@@ -131,16 +132,12 @@ export default function AssetMap({
       {/* Stats overlay */}
       {totalAssets !== undefined && (
         <div className="pointer-events-none absolute top-3 left-3 z-10">
-          <div className="bg-background/90 pointer-events-auto rounded-lg border px-4 py-3 shadow-sm backdrop-blur-sm">
-            <p className="text-muted-foreground text-[10px] font-medium tracking-wider uppercase">
-              Total Assets
-            </p>
-            <p className="text-2xl font-bold tabular-nums">{totalAssets}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-emerald-600">
-              {totalLocations ?? locations.length} location
-              {(totalLocations ?? locations.length) !== 1 ? "s" : ""}
-            </p>
-          </div>
+          <MetricCard
+            title="Total Assets"
+            value={totalAssets}
+            subtitle={`${totalLocations ?? locations.length} location${(totalLocations ?? locations.length) !== 1 ? "s" : ""}`}
+            className="bg-background/90 pointer-events-auto backdrop-blur-sm"
+          />
         </div>
       )}
 

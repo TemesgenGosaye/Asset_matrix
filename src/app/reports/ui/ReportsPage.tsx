@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import MetricCard from "@/components/MetricCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import {
@@ -277,47 +278,23 @@ function TCOReport() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Purchase Costs</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {formatCurrency(data.totalPurchaseCost)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Maintenance Costs</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {formatCurrency(data.totalMaintenanceCost)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Licence Costs</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {formatCurrency(data.totalLicenceCost)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Grand Total TCO</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {formatCurrency(data.grandTotal)}
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        <MetricCard
+          title="Purchase Costs"
+          value={formatCurrency(data.totalPurchaseCost)}
+        />
+        <MetricCard
+          title="Maintenance Costs"
+          value={formatCurrency(data.totalMaintenanceCost)}
+        />
+        <MetricCard
+          title="Licence Costs"
+          value={formatCurrency(data.totalLicenceCost)}
+        />
+        <MetricCard
+          title="Grand Total TCO"
+          value={formatCurrency(data.grandTotal)}
+        />
       </div>
 
       {chartData.length > 0 && (
@@ -617,82 +594,38 @@ export default function ReportsPage({
       <Separator />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <Package className="h-4 w-4" />
-              Total Assets
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{data.summary.totalAssets}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <DollarSign className="h-4 w-4" />
-              Total Value
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(data.summary.totalAssetValue)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <Users className="h-4 w-4" />
-              Utilization
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data.summary.totalAssets > 0
-                ? Math.round(
-                    (data.summary.assignedAssets / data.summary.totalAssets) *
-                      100,
-                  )
-                : 0}
-              %
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <AlertTriangle className="h-4 w-4 text-yellow-500" />
-              Expiring Licenses
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data.summary.expiringLicenses}
-            </div>
-            <p className="text-muted-foreground text-xs">Next 90 days</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <AlertTriangle className="h-4 w-4 text-red-500" />
-              Low Stock
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {data.summary.lowStockConsumables}
-            </div>
-            <p className="text-muted-foreground text-xs">Consumables</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
+        <MetricCard
+          title="Total Assets"
+          value={data.summary.totalAssets}
+          icon={Package}
+        />
+        <MetricCard
+          title="Total Value"
+          value={formatCurrency(data.summary.totalAssetValue)}
+          icon={DollarSign}
+        />
+        <MetricCard
+          title="Utilization"
+          value={
+            data.summary.totalAssets > 0
+              ? `${Math.round((data.summary.assignedAssets / data.summary.totalAssets) * 100)}%`
+              : "0%"
+          }
+          icon={Users}
+        />
+        <MetricCard
+          title="Expiring Licenses"
+          value={data.summary.expiringLicenses}
+          icon={AlertTriangle}
+          subtitle="Next 90 days"
+        />
+        <MetricCard
+          title="Low Stock"
+          value={data.summary.lowStockConsumables}
+          icon={AlertTriangle}
+          subtitle="Consumables"
+        />
       </div>
 
       {/* Charts */}

@@ -104,11 +104,9 @@
   .metric-card {
     border: 1px solid hsl(var(--border));
     border-radius: calc(var(--radius) - 2px);
-    background-color: hsl(var(--card) / 0.7);
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
-    transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
+    background-color: hsl(var(--card));
+    box-shadow: none;
+    transition: border-color 150ms ease;
   }
 
   .detail-card,
@@ -117,7 +115,6 @@
   }
 
   .metric-card {
-    padding: 0.625rem 0.75rem;
     border: 1px solid hsl(var(--border));
     border-radius: calc(var(--radius) - 2px);
     background-color: hsl(var(--card));
@@ -133,9 +130,9 @@
     border-color: hsl(var(--primary) / 0.4);
   }
 
-  .metric-card:hover {
+  .metric-card[data-interactive="true"]:hover {
     border-color: hsl(var(--foreground) / 0.2);
-    background-color: hsl(var(--muted) / 0.25);
+    background-color: hsl(var(--muted) / 0.35);
     box-shadow: none;
   }
 
@@ -173,19 +170,8 @@
   }
 
   .analytics-surface {
-    background-color: hsl(var(--card) / 0.6);
-    background-image:
-      radial-gradient(
-        circle at 12% -10%,
-        hsl(var(--chart-1) / 0.1),
-        transparent 42%
-      ),
-      linear-gradient(to right, hsl(var(--border) / 0.32) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--border) / 0.32) 1px, transparent 1px);
-    background-size:
-      auto,
-      32px 32px,
-      32px 32px;
+    background-color: hsl(var(--card));
+    background-image: none;
   }
 
   @media (min-width: 1280px) {
@@ -214,25 +200,22 @@
   }
 
   /*
-   * TOP BAR — deep MSF forest-emerald header paired seamlessly with the sidebar.
+   * TOP BAR — solid MSF forest-emerald header, flush with the sidebar rail.
    *
    * Remapping the generic chrome tokens on the <nav> means every existing
    * `text-chrome-*` / `bg-chrome-*` utility inside it flips to the white-on-emerald
    * treatment without touching any component logic.
    */
   nav.app-chrome {
-    --color-chrome: #0b3322;
+    --color-chrome: var(--sidebar-bg);
     --color-chrome-foreground: var(--nav-text);
     --color-chrome-muted: var(--nav-muted);
     --color-chrome-border: var(--nav-border);
     --color-chrome-hover: var(--nav-hover);
-    background-color: #0b3322;
-    background-image: var(--nav-bg);
+    background-color: var(--sidebar-bg);
+    background-image: none;
     border-color: var(--nav-border);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 1px 0 rgba(5, 25, 16, 0.35),
-      0 8px 24px -12px rgba(5, 25, 16, 0.4);
+    box-shadow: none;
     color: var(--nav-text);
     color-scheme: dark;
   }
@@ -246,7 +229,7 @@
     --color-chrome-border: var(--sidebar-divider);
     --color-chrome-hover: var(--sidebar-hover-bg);
     background-color: var(--sidebar-bg);
-    background-image: linear-gradient(180deg, #0d3a28 0%, #092a1d 100%);
+    background-image: none;
     border-color: var(--sidebar-divider);
     color: var(--sidebar-text);
     color-scheme: dark;
@@ -354,15 +337,8 @@
      * `--color-chrome-*` tokens onto subsets of these, so existing utilities
      * keep working while the whole shell moves to one palette.
      */
-    --nav-bg:
-      radial-gradient(
-        60% 180% at 50% -20%,
-        rgba(52, 211, 153, 0.14),
-        transparent 68%
-      ),
-      linear-gradient(90deg, #0b3322 0%, #0e432c 48%, #0a3825 100%);
-    --nav-text: #ffffff;
-    --nav-muted: rgba(234, 244, 238, 0.78);
+    --nav-text: #eaf4ee;
+    --nav-muted: #9ec0ae;
     --nav-hover: rgba(255, 255, 255, 0.11);
     --nav-border: rgba(255, 255, 255, 0.1);
     --nav-search-bg: rgba(255, 255, 255, 0.09);
@@ -1841,16 +1817,6 @@ html[data-android-app="1"] [data-login-page] .android-login-card > footer {
 
 .dashboard-welcome {
   background-image: none;
-}
-
-.kpi-card {
-  isolation: isolate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kpi-card {
-    transform: none !important;
-  }
 }
 
 .android-google-button {

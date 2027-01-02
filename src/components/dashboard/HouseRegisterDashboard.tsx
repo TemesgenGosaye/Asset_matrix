@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Home, Inbox } from "lucide-react";
+import MetricCard from "@/components/MetricCard";
 import type { HouseRegisterStat } from "@/lib/data";
 
 /**
@@ -50,34 +51,34 @@ export default function HouseRegisterDashboard({
   return (
     <section
       aria-label="House register"
-      className="bg-card text-card-foreground rounded-xl border shadow-sm"
+      className="bg-card text-card-foreground rounded-lg border"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 p-6 pb-4">
-        <div className="flex items-start gap-3">
-          <span className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
-            <Home className="h-5 w-5" />
-          </span>
-          <div>
-            <h3 className="leading-none font-semibold tracking-tight">
-              House Register
-            </h3>
-            <p className="text-muted-foreground mt-1.5 text-sm">
-              Total registered houses by category — S (Staff) and tiers A–E
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Home
+            aria-hidden
+            className="text-muted-foreground/70 h-3.5 w-3.5 shrink-0"
+            strokeWidth={1.75}
+          />
+          <h3 className="text-foreground text-sm font-semibold tracking-tight">
+            House Register
+          </h3>
+          <p className="text-muted-foreground text-[11px]">
+            S (Staff) and tiers A–E
+          </p>
         </div>
-        <div className="text-right">
-          <p className="text-muted-foreground text-[10px] font-semibold tracking-[0.1em] uppercase">
+        <div className="flex items-baseline gap-2">
+          <span className="text-muted-foreground text-[11px] font-medium">
             Total houses
-          </p>
-          <p className="text-3xl leading-none font-bold tracking-tight tabular-nums">
+          </span>
+          <span className="text-foreground text-lg leading-tight font-semibold tracking-tight tabular-nums">
             {totalHouses}
-          </p>
+          </span>
         </div>
       </div>
 
       {totalHouses === 0 ? (
-        <div className="flex flex-col items-center gap-2.5 px-6 pt-2 pb-8 text-center">
+        <div className="flex flex-col items-center gap-2.5 px-4 py-8 text-center">
           <span className="bg-muted text-muted-foreground flex h-11 w-11 items-center justify-center rounded-full">
             <Inbox className="text-muted-foreground/70 h-5 w-5" />
           </span>
@@ -96,8 +97,8 @@ export default function HouseRegisterDashboard({
           </Link>
         </div>
       ) : (
-        <div className="px-6 pb-6">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="px-4 pt-3 pb-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-6">
             {categories.map((entry) => {
               const label = CATEGORY_LABELS[entry.category] ?? entry.category;
               const name =
@@ -110,69 +111,54 @@ export default function HouseRegisterDashboard({
               );
 
               return (
-                <Link
+                <MetricCard
                   key={entry.category}
+                  title={`${label} · ${name}`}
+                  value={entry.total}
+                  subtitle={entry.total === 1 ? "house" : "houses"}
                   href={`/household/register?type=${encodeURIComponent(entry.category)}`}
-                  title={`Open the register filtered to ${name}`}
-                  className="border-border/60 bg-secondary/40 hover:border-primary/50 focus-visible:ring-ring flex flex-col rounded-lg border p-3 transition-colors outline-none focus-visible:ring-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="bg-primary/10 text-primary flex h-7 w-7 items-center justify-center rounded-md text-sm font-bold"
-                      title={name}
-                    >
-                      {label}
-                    </span>
-                    <span className="text-muted-foreground truncate text-[10px] font-semibold tracking-[0.1em] uppercase">
-                      {name}
-                    </span>
-                  </div>
-
-                  <p className="mt-2.5 text-2xl leading-none font-bold tracking-tight tabular-nums">
-                    {entry.total}
-                  </p>
-                  <p className="text-muted-foreground mt-1 text-[10px] font-medium">
-                    {entry.total === 1 ? "house" : "houses"}
-                  </p>
-
-                  <div
-                    className="bg-muted mt-2.5 flex h-1.5 w-full overflow-hidden rounded-full"
-                    role="img"
-                    aria-label={`${name}: ${entry.occupied} occupied, ${entry.vacant} vacant, ${entry.maintenance} under maintenance`}
-                  >
-                    {entry.occupied > 0 && (
-                      <span
-                        className="bg-emerald-500"
-                        style={{ width: `${occupiedPct}%` }}
-                      />
-                    )}
-                    {entry.vacant > 0 && (
-                      <span
-                        className="bg-sky-500"
-                        style={{ width: `${vacantPct}%` }}
-                      />
-                    )}
-                    {entry.maintenance > 0 && (
-                      <span
-                        className="bg-amber-500"
-                        style={{ width: `${maintenancePct}%` }}
-                      />
-                    )}
-                  </div>
-
-                  <div className="text-muted-foreground mt-2 flex items-center justify-between text-[10px] tabular-nums">
-                    <span title="Occupied">{entry.occupied} occ</span>
-                    <span title="Vacant">{entry.vacant} vac</span>
-                    <span title="Under maintenance">
-                      {entry.maintenance} mnt
-                    </span>
-                  </div>
-                </Link>
+                  titleAttr={`Open the register filtered to ${name}`}
+                  footer={
+                    <>
+                      <div
+                        className="bg-muted flex h-1.5 w-full overflow-hidden rounded-full"
+                        role="img"
+                        aria-label={`${name}: ${entry.occupied} occupied, ${entry.vacant} vacant, ${entry.maintenance} under maintenance`}
+                      >
+                        {entry.occupied > 0 && (
+                          <span
+                            className="bg-emerald-500/75"
+                            style={{ width: `${occupiedPct}%` }}
+                          />
+                        )}
+                        {entry.vacant > 0 && (
+                          <span
+                            className="bg-sky-500/75"
+                            style={{ width: `${vacantPct}%` }}
+                          />
+                        )}
+                        {entry.maintenance > 0 && (
+                          <span
+                            className="bg-amber-500/75"
+                            style={{ width: `${maintenancePct}%` }}
+                          />
+                        )}
+                      </div>
+                      <div className="text-muted-foreground mt-1.5 flex items-center justify-between text-[10.5px] leading-tight tabular-nums">
+                        <span title="Occupied">{entry.occupied} occ</span>
+                        <span title="Vacant">{entry.vacant} vac</span>
+                        <span title="Under maintenance">
+                          {entry.maintenance} mnt
+                        </span>
+                      </div>
+                    </>
+                  }
+                />
               );
             })}
           </div>
 
-          <div className="border-border/60 mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-4 text-xs">
+          <div className="border-border mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-3 text-xs">
             <span className="text-muted-foreground">
               Occupancy{" "}
               <span className="text-foreground font-semibold tabular-nums">
@@ -181,7 +167,7 @@ export default function HouseRegisterDashboard({
             </span>
             <span className="flex items-center gap-1.5">
               <span
-                className="h-2 w-2 rounded-full bg-emerald-500"
+                className="h-2 w-2 rounded-full bg-emerald-500/75"
                 aria-hidden
               />
               <span className="text-muted-foreground">
@@ -192,7 +178,10 @@ export default function HouseRegisterDashboard({
               </span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-sky-500" aria-hidden />
+              <span
+                className="h-2 w-2 rounded-full bg-sky-500/75"
+                aria-hidden
+              />
               <span className="text-muted-foreground">
                 Vacant{" "}
                 <span className="text-foreground font-semibold tabular-nums">
@@ -201,7 +190,10 @@ export default function HouseRegisterDashboard({
               </span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden />
+              <span
+                className="h-2 w-2 rounded-full bg-amber-500/75"
+                aria-hidden
+              />
               <span className="text-muted-foreground">
                 Maintenance{" "}
                 <span className="text-foreground font-semibold tabular-nums">

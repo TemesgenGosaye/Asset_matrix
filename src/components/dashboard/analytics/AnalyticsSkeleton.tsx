@@ -1,3 +1,4 @@
+import { MetricCardSkeleton } from "@/components/MetricCard";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -8,16 +9,9 @@ export default function AnalyticsSkeleton() {
       aria-busy="true"
       aria-label="Loading house analytics"
     >
-      <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5 xl:auto-rows-[68px] xl:grid-cols-5 2xl:auto-rows-[70px]">
+      <div className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
         {Array.from({ length: 5 }, (_, index) => (
-          <Card
-            key={index}
-            className="border-border/70 bg-card/70 h-full p-2.5"
-          >
-            <Skeleton className="h-2.5 w-20" />
-            <Skeleton className="mt-2 h-6 w-14" />
-            <Skeleton className="mt-2 h-3 w-full" />
-          </Card>
+          <MetricCardSkeleton key={index} withSubtitle={false} />
         ))}
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-2 xl:grid-cols-3">

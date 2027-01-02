@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import MetricCard from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -192,48 +193,26 @@ export default function ImportRegisterDialog({
 
           {preview && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="bg-muted/30 rounded-md border p-3">
-                  <div className="text-muted-foreground text-xs">
-                    Parsed Rows
-                  </div>
-                  <div className="text-lg font-bold tabular-nums">
-                    {preview.totalRows.toLocaleString()}
-                  </div>
-                </div>
-                <div className="bg-muted/30 rounded-md border p-3">
-                  <div className="text-muted-foreground text-xs">
-                    New / Existing
-                  </div>
-                  <div className="text-lg font-bold tabular-nums">
-                    {preview.newRowsCount.toLocaleString()}{" "}
-                    <span className="text-muted-foreground text-xs font-normal">
-                      / {preview.alreadyImportedCount}
-                    </span>
-                  </div>
-                </div>
-                <div className="bg-muted/30 rounded-md border p-3">
-                  <div className="text-muted-foreground text-xs">
-                    Matched Employees
-                  </div>
-                  <div className="text-lg font-bold tabular-nums">
-                    {preview.matchedEmployeesCount.toLocaleString()}{" "}
-                    <span className="text-muted-foreground text-xs font-normal">
-                      / {preview.totalRows}
-                    </span>
-                  </div>
-                </div>
-                <div className="bg-muted/30 rounded-md border p-3">
-                  <div className="text-muted-foreground text-xs">
-                    Matched Houses
-                  </div>
-                  <div className="text-lg font-bold tabular-nums">
-                    {preview.matchedHouseholdsCount.toLocaleString()}{" "}
-                    <span className="text-muted-foreground text-xs font-normal">
-                      / {preview.totalRows}
-                    </span>
-                  </div>
-                </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+                <MetricCard
+                  title="Parsed Rows"
+                  value={preview.totalRows.toLocaleString()}
+                />
+                <MetricCard
+                  title="New / Existing"
+                  value={preview.newRowsCount.toLocaleString()}
+                  badge={`/ ${preview.alreadyImportedCount}`}
+                />
+                <MetricCard
+                  title="Matched Employees"
+                  value={preview.matchedEmployeesCount.toLocaleString()}
+                  badge={`/ ${preview.totalRows}`}
+                />
+                <MetricCard
+                  title="Matched Houses"
+                  value={preview.matchedHouseholdsCount.toLocaleString()}
+                  badge={`/ ${preview.totalRows}`}
+                />
               </div>
 
               <div>

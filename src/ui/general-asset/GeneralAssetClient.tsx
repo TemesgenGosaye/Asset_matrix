@@ -485,7 +485,6 @@ export default function GeneralAssetClient({
           value={summary.newItems}
           icon={PackageCheck}
           variant="success"
-          valueClassName="text-emerald-600"
           subtitle="Newly acquired"
         />
         <MetricCard
@@ -493,7 +492,6 @@ export default function GeneralAssetClient({
           value={summary.underMaintenance}
           icon={Wrench}
           variant="warning"
-          valueClassName="text-amber-600"
           subtitle="In workshop / repair"
         />
         <MetricCard
@@ -501,7 +499,6 @@ export default function GeneralAssetClient({
           value={summary.disposed}
           icon={PackageX}
           variant="destructive"
-          valueClassName="text-destructive"
           subtitle="Written off from register"
         />
       </div>

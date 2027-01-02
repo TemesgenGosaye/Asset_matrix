@@ -10,6 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import MetricCard from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -523,7 +524,7 @@ export default function FixedAssetImportWizard({
             <CardTitle className="text-lg">2. Validation preview</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
               {[
                 ["File rows", plan.total],
                 ["Create", plan.create],
@@ -534,12 +535,11 @@ export default function FixedAssetImportWizard({
                 ["Failed", plan.failed],
                 ["Duplicate IDs", plan.duplicate],
               ].map(([label, value]) => (
-                <div key={label as string} className="rounded-lg border p-3">
-                  <div className="text-muted-foreground text-xs uppercase">
-                    {label}
-                  </div>
-                  <div className="text-xl font-semibold">{value}</div>
-                </div>
+                <MetricCard
+                  key={label as string}
+                  title={label as string}
+                  value={value}
+                />
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">

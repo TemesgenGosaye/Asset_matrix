@@ -895,7 +895,6 @@ export default function HouseQueueClient({
           value={summary.eligible}
           icon={Home}
           variant="purple"
-          valueClassName="text-purple-600"
           subtitle="Qualify for a house"
         />
         <MetricCard
@@ -903,7 +902,6 @@ export default function HouseQueueClient({
           value={summary.ready}
           icon={CheckCircle2}
           variant="success"
-          valueClassName="text-emerald-600"
           subtitle="House recommended"
         />
         <MetricCard
@@ -911,7 +909,6 @@ export default function HouseQueueClient({
           value={summary.allocated}
           icon={CheckCircle2}
           variant="info"
-          valueClassName="text-blue-600"
           subtitle="Live allocations"
         />
         <MetricCard
@@ -919,7 +916,6 @@ export default function HouseQueueClient({
           value={summary.noHouse}
           icon={AlertTriangle}
           variant="warning"
-          valueClassName="text-amber-600"
           subtitle="Waiting for stock"
         />
         <MetricCard
@@ -927,7 +923,6 @@ export default function HouseQueueClient({
           value={summary.notEligible}
           icon={XCircle}
           variant="default"
-          valueClassName="text-muted-foreground"
           subtitle="Below policy"
         />
       </div>

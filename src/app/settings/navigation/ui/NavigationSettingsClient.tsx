@@ -424,15 +424,15 @@ function Stat({
   return (
     <div
       className={cn(
-        "border-chrome-border bg-chrome-hover/50 rounded-lg border px-3 py-2",
+        "border-border bg-card rounded-lg border px-3 py-2.5",
         className,
       )}
     >
-      <dt className="text-chrome-muted flex items-center gap-1.5 text-[11px] font-medium tracking-wide uppercase">
+      <dt className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
         {icon}
         {label}
       </dt>
-      <dd className="text-chrome-foreground mt-0.5 text-lg font-semibold tabular-nums">
+      <dd className="text-foreground mt-0.5 truncate text-lg leading-tight font-semibold tracking-tight tabular-nums">
         {value}
       </dd>
     </div>

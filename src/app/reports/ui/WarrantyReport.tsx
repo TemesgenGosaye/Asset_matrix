@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
+import MetricCard from "@/components/MetricCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -142,74 +143,24 @@ export default function WarrantyReport({
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <ShieldCheck className="h-4 w-4" />
-              Total Warranties
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{warrantyAssets.length}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <ShieldX className="h-4 w-4 text-red-500" />
-              Expired
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-600">
-              {counts.expired}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <Clock className="h-4 w-4 text-yellow-500" />
-              Expiring &lt; 30d
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-yellow-600">
-              {counts.expiring30}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <ShieldAlert className="h-4 w-4 text-orange-500" />
-              Expiring &lt; 90d
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
-              {counts.expiring90}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <ShieldCheck className="h-4 w-4 text-green-500" />
-              Active
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {counts.active}
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
+        <MetricCard
+          title="Total Warranties"
+          value={warrantyAssets.length}
+          icon={ShieldCheck}
+        />
+        <MetricCard title="Expired" value={counts.expired} icon={ShieldX} />
+        <MetricCard
+          title="Expiring < 30d"
+          value={counts.expiring30}
+          icon={Clock}
+        />
+        <MetricCard
+          title="Expiring < 90d"
+          value={counts.expiring90}
+          icon={ShieldAlert}
+        />
+        <MetricCard title="Active" value={counts.active} icon={ShieldCheck} />
       </div>
 
       {/* Bar Chart */}
