@@ -26,7 +26,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "bg-muted/50 [&_tr]:border-border sticky top-0 z-10 [&_tr]:border-b [&_tr]:hover:bg-transparent",
+      "bg-muted/60 [&_tr]:border-border sticky top-0 z-10 shadow-[0_1px_0_0_hsl(var(--border))] [&_tr]:border-b [&_tr]:hover:bg-transparent",
       className,
     )}
     {...props}
@@ -40,7 +40,10 @@ const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn("bg-card [&_tr:last-child]:border-b-0", className)}
+    className={cn(
+      "bg-card [&_tr]:border-border/70 [&_tr]:border-b [&_tr:last-child]:border-b-0",
+      className,
+    )}
     {...props}
   />
 ));
@@ -53,7 +56,7 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-border bg-muted/40 border-t text-[13px] font-medium [&>tr]:last:border-b-0",
+      "border-border bg-muted/60 border-t font-medium [&>tr]:last:border-b-0",
       className,
     )}
     {...props}
@@ -68,9 +71,9 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "group border-border/60 border-b transition-colors duration-150",
-      "hover:bg-muted/45",
-      "data-[state=selected]:bg-primary/[0.06] data-[state=selected]:hover:bg-primary/[0.09]",
+      "group transition-colors duration-150 ease-in-out",
+      "bg-card hover:bg-muted/50",
+      "data-[state=selected]:bg-primary/[0.06] data-[state=selected]:hover:bg-primary/[0.09] data-[state=selected]:shadow-[inset_2px_0_0_hsl(var(--primary))]",
       className,
     )}
     {...props}
@@ -85,10 +88,10 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-9 px-3.5 py-2 text-left align-middle whitespace-nowrap",
-      "text-[11px] font-semibold tracking-[0.04em] uppercase",
+      "h-10 px-4 py-2.5 text-left align-middle whitespace-nowrap",
+      "text-[11px] font-semibold tracking-[0.06em] uppercase",
       "text-muted-foreground select-none",
-      "[&:has([role=checkbox])]:w-10 [&:has([role=checkbox])]:pr-0 [&:has([role=checkbox])]:pl-3.5",
+      "[&:has([role=checkbox])]:pr-0 [&:has([role=checkbox])]:pl-4",
       className,
     )}
     {...props}
@@ -103,9 +106,10 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "px-3.5 py-2.5 align-middle whitespace-nowrap",
-      "text-foreground text-[13px] leading-5 font-normal tabular-nums",
-      "[&:has([role=checkbox])]:w-10 [&:has([role=checkbox])]:pr-0 [&:has([role=checkbox])]:pl-3.5",
+      "px-4 py-3 align-middle whitespace-nowrap",
+      "text-foreground text-[13px] font-normal tabular-nums",
+      "transition-colors duration-150",
+      "[&:has([role=checkbox])]:pr-0 [&:has([role=checkbox])]:pl-4",
       className,
     )}
     {...props}
@@ -119,7 +123,7 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("text-muted-foreground mt-3 text-xs", className)}
+    className={cn("text-muted-foreground mt-4 text-xs", className)}
     {...props}
   />
 ));
