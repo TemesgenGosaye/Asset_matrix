@@ -64,27 +64,32 @@ export default function DashboardWelcomeClient({
   return (
     <section
       aria-label="Personalised welcome"
-      className={`dashboard-welcome border-border bg-card rounded-lg border px-4 py-3 ${className ?? ""}`}
+      className={`dashboard-welcome border-border/70 border-b pb-4 ${className ?? ""}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <p className="text-muted-foreground text-[11px] leading-none font-medium">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <p className="text-muted-foreground text-[11px] font-medium tracking-[0.08em] uppercase">
             {t("welcome.badge")}
           </p>
           <Heading
             aria-live="polite"
-            className="text-foreground mt-1 font-sans text-base leading-tight font-semibold tracking-tight sm:text-lg"
+            className="text-foreground font-sans text-lg leading-tight font-semibold tracking-tight sm:text-xl"
           >
             {t(greeting.labelKey)}, {fullName}
           </Heading>
-          <p className="text-muted-foreground mt-0.5 text-xs leading-tight">
+          <p className="text-muted-foreground max-w-2xl text-sm leading-5">
             {t(greeting.noteKey)}
           </p>
         </div>
 
-        <p className="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">
-          {dateLabel}
-        </p>
+        <div className="sm:border-border/70 shrink-0 sm:border-l sm:pl-4 sm:text-right">
+          <p className="text-muted-foreground text-[11px] font-medium tracking-[0.08em] uppercase">
+            {t("welcome.today")}
+          </p>
+          <p className="text-foreground mt-1 text-sm font-medium tabular-nums">
+            {dateLabel}
+          </p>
+        </div>
       </div>
     </section>
   );

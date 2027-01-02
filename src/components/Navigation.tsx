@@ -57,6 +57,9 @@ interface NavigationProps {
   sidebarCollapsed: boolean;
 }
 
+const NAV_ICON_BUTTON =
+  "text-[var(--nav-muted)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)] focus-visible:ring-2 focus-visible:ring-[var(--sidebar-active-text)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-bg)] focus-visible:outline-none rounded-lg h-9 w-9 transition-colors";
+
 function formatTimeAgo(dateString: string, t: TranslateFn): string {
   const now = Date.now();
   const then = new Date(dateString).getTime();
@@ -325,7 +328,7 @@ const Navigation = React.memo(function Navigation({
             className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90"
             aria-label={t("chrome.workspace")}
           >
-            <BrandLogo className="h-8 w-8 ring-1 ring-white/25" />
+            <BrandLogo className="h-8 w-8 ring-1 ring-white/20" />
             <span
               className={cn(
                 "min-w-0 truncate text-sm font-semibold tracking-tight text-[var(--nav-text)]",
@@ -341,21 +344,21 @@ const Navigation = React.memo(function Navigation({
           <div className="min-w-0 flex-1">
             <Link
               href="/dashboard"
-              className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90"
+              className="flex min-w-0 items-center gap-2.5 rounded-md transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[var(--sidebar-active-text)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-bg)] focus-visible:outline-none"
             >
-              <span className="truncate text-base font-bold tracking-tight text-[var(--nav-text)] md:text-lg">
+              <span className="truncate text-[15px] font-semibold tracking-tight text-[var(--nav-text)] md:text-base">
                 መተሐራ ስኳር ፋብሪካ
               </span>
-              <span className="hidden items-center rounded-[var(--shell-radius-pill)] bg-[var(--nav-search-bg)] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[var(--nav-text)] ring-1 ring-[var(--nav-search-border)] ring-inset sm:inline-flex">
+              <span className="hidden items-center rounded-[var(--shell-radius-pill)] border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[var(--nav-muted)] sm:inline-flex">
                 የንብረት እና የቤት ፖርታል
               </span>
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
-              className="hidden h-10 w-64 items-center gap-2 rounded-[var(--shell-radius-md)] border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-search-text)] shadow-none transition-colors hover:bg-[var(--nav-hover)] md:flex"
+              className="hidden h-9 w-64 items-center gap-2 rounded-lg border-[var(--nav-search-border)] bg-white/[0.06] text-[var(--nav-search-text)] shadow-none transition-colors hover:bg-[var(--nav-hover)] focus-visible:ring-2 focus-visible:ring-[var(--sidebar-active-text)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-bg)] md:flex"
               onClick={() => setSearchOpen(true)}
             >
               <Search className="h-4 w-4 shrink-0 text-[var(--nav-muted)]" />
@@ -369,7 +372,7 @@ const Navigation = React.memo(function Navigation({
             <Button
               variant="ghost"
               size="icon"
-              className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground rounded-full md:hidden"
+              className={cn(NAV_ICON_BUTTON, "md:hidden")}
               onClick={() => setSearchOpen(true)}
             >
               <Search className="h-5 w-5" />
@@ -386,9 +389,9 @@ const Navigation = React.memo(function Navigation({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground relative rounded-full"
+                  className={cn(NAV_ICON_BUTTON, "relative")}
                 >
-                  <Bell className="h-5 w-5" />
+                  <Bell className="h-[18px] w-[18px]" />
                   {optimisticState.unreadCount > 0 && (
                     <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium text-white">
                       {optimisticState.unreadCount > 99
@@ -540,7 +543,7 @@ const Navigation = React.memo(function Navigation({
                 if (typeof window !== "undefined")
                   window.dispatchEvent(new CustomEvent(TOGGLE_ASSISTANT_EVENT));
               }}
-              className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+              className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--nav-muted)] transition-colors hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)] focus-visible:ring-2 focus-visible:ring-[var(--sidebar-active-text)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-bg)] focus-visible:outline-none"
               title={`Open ${ASSISTANT_BRAND.lockup} (Ctrl+J)`}
               aria-label={`Open ${ASSISTANT_BRAND.latin}, the system assistant`}
             >
@@ -548,17 +551,17 @@ const Navigation = React.memo(function Navigation({
               <span className="hidden md:inline">{t("chrome.askAi")}</span>
             </Button>
 
-            <LanguageSwitcher className="rounded-full border-[var(--nav-search-border)] bg-[var(--nav-search-bg)] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
+            <LanguageSwitcher className="h-9 rounded-lg border-[var(--nav-search-border)] bg-white/[0.04] text-[var(--nav-text)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-text)]" />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-chrome-muted hover:bg-chrome-hover hover:text-chrome-foreground focus-visible:ring-ring focus-visible:ring-offset-chrome relative h-9 w-9 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  className={cn(NAV_ICON_BUTTON, "relative")}
                   aria-label={t("chrome.accountMenu")}
                 >
-                  <User className="h-5 w-5" strokeWidth={2} />
+                  <User className="h-[18px] w-[18px]" strokeWidth={2} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
